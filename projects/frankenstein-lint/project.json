@@ -1,0 +1,5 @@
+{
+  "id": "frankenstein-lint",
+  "components": { "extension": { "type": "tool", "source": "." } },
+  "targets": { "extension": { "components": ["extension"] } }
+}

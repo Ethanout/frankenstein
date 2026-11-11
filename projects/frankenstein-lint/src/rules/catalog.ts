@@ -1,0 +1,42 @@
+import type { CheckLevel, Finding } from '../core/model.js';
+interface Rule { level: CheckLevel; required: boolean; description: string; document: string }
+const rule = (level: CheckLevel, required: boolean, description: string, document: string): Rule => ({ level, required, description, document });
+export const rules: Record<string, Rule> = {
+  C1: rule(1, true, '自建名称必须以所属命名空间开头；声明的 trigger 和公共接口名称有例外。', 'core.md'),
+  C2: rule(2, false, '前缀和名称之间应该用点号，名称用小写蛇形。', 'core.md'),
+  C4: rule(2, false, '手写 UUID 不应使用版本号 4。', 'core.md'),
+  C7: rule(1, true, '不得调用其他包接口清单以外的函数；缺少对方清单时无法判断。', 'core.md'),
+  C12: rule(2, true, '版本号必须为主.次.修订，并写在 api.txt 开头。', 'core.md'),
+  C13: rule(2, false, '调用已弃用接口时应迁移到替代接口。', 'core.md'),
+  C19: rule(2, false, '固定 UUID 应使用项目声明的 uuid_prefix。', 'core.md'),
+  N2: rule(1, true, '类和方法名称必须小写，继承类用点号连接。', 'style/naming.md'),
+  N3: rule(1, true, '实体 tag 必须等于命名空间或以 <module>. 开头。', 'style/naming.md'),
+  N4: rule(1, true, '不同资源位置将冒号、斜杠换成点号后不得同名。', 'style/naming.md'),
+  N7: rule(1, true, '同一个包必须统一使用文件入口或空名入口。', 'style/naming.md'),
+  N9: rule(2, false, '一般不使用第四层；大型模块和生成器可按规模偏离。', 'style/naming.md'),
+  N11: rule(1, true, '去掉双下划线后同名的方法不得表示不同功能；等价转发允许。', 'style/naming.md'),
+  N13: rule(1, true, '中间过程只能由所属方法调用。', 'style/naming.md'),
+  N16: rule(2, false, '类外不应调用私有方法；继承类可以调用。', 'style/naming.md'),
+  N17: rule(1, true, 'Frankenstein 项目规范的封装接口使用 tag，并在 frank.txt 声明。', 'style/naming.md'),
+  N24: rule(1, true, '子过程必须存在相应入口，空名入口也有效。', 'style/naming.md'),
+  N26: rule(2, false, '每个类的方法数应不超过 12；中间过程不计入。', 'style/naming.md'),
+  S1: rule(1, true, 'storage ID 为 <module>:<角色>，NBT 路径以类名开头。', 'style/storage.md'),
+  S7: rule(2, false, '使用内置角色 io/temp/data/ins/stat；额外角色用 special 声明。', 'style/storage.md'),
+  V2: rule(1, true, '类内变量 <class>.__<name> 仅供本类使用，继承类无额外权限。', 'style/variables.md'),
+  V4: rule(1, true, '# 开头的非数字假名不得作为跨方法共享输入。', 'style/variables.md'),
+  V5: rule(1, true, '假玩家变量和常量放在命名空间同名记分项；配置声明有例外。', 'style/variables.md'),
+  V6: rule(1, true, '常量的假名必须与数值相同，可加 #；不得被其他值覆写。', 'style/variables.md'),
+  V7: rule(1, true, '跨方法调用使 # 临时值失效；任意函数调用使 ## 临时值失效。', 'style/variables.md'),
+  D1: rule(1, true, '接口函数必须有头文档。此实现通过 api.txt 确认接口。', 'style/function-docs.md'),
+  D2: rule(1, true, '头文档必须以 #> 空格开头，后面的路径可省略。', 'style/function-docs.md'),
+  D3: rule(1, true, '文档内的空行必须是单独的 #，真正空行会结束文档。', 'style/function-docs.md'),
+  D4: rule(1, true, '每个标签下面必须有内容；不使用的标签应删除。', 'style/function-docs.md'),
+  D6: rule(1, true, '@usage 必须是 mcfunction 命令。本插件检查前导 /，完整语法交给 Spyglass。', 'style/function-docs.md'),
+  D11: rule(2, false, '函数返回值应该在 @output 中用 return(...) 说明。', 'style/function-docs.md'),
+  D12: rule(2, true, 'return(bool) 的已知字面量出口应为 return 1 或 return fail；复杂出口不证明。', 'style/function-docs.md'),
+  D13: rule(2, true, '宏参数应在 @input 的 macro(...) 中声明，并使用小写蛇形。', 'style/function-docs.md'),
+  D14: rule(2, true, '宏拼接命令的影响范围必须在 @output 或 @side_effect 中说明。', 'style/function-docs.md'),
+  D15: rule(3, true, '宏回调改变上下文时，应在 @side_effect 中写 context(...)。', 'style/function-docs.md'),
+};
+export function filterFinding(finding: Finding, level: CheckLevel): boolean { return level >= (rules[finding.code]?.level ?? 1); }
+export function ruleDescription(code: string): string { return rules[code]?.description ?? ({ FRANK: 'frank 表达式的语法、名称和可确定的类型检查。', CFG: 'frank.txt 配置语法。', API: 'api.txt 接口资源位置。', DOC_PATH: '头文档路径应与实际文件一致。' } as Record<string, string>)[code] ?? code; }

@@ -1,0 +1,30 @@
+{
+  "name": "frank",
+  "scopeName": "source.frank",
+  "patterns": [
+    { "include": "#location" },
+    { "match": "#.*$", "name": "comment.line.number-sign.frank" },
+    { "begin": "\"", "end": "\"", "name": "string.quoted.double.frank", "patterns": [{ "match": "\\\\.", "name": "constant.character.escape.frank" }] },
+    { "match": "@(input|output|side_effect|context|usage|deprecated|limitation)\\b", "name": "keyword.control.frank" },
+    { "match": "\\b(score|storage|entity|block|tag|return|macro|context|exists|abs)(?=\\s*\\()", "name": "support.function.frank" },
+    { "match": "\\b(and|or|not|true|false)\\b|&&|\\|\\||!", "name": "keyword.operator.frank" },
+    { "match": "\\b(minecraft_[a-z_]+|any|int|real|bool|str|float[0-9]*|int[0-9]+)\\b", "name": "storage.type.frank" },
+    { "match": "\\b[0-9]+(?:\\.[0-9]+)?\\b", "name": "constant.numeric.frank" }
+  ],
+  "repository": {
+    "location": {
+      "begin": "\\b(score|storage|entity|block|tag)\\s*(\\()",
+      "beginCaptures": { "1": { "name": "support.function.frank" }, "2": { "name": "punctuation.section.arguments.begin.frank" } },
+      "end": "\\)",
+      "patterns": [{ "include": "#quoted" }, { "include": "#nested" }]
+    },
+    "quoted": {
+      "begin": "[\"']", "end": "[\"']", "name": "string.quoted.frank",
+      "patterns": [{ "match": "\\\\.", "name": "constant.character.escape.frank" }]
+    },
+    "nested": {
+      "begin": "[({\\[]", "end": "[)}\\]]",
+      "patterns": [{ "include": "#quoted" }, { "include": "#nested" }]
+    }
+  }
+}
