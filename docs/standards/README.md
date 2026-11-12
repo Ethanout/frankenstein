@@ -1,153 +1,121 @@
-# Frankenstein 数据包开发约定
+# frankenstein 数据包开发规范
 
-适用于 Minecraft Java 1.15+ 的 MCFunction / Beet / Bolt 数据包，目的是让数据包好读、好合作，规则也能交给工具检查。
+## 总览
 
-约定分两部分：
+```text
+general/         命名、字段、接口、文件组织及其他通用约定
+frontend/        实体分数、NBT、实体 tag、队伍、bossbar
+backend/hard/    函数、进度、谓词等资源文件
+backend/soft/    假玩家分数、命令存储
+misc/            按需查阅的补充细则
+reference/       严格条文、术语表
+frank/           头文档与 frank.txt 配置
+quickstart/      快速开始与配套数据包
+```
 
-- [Frankenstein 通用协作规范](core.md)：包与包之间怎样不冲突、怎样互相调用。任何包都可以采用，五分钟能读完。
-- [Frankenstein 项目规范](#frankenstein-项目规范)：本项目的包内写法。其他项目可以不用，满足通用规范即可。还在完善中。
+本规范用于 Minecraft Java 数据包开发，约定数据和资源的命名、位置及调用方式。
 
-碰到不熟悉的词，查[术语表](glossary.md)。
+## 阅读顺序
+
+第一次使用，先看[快速开始](quickstart/README.md)，再按资源类型查阅。每个主题先给目录或代码，再说明名称和使用方式。
+
+逐条核对或编写检查工具时，查看[规则全文](reference/rules.md)。术语见[术语表](reference/glossary.md)。
+
+## 两层规范
+
+通用规范约定不同数据包如何一起使用，包括怎样划分命名空间、开放接口、标注版本和卸载数据，以及怎样共用世界中的位置和实体。这些条款的编号以 `C` 开头。
+
+项目规范进一步约定本项目的字段、变量、storage 布局和函数路径。在 `frank.txt` 中写入 `import frankenstein`，表示项目采用这一层规范。
+
+在项目 README 中说明采用了哪些规范、对应哪个版本或提交，以及哪些规则采用了不同做法。
 
 ## 目录
 
 ```text
-README.md        入口
-core.md          通用协作规范      C1–C22
-glossary.md      术语表
-style/           项目规范
-  naming.md        命名与函数路径   N1–N23
-  storage.md       类与存储布局     S1–S16
-  variables.md     变量与调用边界   V1–V14
-  function-docs.md 函数头文档       D1–D16
-frank/           头文档表达式语言参考
-drafts/          待讨论的补充内容，定稿后并入上面的文档
-.ref/            收集的他人规范与习惯对照
-.archive/        旧 FCP 文档、新旧条款对照
+quickstart/                   快速开始与配套数据包
+  README.md                    示例索引
+  classwar.md                  Classwar 说明
+  classwar/                    Classwar 数据包
+general/
+  naming-basics.md             命名基础
+  fields.md                    字段、属性、继承
+  file-organization.md         文件组织
+  collaboration.md             接口、版本、卸载
+  runtime.md                   初始化、事件、玩家文本
+  auto-methods.md              自动方法一览
+  world-entities.md            共用工作实体
+frontend/
+  entity-scores.md             实体分数
+  nbt.md                       实体、方块和物品 NBT
+  entity-tags.md               实体 tag
+  team-bossbar.md              队伍和 bossbar
+backend/hard/
+  functions.md                 函数
+  README.md                    统一资源规则与目录索引
+  resource-tags.md             资源标签
+  callbacks/                   带回调的资源
+    README.md                  被触发函数的命名
+    advancements.md            进度
+    enchantments.md            附魔
+  runtime/                     运行时资源
+    README.md                  按资源类型索引
+    predicates.md              谓词
+    item-modifiers.md          物品修饰器
+    number-providers.md        数值提供器
+    loot-tables.md             战利品表
+    structures.md              结构模板
+    recipes.md                 配方
+  static/                      加载前的资源定义
+    README.md                  世界生成、密度函数、实体变种等
+backend/soft/
+  scoreboard.md                假玩家分数
+  storage.md                   命令存储
+misc/
+  resource-interfaces.md       其他接口形式
+  function-contracts.md        返回值、宏与回调
+  callback-variables.md        回调变量、有效期和嵌套调用
+reference/
+  rules.md                     规则全文
+  glossary.md                  术语表
+frank/
+  README.md                    frank 文档索引
+  syntax.md                    完整指令、调用与参数语法
+  header/                      头文档
+    README.md                  格式、标签与调用示例
+    quickstart.md              frank 表达式入门
+    lexical.md                 书写规则
+    expressions.md             表达式
+    types.md                   类型
+    checking.md                形式化检查
+    questions.md               待补充的表达式规则
+  config/                      frank.txt 配置
+    README.md                  导入、接口声明与检查等级
+    wrapper-interfaces.md       封装接口识别规则
 ```
 
-## Frankenstein 项目规范
+这里按数据存放的位置区分前台和后台。例如，隐藏 marker 的 NBT 属于前台，storage 中的常量属于后台软编码。每种数据的有效期由它的用途决定。
 
-目标版本为最新正式版，具体版本号写在各项目的 README 中。
+## 示例写法
 
-```text
-fn:ray/cast                           主包 fn 的方法；附属包用 fn.<包名>
-fn:ray/cast/                          同一方法的空名入口写法，包内二选一
-#fn:ray/cast                          封装接口：本项目用函数标签
-demo:character/update                 方法：<module>:<class>/<method>
-demo:character/update/read_input      中间过程：只给 update 用
-demo:character/__validate             私有方法：类内共享
-demo:character/__tick__               自动方法：由 tick 标签调用
-demo:character.knight/update          继承类 character.knight
+`text` 代码块展示目录、位置简写或写法对照；`mcfunction` 代码块展示命令；`frank` 代码块展示文档表达式。
 
-storage demo:io character             接口输入输出和回调期间的数据；storage ID 写角色，路径从类名开始
-storage demo:temp|data|ins|stat character   临时 | 跨 tick | 变量栈 | 静态
-score character.damage demo           假玩家：<class>.<项> @ <module>
-score @s demo.character.health        执行者：@s @ <module>.<class>.<项>
-tag @s add demo.character.knight      实体 tag 以 <module> 开头
+`<module>`、`<class>` 是占位符。示例通常使用 `demo`、`my_class`、`method`、`process`，Classwar 展示角色与法师子弹示例。
 
-pos.x        接口变量，当前 tick 有效
-pos.__a      类内变量，只给 pos 类用
-pos.__n__    跨 tick 变量
-#a           临时变量，调用其他方法后失效；#temp_a 也是
-16           常量，放在 <module> 记分项上，假名即数值
-```
+位置简写 `score player.level demo` 表示记分板 `demo` 中假名 `player.level` 的分数。`score` 后先写分数持有者，再写记分板名。构建工具生成的函数由工具命名。
 
-```mcfunction
-#> demo:character/hurt
-#   从执行者的生命值中扣除伤害。
-# @output
-#   return(bool)
-# @usage
-#   data modify storage demo:io character.damage set value 3
-#   execute as @p run function demo:character/hurt
-```
+## 版本
 
-详细规则在 [style/](style/) 里。刚开始用时，先看[函数头文档](style/function-docs.md)，其他篇遇到问题再查。
+资源目录示例采用 1.21+ 的单数名称，物品组件路径采用 1.21.5，宏和 `return` 需要 1.20.2+。
 
-### 初始化
+通用协作规范的概念适用于 1.15+。frankenstein 项目面向最新正式版，各子项目声明实际支持版本。
 
-本项目使用 [Lantern Load](https://github.com/LanternMC/load)。库的初始化函数加进 `#load:pre_load`，普通包加进 `#load:load`。每个包在 `load.status` 记分项上登记版本，假名用包的命名空间，分数为 `主×1000000 + 次×1000 + 修订`，只写记分板，不另存 storage：
+## 规范与工具
 
-```mcfunction
-scoreboard players set fn load.status 1004002     # 1.4.2
-```
-
-### 世界实体
-
-所有包共用下面这组世界实体，放在主世界 `29999968 0 12648432` 所在的常加载区块（区块坐标 `1874998 790527`）。这个位置在世界边界内侧，离 Bookshelf 的 `-30000000 1600` 很远，不会重叠。坐标没有在游戏中验证过：
-
-```mcfunction
-forceload add 29999968 12648432
-```
-
-| UUID | 用途 |
-| --- | --- |
-| `c0ffee-0-0-0-0` | 临时召唤，函数运行完就删；跨维度时用它 |
-| `c0ffee-0-0-0-1` | 主世界 marker |
-| `c0ffee-0-0-0-2` | 主世界 item_display |
-| `c0ffee-0-0-0-3` | 主世界 text_display |
-| `c0ffee-0-0-0-4` | 主世界雪球，UUID 转发器：把 UUID 写进 `Owner`，再 `execute on origin` |
-
-### 玩家事件
-
-本项目统一提供下面这些事件标签，其他包可以往里添加函数（见 N18）：
-
-```text
-#fn:player/__join__        # 进入世界，含首次
-#fn:player/__first_join__  # 首次进入
-#fn:player/__rejoin__      # 退出后再次进入
-#fn:player/__leave__       # 退出；检测代价较大
-#fn:player/__death__
-#fn:player/__respawn__
-```
-
-玩家 ID 和 UUID 的用法由各子项目决定。
-
-### frank.txt 中的项目声明
-
-frank.txt 本身属于[通用协作规范](core.md#franktxt)。项目规范在其中额外使用以下声明：
-
-```text
-# 采用项目规范
-style frankenstein
-
-# 额外的常量记分项，假名不受 V6 限制
-const demo.const
-
-# 额外的角色；io、temp、data、ins、stat 内置，不用声明
-special class
-
-# 其他库定义、本包只往里登记的记分项，不受 V5 限制
-extern load.status
-```
-
-没有 `style frankenstein` 这一行时，`const`、`special`、`extern` 不生效。接口清单和版本号写在 `api.txt`，见通用协作规范 C5、C12。
-
-## 规则怎么读
-
-| 用语 | 含义 |
-| --- | --- |
-| 必须／不得 | 采用本约定时要遵守 |
-| 应该／不应 | 默认做法，有理由可以偏离 |
-
-检查分 3 级，在 `frank.txt` 或检查工具的命令参数中设置，命令参数优先；都没设置时为 2 级：
-
-| 等级 | 报告什么 |
-| --- | --- |
-| 1 宽松 | 违反“必须／不得”报错；违反“应该／不应”只给提示 |
-| 2 正常 | 1 级全部，违反“应该／不应”和缺少应有的说明改为警告 |
-| 3 严格 | 2 级全部，加上更细的文档要求 |
-
-规则后的〔检测 N〕表示工具从第 N 级开始报告这条规则。诊断信息直接引用编号，比如 `C1`、`N2`。编号一旦发布就不再复用；规则删掉后编号空着。
-
-## 其他约定
-
-- 版本：通用协作规范的基线为 1.15+，项目规范以最新正式版为目标。storage 1.15 起；宏和 `return` 1.20.2 起；1.21 起目录 `functions/`、`tags/functions/` 改为单数。
-- 代码块：`mcfunction` 是可运行的原版命令；`text` 是逻辑记法，不能直接运行；`frank` 是头文档表达式。尖括号 `<module>` 是占位符。
-- 含 Bolt 等扩展语法的源码不当作原版命令示例。生成的函数由构建工具命名，不受命名规则约束。
-- 项目采用本约定时，在自己的 README 写明采用的文档、版本（提交）和偏离之处。
+[规则全文](reference/rules.md)保留条款编号、用语强度和检查等级，是逐条核对的依据。Lint 实现范围见[当前工具](frank/config/README.md#当前工具)。
 
 ## 旧文档
 
-[.archive/](.archive/) 保存本约定的前身 FCP 系列、旧术语表和过期的 quickstart.html，内容已并入上述文档，仅供核对。新旧条款编号的对应见 [rule-mapping.md](.archive/rule-mapping.md)，讨论记录在 [.archive/fcp/questions.md](.archive/fcp/questions.md) 和 [.archive/fcp/references/](.archive/fcp/references/)。归档文件内部的链接可能已失效。
+- [.archive/2026-11-11-restructure/](.archive/2026-11-11-restructure/)：按类型分页的上一版。
+- [.archive/2026-11-3/](.archive/2026-11-3/)：FCP 讨论稿和参考资料。
+
+历史版本用于核对和追溯。

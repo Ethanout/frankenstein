@@ -1,0 +1,2 @@
+# 接口模板示例：识别角色的选择与清除入口
+function re(^demo:role\..*?/__(set|clear)__$)
