@@ -2,56 +2,42 @@
 
 ## 回调中的数据
 
-### 回调函数
-一个方法可以把命令作为输入。输入的命令被称为回调命令。
+一个方法可以把命令作为输入，这条命令称为回调命令。它运行的函数称为回调函数。
 
-在回调命令中运行的函数，被称为回调函数。
-
-假如现在有一个方法，会发射一道激光穿过沿途的实体，再按顺序对每个被激光穿透的实体运行函数：
+例如，一个方法发射激光，穿过沿途的实体，并对每个命中的实体运行命令：
 
 ```mcfunction
 function #demo:ray/through {with:{on_hit:"function demo:player/on_hit"}}
 ```
 
-### 回调变量
+回调函数可能需要知道：激光命中当前实体时，离发射点有多远？为此，`ray/through` 每次命中实体时，先把距离写入 `ray.distance demo`，再以被命中的实体为执行者运行 `on_hit`。
 
-回调变量是传给回调命令的变量。
-
-比如，在上述过程中，`#demo:ray/through` 的射线每进入一次实体，就：
-1. 把距离写入记分板 `ray.distance demo`。
-2. 对被穿透的实体运行 `function demo:player/on_hit`。
-
-这样一来，回调命令 `function demo:player/on_hit` 就可以读取 `ray.distance demo`，来得知射线在进入 `@s` 时，距离出发点有多远。
-
-比如，可以把距离保存到该实体身上：
+这个提供给回调读取的值称为回调变量。例如，`on_hit` 可以把本次命中距离保存到实体上：
 
 ```mcfunction
 #> demo:player/on_hit
-#   @s 为被射线穿透的实体
-#   把本次命中距离存在被穿透的实体上
+#   @s 为被激光命中的实体。
 
 scoreboard players operation @s demo.player.hit_distance = ray.distance demo
 ```
 
 ## 回调变量的有效期
 
-`#demo:ray/through` 准备好记分板 `ray.distance demo` 后，自动运行 `function demo:player/on_hit`，相当于给普通方法提供输入。回调变量按普通方法的输入使用，默认只读；只有 `#demo:ray/through` 的接口说明允许时，回调才可以修改它。
+给回调提供变量，相当于给普通方法提供输入。回调变量默认只读，只有提供它的方法在接口说明中允许时，回调才可以修改。
 
-回调命令运行结束后，回调变量默认视为销毁，不可继续读取。如果 `ray/through` 同时把它定义为自己的输出，就按输出约定使用。
+回调命令结束后，回调变量默认失效，不可继续读取。提供它的方法同时将其定义为自己的输出时，按输出约定使用。
 
-例如，`ray/through` 没有把 `ray.distance` 定义为输出时，下面的写法是错误的：
+例如，`ray/through` 未将 `ray.distance` 定义为输出时，下面的读取是错误的：
 
 ```mcfunction
 function #demo:ray/through {with:{on_hit:"function demo:player/on_hit"}}
-# 回调已经结束，不能再读取本次回调的距离
+# 回调结束后，不能再读取本次命中的距离。
 scoreboard players operation #temp demo = ray.distance demo
 ```
 
 > [!WARNING]
-> 在 `on_hit` 中再次调用 `#demo:ray/through`，会让第二道激光覆盖第一道激光的 `ray.distance demo`。即使 `on_hit` 没有直接赋值，也改变了只读的回调变量。
->
-> 方法需要支持这种调用时，可以用 [ins 栈](../backend/soft/storage.md#ins)分别保存每次调用的回调变量。
+> 在 `on_hit` 中再次调用 `#demo:ray/through`，第二道激光会覆盖第一道激光的 `ray.distance demo`，改变只读的回调变量。提供回调变量的方法需要支持这种嵌套调用时，可以用 [ins 栈](../backend/soft/storage.md#ins)分别保存每次调用的数据。
 
 ---
 
-严格条文：[C6、S16、D7](../reference/rules.md)
+严格条文：[C6、S16、D7、V15、V16](../reference/rules.md)

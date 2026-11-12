@@ -11,11 +11,11 @@ my_class/__new__        创建实例
 my_class/__del__        删除当前实例
 ```
 
-由游戏机制触发的函数，以及按惯例用于创建、删除实例的方法，都称为自动方法。可以在名称前后加双下划线来标记，基本组织见[函数 · 自动方法](../backend/hard/functions.md#自动方法)。
+自动方法的定义和基本组织见[函数 · 自动方法](../backend/hard/functions.md#自动方法)。本页列出 tick 调度和实例方法的惯例。
 
 ## tick 变体
 
-各类的 tick 方法统一由根目录的 `demo:__tick__` 分发。例如，下面分别调用四个类中每 tick 执行、逐实体执行、随机执行和每 5 tick 执行的方法：
+根目录的 `demo:__tick__` 统一调用各类的 tick 方法。例如：
 
 ```mcfunction
 #> demo:__tick__
@@ -28,13 +28,13 @@ execute as @r run function demo:class_c/__rtick__
 execute if score 5time demo matches 0 run function demo:class_d/__5tick0__
 ```
 
-运行前，需要创建 `demo` 记分板，并把假名 `5` 的分数设为 `5`。`time` 保存当前游戏时间，`5time` 保存除以 5 的余数，二者都是当前 tick 使用的通用变量。
+运行前创建 `demo` 记分板，把假名 `5` 的分数设为 `5`。`time` 保存游戏时间，`5time` 保存除以 5 的余数，二者都是当前 tick 的通用变量。
 
 周期名称可以加用途前后缀。如 `__prefix_42tick11_suffix__` 表示每 42 tick 的第 11 帧执行。计时、实体选择和随机调度由调用方实现。
 
 同一个类最好只有一个 tick 入口，通常使用 `__tick__` 或 `__etick__`。其他周期在这个入口中判断，多条命令可以拆成中间过程。
 
-`__20tick0__` 等周期名称也是可选写法，快速开始中的骑士用于演示这种命名。
+`__20tick0__` 等名称也是可选写法，[Classwar](../quickstart/classwar.md) 的骑士用于演示这种命名。
 
 ## 游戏触发的方法
 

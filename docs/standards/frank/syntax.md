@@ -11,7 +11,7 @@
 | frank.txt：基本配置 | [version](#version)、[level](#level)、[import](#import) |
 | frank.txt：接口 | [api use](#api-use)、[资源接口声明](#资源接口声明) |
 | frank.txt：世界资源 | [uuid_prefix](#uuid_prefix)、[trigger](#trigger)、[world_entity](#world_entity)、[forceload](#forceload) |
-| frank.txt：项目数据 | [const](#const)、[special](#special)、[extern](#extern) |
+| frank.txt：项目数据 | [const](#const)、[special](#special)、[extern](#extern)、[temp_tag](#temp_tag) |
 | frank.txt：名称匹配 | [re(...)](#re) |
 | 头文档：数据与实体 tag | [score](#score)、[storage](#storage)、[entity](#entity)、[block](#block)、[tag](#tag) |
 | 头文档：判断与运算 | [exists](#exists)、[abs](#abs) |
@@ -81,24 +81,34 @@ api use re(<文件夹正则>)
 | `api` | 将 `function/api/` 下的函数识别为封装入口 |
 | `underscore` | 将方法名前有单个下划线的函数识别为封装入口 |
 
-文件路径可以指向一个规则文件，也可以用通配或目录加正则筛选 `.txt` 规则文件。例如：
+例如：
 
 ```text
 api use tag
+```
+
+文件路径可以指向一个规则文件，也可以用通配或目录加正则筛选 `.txt` 规则文件。例如：
+
+```text
 api use roles.txt
 api use roles/*.txt
 api use roles/**/*.txt
 api use roles/re(^group_.*$)/re(^.*\.txt$)
-api use re(^function/public/.*$)
 ```
 
 规则文件沿用本页的资源接口声明格式。路径匹配到的文件按相对路径升序处理。
 
-`api use re(<正则>)` 保留原有含义：匹配数据包中的封装入口文件夹，不读取规则文件。
+整段 `api use re(<正则>)` 匹配封装入口所在的文件夹。匹配路径从 `data/<命名空间>/` 下开始，以 `/` 结尾，不包含命名空间和文件名。例如，`data/demo/function/public/reward.mcfunction` 的匹配路径是 `function/public/`。只处理 `.mcfunction` 和 `.json` 文件。
+
+```text
+api use re(^function/public/.*$)
+```
+
+内置方案和文件夹匹配示例见[封装接口检查配置](config/wrapper-interfaces.md)。
 
 ### 路径模式
 
-路径相对写下指令的文件，使用 `/` 分隔。固定路径段指定搜索范围；`*` 匹配单层名称中的任意字符，`**` 匹配零个或多个路径段，`re(<正则>)` 按路径层级递归匹配。
+`import` 和 `api use` 查找配置或规则文件时，路径相对写下指令的文件，使用 `/` 分隔。各路径段按以下规则匹配：
 
 | 路径段 | 行为 |
 | --- | --- |
@@ -108,18 +118,7 @@ api use re(^function/public/.*$)
 | 中间路径段 `re(<正则>)` | 只筛选当前目录的直接子目录，选取目录名匹配的目录 |
 | 最后路径段 `re(<正则>)` | 从当前目录递归查找文件，选取文件名匹配的文件 |
 
-例如，`roles/re(^group_.*$)/re(^.*\.txt$)` 先筛选 `roles/` 的直接子目录，只保留名称以 `group_` 开头的目录；再从这些目录向下递归查找文件名以 `.txt` 结尾的文件。`import` 和 `api use` 的规则文件路径都支持这种写法。
-
-文件夹从 `data/<命名空间>/` 下开始计，使用 `/` 分隔，末尾保留 `/`。例如，`data/demo/function/public/reward.mcfunction` 的匹配对象是 `function/public/`。匹配时只处理 `.mcfunction` 和 `.json` 文件。
-
-```text
-api use tag
-api use roles.txt
-api use roles/*.txt
-api use re(^function/public/.*$)
-```
-
-内置方案的文件布局和组合示例见[封装接口](config/wrapper-interfaces.md)。
+例如，`roles/re(^group_.*$)/re(^.*\.txt$)` 先筛选 `roles/` 的直接子目录，保留名称以 `group_` 开头的目录；再从这些目录递归查找文件名以 `.txt` 结尾的文件。
 
 ### 资源接口声明
 
@@ -222,6 +221,17 @@ extern re(<名称正则>)
 
 `const`、`special`、`extern` 用于项目数据约定，随 `import frankenstein` 启用。
 
+### temp_tag
+
+```text
+temp_tag <实体 tag 名>
+temp_tag re(<名称正则>)
+```
+
+声明临时实体 tag，例如 `temp_tag demo.init`。正则形式匹配完整 tag 名，可一次声明多个名称。
+
+声明让检查器识别临时 tag，移除命令由数据包编写。方法范围和清理要求见[临时 tag](../frontend/entity-tags.md#临时-tag)。
+
 ### re
 
 ```text
@@ -233,11 +243,13 @@ re(<正则表达式>)
 | 使用位置 | 匹配对象 |
 | --- | --- |
 | 资源接口声明 | 完整资源 ID |
-| `api use` | 入口文件夹路径 |
+| 整段 `api use re(...)` | 封装入口所在的文件夹路径 |
+| 文件路径中的 `re(...)` | 中间段匹配单层目录名，末尾段递归匹配文件名 |
 | `const` | 常量记分板名 |
 | `special` | storage 角色名 |
 | `extern` | 外部登记名 |
 | `trigger` | 玩家使用的记分板短名 |
+| `temp_tag` | 临时实体 tag 的完整名称 |
 
 正则采用 JavaScript 正则表达式语法，对上表中的对象作完整匹配。`re(` 与对应的右括号划定表达式范围，内部的分组、空格和 `#` 按正则内容读取。版本、等级、UUID 和坐标按各自格式填写。
 

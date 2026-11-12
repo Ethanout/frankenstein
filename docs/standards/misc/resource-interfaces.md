@@ -12,14 +12,4 @@
 
 公开这些接口时，说明使用条件、提供的结果，以及会修改哪些数据、物品或方块。具体使用方式见各类型条目。
 
-检查器无法按命名约定识别这些接口时，可以在 `frank.txt` 中按资源类型补充声明。例如：
-
-```text
-context_int_provider demo:math/damage
-item_modifier demo:item/set_damage
-loot_table demo:item/reward
-structure demo:building/gate
-predicate demo:player/is_ready
-```
-
-命名与引用范围沿用[统一资源规则](../backend/hard/README.md#命名与调用范围)，声明格式见[补充接口声明](../frank/config/README.md#补充接口声明)。
+命名与引用范围沿用[统一资源规则](../backend/hard/README.md#命名与调用范围)。检查器无法识别的接口可以在 `frank.txt` 中[补充声明](../frank/config/README.md#补充接口声明)。

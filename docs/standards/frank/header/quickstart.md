@@ -1,16 +1,5 @@
 # 快速入门 frank
 
-## 总览
-
-```mcfunction
-#> demo:my_class/hurt
-#   从执行者的生命值中扣除伤害。
-# @input
-#   storage(demo:io my_class.damage)
-# @output
-#   score(@s demo.my_class.health)
-```
-
 frank 是一种用于头文档的伪代码写法，用来简洁地说明数据放在哪里、是什么类型，以及需要满足什么条件。它首先是给人看的；需要检查时，再交给工具处理。
 
 ## 从一句说明开始
@@ -104,35 +93,9 @@ minecraft_int damage = storage(demo:io my_class.damage)
 
 `damage` 和 `health` 保留调用前的值，`@output` 中的数据位置则读取调用后的值。因此，输出中的表达式表示“调用后的生命值，等于调用前的生命值减去伤害”。
 
-## 完整头文档
-
-各部分按用途选用。如：
-
-```mcfunction
-#> demo:my_class/method
-#   说明函数的用途。
-#
-# @input
-#   storage(demo:io my_class.input)
-# @output
-#   storage(demo:io my_class.result)
-# @usage
-#   data modify storage demo:io my_class.input set value 1
-#   function demo:my_class/method
-# @limitation
-#   输入必须是已准备好的数据。
-# @side_effect
-#   会移除 demo.pending tag。
-# @whatever
-#   自定义说明。
-```
-
-`input`、`output`、`usage`、`limitation`、`side_effect` 是保留标签。可以调整标签的顺序，也可以添加自定义标签。写了标签，就要写对应内容；没有内容时，整个标签一起省略。
-
-建议 `#` 后首级缩进 3 个空格，每深一级增加 4 个空格。表达式后的注释使用 `#`，续行见[注释与换行](lexical.md)。
-
 ## 查阅具体写法
 
+- [头文档](README.md)：标签、缩进和内容要求。
 - [指令与调用参考](../syntax.md)：完整调用列表、语法和参数。
 - [常用写法](expressions.md)：数据位置、名称、类型和条件。
 - [注释与换行](lexical.md)：注释、续行、名称和字面量。

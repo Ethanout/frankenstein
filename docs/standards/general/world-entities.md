@@ -1,7 +1,5 @@
 # 共用工作实体
 
-## 总览
-
 ```text
 c0ffee-0-0-0-0    临时工作实体
 c0ffee-0-0-0-1    主世界 marker
@@ -10,7 +8,7 @@ c0ffee-0-0-0-3    主世界 text_display
 c0ffee-0-0-0-4    主世界雪球
 ```
 
-frankenstein 各包共用这组实体。固定位置和清理责任写在包文档中。
+这组 UUID 供 frankenstein 各包共用。包文档写明使用的位置和清理责任。
 
 ## 临时工作实体
 
@@ -18,7 +16,7 @@ frankenstein 各包共用这组实体。固定位置和清理责任写在包文�
 
 ## 常驻实体
 
-以下坐标和雪球转发方式尚待目标版本实测。
+以下位置和雪球切换执行者的方式尚待目标版本实测。
 
 约定的常驻位置是主世界 `29999968 0 12648432`，对应区块 `1874998 790527`。配置常加载区块时，命令中填写方块坐标：
 
@@ -26,7 +24,7 @@ frankenstein 各包共用这组实体。固定位置和清理责任写在包文�
 execute in minecraft:overworld run forceload add 29999968 12648432
 ```
 
-在 `frank.txt` 中登记实体所在的维度、UUID 和常加载区块，同时核对其他包使用的位置和实体。
+在 `frank.txt` 中用 `world_entity`、`forceload` 登记实体和常加载区块，并核对其他包的占用。写法见[配置语法](../frank/syntax.md#world_entity)。
 
 雪球用于把执行者切换为另一个目标实体：先把目标的 UUID 写入雪球的 `Owner`，再用 `execute on origin` 切换到这个目标。
 

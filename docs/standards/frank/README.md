@@ -1,12 +1,10 @@
 # frank
 
-frank 的说明分为两部分：
+frank 包含两部分：头文档中的伪代码用于说明数据和条件，`frank.txt` 中的指令用于设置检查规则。两部分分别使用各自的语法。
 
-全部指令、调用、参数和匹配范围，统一查阅[指令与调用参考](syntax.md)。
-
-| 部分 | 内容 |
+| 要做什么 | 查阅 |
 | --- | --- |
-| [头文档](header/README.md) | 头文档格式、frank 表达式和形式化检查 |
-| [frank.txt](config/README.md) | 配置导入、接口规则、名称匹配和检查等级 |
-
-编写头文档时，可以先看[快速入门](header/quickstart.md)。
+| 编写函数说明 | [头文档](header/README.md) |
+| 从简单伪代码开始 | [表达式入门](header/quickstart.md) |
+| 设置检查规则 | [frank.txt 配置](config/README.md) |
+| 按名称查指令、调用和参数 | [指令与调用参考](syntax.md) |
