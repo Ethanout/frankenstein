@@ -1,31 +1,36 @@
 # 后台硬编码
 
-`data/<命名空间>/` 下的资源文件统称数据包资源。目录顺序见[文件组织](../../general/file-organization.md)。
+`data/<命名空间>/` 下的所有资源文件统称为数据包资源（后台硬编码）。文件目录的基本结构见[文件组织](../../general/file-organization.md)。
 
 ## 命名与调用范围
 
-资源按 `模块:字段/名称` 命名。命名、调用和引用范围只看命名空间 ID，统一遵循[函数规则](functions.md)。资源类型目录不参与判定。
+所有数据包资源统一按 `<模块>:<字段>/<名称>` 的格式命名。
 
-方法入口和中间过程可以分布在不同资源类型中。例如：
+判断一个资源的归属、公开/私有范围以及中间过程归属时，**只看资源的命名空间 ID，统一遵循[函数规则](functions.md)**，与它存放在哪个资源类型目录（如 `function/`、`predicate/`、`tags/`）无关。
+
+因此，同一个方法的入口和它的中间过程可以分布在不同的资源类型目录中。例如：
 
 ```text
-function  demo:player/check           方法入口
-predicate demo:player/check/is_ready  check 的中间过程
+function  demo:player/check           方法入口（函数）
+predicate demo:player/check/is_ready  属于 check 的中间过程（谓词）
 ```
 
-各资源类型目录下的文件夹都可以表示字段，函数文件夹称为类，见[字段](../../general/fields.md)。
+在各个资源类型目录下，第一层文件夹都代表字段；在 `function/` 目录下，代表字段的文件夹也称为**类**（详见[字段](../../general/fields.md)）。
 
 ## 穷举文件
 
-带引用的文件进行穷举（生成一组结构基本相同、仅参数不同的文件）时，可以增加目录层级；公开、私有和中间过程的范围保持不变。
+当某类带引用的资源需要做参数穷举（即生成一组结构几乎相同、仅局部参数不同的文件，如二分查找树或批量数值提供器）时，允许增加子目录层级；但资源的公开、私有与中间过程调用范围仍然按原有入口判定。
 
 ## 按类型查阅
 
-- [函数](functions.md)
-- [资源标签](resource-tags.md)
-
-| 目录 | 内容 |
+| 页面 | 内容 |
 | --- | --- |
-| [带回调的资源](callbacks/README.md) | [进度](callbacks/advancements.md)、[附魔](callbacks/enchantments.md) |
-| [运行时资源](runtime/README.md) | [谓词](runtime/predicates.md)、[物品修饰器](runtime/item-modifiers.md)、[战利品表](runtime/loot-tables.md)、[数值提供器](runtime/number-providers.md)、[结构模板](runtime/structures.md)、[配方](runtime/recipes.md) |
-| [静态资源](static/README.md) | 维度、世界生成、密度函数、实体变种等 |
+| [函数](functions.md) | 类、公开/私有方法、中间过程、自动方法、普通接口与封装接口 |
+| [返回值、宏与回调](contracts.md) | 函数返回值（`return`）、宏参数（`macro`）、执行上下文（`context`）与回调变量 |
+| [资源标签](resource-tags.md) | 物品标签、方块标签、实体类型标签、谓词标签等非函数标签 |
+| [带回调的资源](callbacks.md) | 进度（Advancement）与附魔（Enchantment）及其触发的自动方法 |
+| [其他数据包资源](resources.md) | 谓词、物品修饰器、战利品表、数值提供器、结构模板、配方、维度与世界生成 |
+
+---
+
+严格条文：[N19、N24、N28、N29](../../reference/rules.md)

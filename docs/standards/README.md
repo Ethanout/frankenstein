@@ -1,121 +1,100 @@
 # frankenstein 数据包开发规范
 
+本规范用于 Minecraft Java 版数据包开发，统一约定数据与资源文件的命名、存放位置和调用方式。
+
 ## 总览
 
+规范将开发涉及的内容分为以下几个部分：
+
 ```text
-general/         命名、字段、接口、文件组织及其他通用约定
-frontend/        实体分数、NBT、实体 tag、队伍、bossbar
-backend/hard/    函数、进度、谓词等资源文件
-backend/soft/    假玩家分数、命令存储
-misc/            按需查阅的补充细则
-reference/       严格条文、术语表
-frank/           头文档与 frank.txt 配置
-quickstart/      快速开始与配套数据包
+general/         命名基础、字段、文件组织、跨包协作与世界资源
+frontend/        保存在实体、方块、物品和界面上的数据（前台）
+backend/hard/    data/ 下的函数、接口契约、进度、谓词等资源文件（后台硬编码）
+backend/soft/    运行时使用的假玩家分数与 storage（后台软编码）
+frank/           函数头文档与 frank.txt 检查配置
+quickstart/      完整示例数据包（Classwar）与讲解
+reference/       严格条文汇总与术语表
 ```
 
-本规范用于 Minecraft Java 数据包开发，约定数据和资源的命名、位置及调用方式。
+其中，“前台”指直接挂载在游戏实体、方块、物品或界面（队伍、bossbar）上的数据；“后台”指数据包内部用于逻辑实现的资源文件（硬编码）以及假玩家分数和 `storage`（软编码）。
 
-## 阅读顺序
+## 阅读建议
 
-第一次使用，先看[快速开始](quickstart/README.md)，再按资源类型查阅。每个主题先给目录或代码，再说明名称和使用方式。
+初次了解本规范时，可以先结合 [Classwar 示例](quickstart/classwar.md) 查看整体目录与代码风格，再阅读[命名基础](general/naming-basics.md)和[字段](general/fields.md)，之后按实际用到的资源类型查阅对应页面。
 
-逐条核对或编写检查工具时，查看[规则全文](reference/rules.md)。术语见[术语表](reference/glossary.md)。
+需要逐条核对规范要求或开发检查工具时，请直接查阅[规则全文](reference/rules.md)和[术语表](reference/glossary.md)。
 
 ## 两层规范
 
-通用规范约定不同数据包如何一起使用，包括怎样划分命名空间、开放接口、标注版本和卸载数据，以及怎样共用世界中的位置和实体。这些条款的编号以 `C` 开头。
+本规范分为“通用规范”和“项目规范”两层：
 
-项目规范进一步约定本项目的字段、变量、storage 布局和函数路径。在 `frank.txt` 中写入 `import frankenstein`，表示项目采用这一层规范。
+- **通用规范**（条款编号以 `C` 开头）：约定多个数据包共存与协作时的基本要求，包括命名空间隔离、公开接口说明、版本管理、卸载清理以及世界资源的共用方式。
+- **项目规范**（其余条款编号）：进一步约定项目内部的字段划分、变量前缀、`storage` 角色和函数目录结构。在 `frank.txt` 中写入 `import frankenstein` 即表示采用这一层规范。
 
-在项目 README 中说明采用了哪些规范、对应哪个版本或提交，以及哪些规则采用了不同做法。
+建议在项目的 README 中写明所采用的规范层级、对应的规范版本（或提交记录），以及项目中另行约定的例外做法。
 
 ## 目录
 
 ```text
 quickstart/                   快速开始与配套数据包
   README.md                    示例索引
-  classwar.md                  Classwar 说明
-  classwar/                    Classwar 数据包
+  classwar.md                  Classwar 示例说明
+  classwar/                    Classwar 数据包源码
 general/
   naming-basics.md             命名基础
-  fields.md                    字段、属性、继承
+  fields.md                    字段、属性与继承
   file-organization.md         文件组织
-  collaboration.md             接口、版本、卸载
-  runtime.md                   初始化、事件、玩家文本
+  collaboration.md             协作：接口、版本与卸载
+  runtime.md                   世界资源、初始化与事件
   auto-methods.md              自动方法一览
   world-entities.md            共用工作实体
 frontend/
+  README.md                    前台数据总览
   entity-scores.md             实体分数
   nbt.md                       实体、方块和物品 NBT
   entity-tags.md               实体 tag
+  attribute-modifiers.md       属性修饰符
   team-bossbar.md              队伍和 bossbar
-backend/hard/
-  functions.md                 函数
-  README.md                    统一资源规则与目录索引
-  resource-tags.md             资源标签
-  callbacks/                   带回调的资源
-    README.md                  被触发函数的命名
-    advancements.md            进度
-    enchantments.md            附魔
-  runtime/                     运行时资源
-    README.md                  按资源类型索引
-    predicates.md              谓词
-    item-modifiers.md          物品修饰器
-    number-providers.md        数值提供器
-    loot-tables.md             战利品表
-    structures.md              结构模板
-    recipes.md                 配方
-  static/                      加载前的资源定义
-    README.md                  世界生成、密度函数、实体变种等
-backend/soft/
-  scoreboard.md                假玩家分数
-  storage.md                   命令存储
-misc/
-  resource-interfaces.md       其他接口形式
-  function-contracts.md        返回值、宏与回调
-  callback-variables.md        回调变量、有效期和嵌套调用
-reference/
-  rules.md                     规则全文
-  glossary.md                  术语表
+backend/
+  README.md                    后台总览
+  hard/
+    README.md                  统一资源规则与目录索引
+    functions.md               函数（类、方法、中间过程、自动方法、接口）
+    contracts.md               返回值、宏与回调
+    resource-tags.md           资源标签
+    callbacks.md               带回调的资源（进度与附魔）
+    resources.md               其他数据包资源（谓词、战利品表、世界生成等）
+  soft/
+    README.md                  后台软编码总览
+    scoreboard.md              假玩家分数
+    storage.md                 命令存储（storage）
 frank/
-  README.md                    frank 文档索引
-  syntax.md                    完整指令、调用与参数语法
+  README.md                    frank 文档总览
+  syntax.md                    完整指令与调用参考
   header/                      头文档
-    README.md                  格式、标签与调用示例
-    quickstart.md              frank 表达式入门
-    lexical.md                 书写规则
-    expressions.md             表达式
-    types.md                   类型
+    README.md                  头文档格式与快速入门
+    expressions.md             表达式语法与运算
+    types.md                   类型与自定义检查
     checking.md                形式化检查
-    questions.md               待补充的表达式规则
   config/                      frank.txt 配置
-    README.md                  导入、接口声明与检查等级
-    wrapper-interfaces.md       封装接口识别规则
+    README.md                  frank.txt 配置与接口识别
+reference/
+  rules.md                     规则全文（严格版）
+  glossary.md                  术语表
 ```
 
-这里按数据存放的位置区分前台和后台。例如，隐藏 marker 的 NBT 属于前台，storage 中的常量属于后台软编码。每种数据的有效期由它的用途决定。
+## 文档示例约定
 
-## 示例写法
+- **代码块类型**：`text` 代码块用于展示目录结构、数据位置简写或命名对照；`mcfunction` 代码块用于展示游戏命令；`frank` 代码块用于展示头文档中的伪代码表达式。
+- **占位符与示例名**：`<module>` 表示命名空间，`<class>` 表示字段（或类）名。文档中的通用示例通常使用命名空间 `demo`、类名 `my_class`、方法名 `method` 和中间过程名 `process`。
+- **分数位置简写**：文档中形如 `score player.level demo` 的简写，表示记分板 `demo` 上分数持有者 `player.level` 的分数（与原版命令顺序一致，先写分数持有者，再写记分板名）。
 
-`text` 代码块展示目录、位置简写或写法对照；`mcfunction` 代码块展示命令；`frank` 代码块展示文档表达式。
+## 适用版本与检查工具
 
-`<module>`、`<class>` 是占位符。示例通常使用 `demo`、`my_class`、`method`、`process`，Classwar 展示角色与法师子弹示例。
+- **Minecraft 版本**：通用协作规范适用于 1.15 及以上版本。文档中的资源目录名采用 1.21+ 的单数形式（如 `function/`），物品组件路径采用 1.21.5 格式，函数宏与 `return` 相关约定需要 1.20.2+。
+- **条文与工具**：[规则全文](reference/rules.md)保留了所有条款的编号、要求强度和检查等级，作为人工核对与工具检查的基准。当前 Lint 工具的实现范围见 [frank.txt 配置 · 当前工具](frank/config/README.md#当前工具)。
 
-位置简写 `score player.level demo` 表示记分板 `demo` 中假名 `player.level` 的分数。`score` 后先写分数持有者，再写记分板名。构建工具生成的函数由工具命名。
+## 历史存档
 
-## 版本
-
-资源目录示例采用 1.21+ 的单数名称，物品组件路径采用 1.21.5，宏和 `return` 需要 1.20.2+。
-
-通用协作规范的概念适用于 1.15+。frankenstein 项目面向最新正式版，各子项目声明实际支持版本。
-
-## 规范与工具
-
-[规则全文](reference/rules.md)保留条款编号、用语强度和检查等级，是逐条核对的依据。Lint 实现范围见[当前工具](frank/config/README.md#当前工具)。
-
-## 旧文档
-
-- [.archive/2026-11-11-restructure/](.archive/2026-11-11-restructure/)：按类型分页的上一版。
-- [.archive/2026-11-3/](.archive/2026-11-3/)：FCP 讨论稿和参考资料。
-
-历史版本用于核对和追溯。
+- [.archive/2026-11-11-restructure/](.archive/2026-11-11-restructure/)：按类型分页的上一版文档。
+- [.archive/2026-11-3/](.archive/2026-11-3/)：早期 FCP 讨论稿与参考资料。

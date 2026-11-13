@@ -2,5 +2,8 @@ version 1.0.0
 level 2
 import frankenstein
 
+# 使用临时 tag 初始化新实体的示例写法
+# temp_tag demo.init
+
 # 本包接口按 frankenstein 规范自动识别。如需补充其他接口，可以写：
 # api use roles.txt

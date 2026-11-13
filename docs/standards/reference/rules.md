@@ -11,12 +11,12 @@
 
 | 编号 | 用语 | 规则 | 检测 | 讲解 |
 | --- | --- | --- | --- | --- |
-| C1 | 必须 | 自建的记分板、实体 tag、storage、bossbar、队伍等名称带本包命名空间；自定义 NBT 放在属于本包的键下。公共库不带前缀的公共名称（如 `int`、`res`）须在接口文档中登记，未登记的给出警告。 | 1 | [命名](../general/naming-basics.md) |
+| C1 | 必须 | 自建的记分板、实体 tag、storage、bossbar、队伍、属性修饰符等名称带本包命名空间；自定义 NBT 放在属于本包的键下。公共库不带前缀的公共名称（如 `int`、`res`）须在接口文档中登记，未登记的给出警告。 | 1 | [命名](../general/naming-basics.md) |
 | C2 | 应该 | 名称用小写蛇形，层级之间用点号；资源位置的冒号和斜杠按游戏语法保留。 | 2 | [命名](../general/naming-basics.md) |
 | C3 | 必须 | 写明包占用的常加载区块、固定 UUID、工作实体、工作坐标和修改的游戏规则。 | 2 | [世界资源](../general/runtime.md) |
 | C4 | 应该 | 手写固定 UUID 第三段的首位不为 `4`。 | 2 | [世界资源](../general/runtime.md) |
 | C5 | 必须 | 在包文档中列出公开接口的类型、路径和用途；函数说明直接调用或框架回调，其他资源说明使用条件。 | — | [协作](../general/collaboration.md) |
-| C6 | 必须 | 公开接口说明：执行者和位置要求（没有则写“无要求”）、输入位置及类型、单位或倍率、输出位置、会改写的数据和重要副作用；有回调时说明可读数据的位置和有效期。 | — | [协作](../general/collaboration.md)、[回调变量](../misc/callback-variables.md) |
+| C6 | 必须 | 公开接口说明：执行者和位置要求（没有则写“无要求”）、输入位置及类型、单位或倍率、输出位置、会改写的数据和重要副作用；有回调时说明可读数据的位置和有效期。 | — | [协作](../general/collaboration.md)、[回调变量](../backend/hard/contracts.md#回调中的变量) |
 | C7 | 不得 | 调用其他包未公开的函数、使用其未公开的资源，或读写其接口说明以外的数据。 | 1 | [协作](../general/collaboration.md) |
 | C8 | 必须 | 调用者只依赖文档承诺的输出；多个接口共用结果位置时，在下一次可能覆盖它的调用之前取走结果。 | — | [协作](../general/collaboration.md) |
 | C9 | 必须 | 临时数据不跨 tick 使用；跨 tick 数据放在自己的命名空间并按约定维护。 | — | [协作](../general/collaboration.md) |
@@ -28,7 +28,7 @@
 | C15 | 应该 | 包更新后，由包自己迁移存档中的旧数据。 | — | [协作](../general/collaboration.md) |
 | C16 | 应该 | 数据包创建的实体加 `smithed.entity`；不希望其他包修改的实体再加 `smithed.strict`。 | — | [实体 tag](../frontend/entity-tags.md) |
 | C17 | 不得 | 修改其他包带 `smithed.strict` 的实体。 | — | [实体 tag](../frontend/entity-tags.md) |
-| C18 | 必须 | 同一项目使用一致的封装接口识别规则，通过 `frank.txt` 的 `import` 或 `api use` 引入。可选内置方案、规则文件或 `re(...)` 文件夹匹配，具体写法见检查配置。 | 1 | [封装接口检查配置](../frank/config/wrapper-interfaces.md) |
+| C18 | 必须 | 同一项目使用一致的封装接口识别规则，通过 `frank.txt` 的 `import` 或 `api use` 引入。可选内置方案、规则文件或 `re(...)` 文件夹匹配，具体写法见检查配置。 | 1 | [封装接口检查配置](../frank/config/README.md#封装接口检查配置) |
 | C19 | 应该 | 手写固定 UUID 使用项目自己的前缀，并用 `uuid_prefix` 声明；不同项目用不同前缀。 | 2 | [世界资源](../general/runtime.md) |
 | C20 | 应该 | 玩家看到的文本使用翻译组件，翻译键以命名空间开头；1.19.4+ 写 `fallback`。 | — | [世界资源](../general/runtime.md) |
 | C21 | 应该 | 调试信息只发给带 `<module>.debug` tag 的玩家。 | — | [世界资源](../general/runtime.md) |
@@ -62,7 +62,7 @@
 | N19 | 应该 | 数据包资源按 `<module>:<class>/<name>` 组织。 | 2 | [资源规则](../backend/hard/README.md#命名与调用范围) |
 | N20 | 必须 | 封装接口校验输入，保证输入符合所调用方法的要求。 | — | [函数](../backend/hard/functions.md#封装接口) |
 | N21 | 应该 | 多个封装接口共用的输入处理提取为私有方法。 | — | [函数](../backend/hard/functions.md) |
-| N22 | 应该 | 资源触发的函数沿用资源的字段名和事件名，以 `__<name>__` 标记；已有双下划线时不重复添加。触发多个函数时，把它们放在对应自动方法的目录中。 | 2 | [带回调的资源](../backend/hard/callbacks/README.md#被触发的函数) |
+| N22 | 应该 | 资源触发的函数沿用资源的字段名和事件名，以 `__<name>__` 标记；已有双下划线时不重复添加。触发多个函数时，把它们放在对应自动方法的目录中。 | 2 | [带回调的资源](../backend/hard/callbacks.md#被触发的函数) |
 | N23 | 必须 | `__new__`、`__del__`、`__del_all__`、`__set__`、`__clear__` 只用于惯例规定的用途：创建实例、删除 `@s` 实例、删除全部实例、让 `@s` 成为实例、让 `@s` 不再是实例。 | — | [函数](../backend/hard/functions.md) |
 | N24 | 不得 | 出现没有所属入口的中间过程。按命名空间 ID 查找入口，入口可以来自任意资源类型；资源触发的自动方法按 N22 对应入口。 | 1 | [函数](../backend/hard/functions.md#中间过程)、[资源规则](../backend/hard/README.md#命名与调用范围) |
 | N25 | 应该 | 中间过程再拆分时，用 `_` 或 `.` 把新名称接在原过程名后，放在同一层。 | 2 | [函数](../backend/hard/functions.md) |
@@ -75,7 +75,9 @@
 | N32 | 必须 | 函数标签形式的封装接口按去掉 `#` 后的同名公开方法判断调用范围；这个公开方法可以不存在。 | — | [封装接口](../backend/hard/functions.md#封装接口) |
 | N33 | 必须 | 自动方法兼作私有入口时，在类文档中说明；同类方法调用后按私有方法规则保留临时值。未说明时，调用后临时值失效。 | — | [同名与私有入口](../general/auto-methods.md#同名与私有入口)、[函数](../backend/hard/functions.md#其他) |
 | N34 | 必须 | 由根目录的 tick 或 load 方法分发的对应自动方法，名称也带前后双下划线。 | — | [load 和 tick 的传染性](../backend/hard/functions.md#load-和-tick-的传染性) |
-| N35 | 应该 | 进度按事件命名，谓词按条件命名，物品修饰器按操作命名，战利品表、配方和结构模板按产物或用途命名。 | — | [进度](../backend/hard/callbacks/advancements.md)、[运行时资源](../backend/hard/runtime/README.md) |
+| N35 | 应该 | 进度按事件命名，谓词按条件命名，物品修饰器按操作命名，战利品表、配方和结构模板按产物或用途命名。 | — | [进度](../backend/hard/callbacks.md#进度advancement)、[其他数据包资源](../backend/hard/resources.md) |
+| N36 | 必须 | 属性修饰符 ID 按资源命名，写成 `<module>:<class>/<name>`；通过命令、物品组件等方式添加时，命名规则相同。 | — | [属性修饰符](../frontend/attribute-modifiers.md) |
+| N37 | 应该 | 临时实体 tag 一般命名为 `<module>.init`。 | — | [临时 tag](../frontend/entity-tags.md#临时-tag) |
 
 ## S · 存储与数据
 
@@ -96,7 +98,7 @@
 | S13 | 应该 | 自定义 NBT 按层级嵌套，不用平铺键。 | 2 | [NBT](../frontend/nbt.md) |
 | S14 | 应该 | 多实体对象中，乘客的 tag 用根实体字段的继承名称。 | — | [实体 tag](../frontend/entity-tags.md) |
 | S15 | 应该 | 前置类工具包除了接口承诺的操作，不改变玩家的普通实体、方块和物品；工作实体、寄存器方块、常加载区块写明范围和清理责任。 | — | [世界资源](../general/runtime.md) |
-| S16 | 应该 | 回调期间可读的数据放在提供它们的字段的 `<module>:io <class>` 或假玩家接口位置，并说明含义和有效期。 | 2 | [回调变量](../misc/callback-variables.md) |
+| S16 | 应该 | 回调期间可读的数据放在提供它们的字段的 `<module>:io <class>` 或假玩家接口位置，并说明含义和有效期。 | 2 | [回调变量](../backend/hard/contracts.md#回调中的变量) |
 | S17 | 必须 | 封装接口的默认输入模板保存在 `<module>:stat` 中。 | — | [封装接口](../backend/hard/functions.md#封装接口)、[stat](../backend/soft/storage.md#stat) |
 | S18 | 可以 | storage 接口使用同一个键接收输入并返回输出；在头文档中说明输出会覆盖哪些输入。 | — | [io](../backend/soft/storage.md#io) |
 | S19 | 必须 | `<module>:ins <class>` 保存 compound 列表。每次调用先在末尾追加一项，返回时恢复所需数据并移除本次调用的项；中途退出时也要清理。 | — | [ins](../backend/soft/storage.md#ins) |
@@ -117,7 +119,7 @@
 | V4 | 必须 | `#` 开头且不是数字常量的假名是临时变量，不得用于跨方法共享值。 | 1 | [假玩家分数](../backend/soft/scoreboard.md) |
 | V5 | 必须 | 一个模块的假玩家变量和常量放在与命名空间同名的记分板上；`frank.txt` 声明的 `const`、`trigger`、`extern` 除外。 | 1 | [假玩家分数](../backend/soft/scoreboard.md) |
 | V6 | 必须 | 在模块同名记分板上，数字常量的假名就是它的数值，可带 `#`。 | 1 | [假玩家分数](../backend/soft/scoreboard.md) |
-| V7 | 必须 | 调用其他方法后，调用前的 `#a` 类临时分数和 `<module>:temp <class>` 中的数据失效；同类私有方法和本方法的中间过程除外；`##a` 调用任意函数后失效。读取数值提供器不使临时变量失效。 | 1 | [函数](../backend/hard/functions.md)、[运行时资源](../backend/hard/runtime/README.md) |
+| V7 | 必须 | 调用其他方法后，调用前的 `#a` 类临时分数和 `<module>:temp <class>` 中的数据失效；同类私有方法和本方法的中间过程除外；`##a` 调用任意函数后失效。读取数值提供器不使临时变量失效。 | 1 | [函数](../backend/hard/functions.md)、[数值提供器](../backend/hard/resources.md#数值提供器number-provider) |
 | V8 | 必须 | 跨方法输入用接口变量传递；不把调用者的 `#a`、`##a` 当作输入。 | — | [函数](../backend/hard/functions.md) |
 | V9 | 应该 | 方法之间优先通过接口文档写明的数据传值。 | — | [函数](../backend/hard/functions.md) |
 | V10 | 应该 | 递归或嵌套调用复用同一组变量时，用 `<module>:ins <class>` 列表分别保存每次调用的数据。 | — | [函数](../backend/hard/functions.md) |
@@ -125,11 +127,12 @@
 | V12 | 必须 | 同类私有方法返回前，保留调用者仍需使用的 `#` 临时分数和 `temp` 数据；发生改写时，先保存原值，返回前恢复。内部调用其他普通方法时，也要保留这些值。 | — | [私有方法](../backend/hard/functions.md#注意私有方法的副作用)、[temp](../backend/soft/storage.md#temp) |
 | V13 | 不应 | 私有方法调用普通方法。 | — | [函数](../backend/hard/functions.md) |
 | V14 | 必须 | 除已标记为跨 tick 保存的变量外，后台假玩家的临时变量、强制临时变量、接口变量、类内变量和通用变量均不可跨 tick 使用。跨 tick 变量和常量保留；前台数据按用途保存。 | — | [假玩家分数](../backend/soft/scoreboard.md) |
-| V15 | 必须 | 回调变量按普通方法的输入使用，默认只读；只有提供回调的方法在接口说明中允许时，回调才可以修改它。 | — | [回调变量的有效期](../misc/callback-variables.md#回调变量的有效期) |
-| V16 | 必须 | 回调命令结束后，回调变量默认失效，不得继续读取；提供回调的方法同时将其定义为输出时，按输出约定使用。 | — | [回调变量的有效期](../misc/callback-variables.md#回调变量的有效期) |
+| V15 | 必须 | 回调变量按普通方法的输入使用，默认只读；只有提供回调的方法在接口说明中允许时，回调才可以修改它。 | — | [回调变量的有效期](../backend/hard/contracts.md#回调变量的有效期) |
+| V16 | 必须 | 回调命令结束后，回调变量默认失效，不得继续读取；提供回调的方法同时将其定义为输出时，按输出约定使用。 | — | [回调变量的有效期](../backend/hard/contracts.md#回调变量的有效期) |
 | V17 | 应该 | 私有方法的临时计算优先使用 `##` 变量，减少对调用者 `#` 临时变量的修改。 | — | [私有方法](../backend/hard/functions.md#注意私有方法的副作用) |
 | V18 | 应该 | 私有方法的副作用在头文档中写清楚，包括内部调用产生的改动。 | — | [私有方法](../backend/hard/functions.md#注意私有方法的副作用) |
 | V19 | 不得 | 继续读取已失效的临时值；重新赋值或从保存位置恢复后，才可以读取。 | — | [临时变量](../backend/soft/scoreboard.md#临时变量)、[协作](../general/collaboration.md#临时数据不过-tick) |
+| V20 | 必须 | 临时实体 tag 不得跨方法使用，须在本次方法结束前，由添加它的方法或其中间过程移除；附魔、进度按同一资源对应的自动方法及其中间过程判断归属。 | — | [临时 tag](../frontend/entity-tags.md#临时-tag) |
 
 ## D · 头文档
 
@@ -145,16 +148,16 @@
 | D8 | 应该 | 对外接口按需说明数据结构、执行条件、返回结果和重要副作用。 | — | [头文档](../frank/header/README.md) |
 | D9 | 应该 | `@input`、`@output`、`@limitation` 中的伪代码优先用 frank。 | — | [头文档](../frank/header/README.md) |
 | D10 | 必须 | 数据位置在 `@input`、`@limitation` 中读调用前的值，在 `@output`、`@side_effect` 中读调用后的值。名称保留定义时的值，先定义后使用，同一片段中只定义一次。 | — | [头文档](../frank/header/README.md) |
-| D11 | 应该 | 返回值用 `return(...)` 写在 `@output` 中。 | 2 | [返回值](../misc/function-contracts.md#返回值) |
-| D12 | 必须 | 写了 `return(int)`、`return(bool)` 的函数，所有正常出口都返回对应类型的值。 | 2 | [返回值](../misc/function-contracts.md#返回值) |
-| D13 | 必须 | 宏参数写在 `@input` 中，形如 `macro(a, b)`，参数名用小写蛇形。 | 2 | [宏](../misc/function-contracts.md#宏) |
-| D14 | 必须 | 函数内部用宏拼出命令时，在 `@output` 或 `@side_effect` 中用 frank 写明宏影响的范围。 | 2 | [宏](../misc/function-contracts.md#宏) |
-| D15 | 必须 | 接口要求或改变回调的执行上下文时，在 `@side_effect` 中用 `context(...)` 写明。 | 3 | [执行上下文](../misc/function-contracts.md#执行上下文) |
-| D16 | 应该 | 必填宏参数直接传入，可选参数放进 `with`。 | 2 | [宏](../misc/function-contracts.md#宏) |
+| D11 | 应该 | 返回值用 `return(...)` 写在 `@output` 中。 | 2 | [返回值](../backend/hard/contracts.md#返回值) |
+| D12 | 必须 | 写了 `return(int)`、`return(bool)` 的函数，所有正常出口都返回对应类型的值。 | 2 | [返回值](../backend/hard/contracts.md#返回值) |
+| D13 | 必须 | 宏参数写在 `@input` 中，形如 `macro(a, b)`，参数名用小写蛇形。 | 2 | [宏](../backend/hard/contracts.md#宏) |
+| D14 | 必须 | 函数内部用宏拼出命令时，在 `@output` 或 `@side_effect` 中用 frank 写明宏影响的范围。 | 2 | [宏](../backend/hard/contracts.md#宏) |
+| D15 | 必须 | 接口要求或改变回调的执行上下文时，在 `@side_effect` 中用 `context(...)` 写明。 | 3 | [执行上下文](../backend/hard/contracts.md#执行上下文) |
+| D16 | 应该 | 必填宏参数直接传入，可选参数放进 `with`。 | 2 | [宏](../backend/hard/contracts.md#宏) |
 | D17 | 可以 | 省略头文档正文，或按需选用、调整文档标签的顺序，也可以添加自定义标签；写出的标签仍须符合 D4。 | — | [文档标签](../frank/header/README.md#文档标签)、[写多少](../frank/header/README.md#写多少) |
 | D18 | 应该 | 头文档在 `#` 后首级缩进 3 个空格，每深一级增加 4 个空格。 | — | [头文档](../frank/header/README.md#头文档) |
-| D19 | 不得 | 对声明为 `return(void)` 的接口，用 `execute store result` 读取返回值。 | — | [返回值](../misc/function-contracts.md#返回值) |
-| D20 | 必须 | 布尔返回约定用 `return 1` 表示成立，用 `return fail` 表示不成立；调用方用成败标志读取。整数接口失败时用 `return fail`，调用方同时读取成败标志以区分失败和正常返回 `0`。 | — | [返回值](../misc/function-contracts.md#返回值) |
+| D19 | 不得 | 对声明为 `return(void)` 的接口，用 `execute store result` 读取返回值。 | — | [返回值](../backend/hard/contracts.md#返回值) |
+| D20 | 必须 | 布尔返回约定用 `return 1` 表示成立，用 `return fail` 表示不成立；调用方用成败标志读取。整数接口失败时用 `return fail`，调用方同时读取成败标志以区分失败和正常返回 `0`。 | — | [返回值](../backend/hard/contracts.md#返回值) |
 
 ## F · frank.txt 配置
 
@@ -162,17 +165,18 @@
 
 | 编号 | 用语 | 规则 | 检测 | 讲解 |
 | --- | --- | --- | --- | --- |
-| F1 | 必须 | `frank.txt` 放在包根目录，每行写一条声明；以 `#` 开头的行作为注释。 | — | [配置文件](../frank/config/README.md#franktxt) |
+| F1 | 必须 | `frank.txt` 放在包根目录，每行写一条声明；以 `#` 开头的行作为注释。 | — | [配置文件](../frank/config/README.md#基本结构) |
 | F2 | 必须 | `import` 导入完整配置；当前文件的设置优先于导入值，多份导入的同项设置以后写的为准，接口规则合并。 | — | [import](../frank/syntax.md#import) |
 | F3 | 必须 | `import` 和 `api use` 的文件路径相对写下指令的文件；配置和接口规则文件使用 `.txt`，匹配到的文件按相对路径升序处理。 | — | [import](../frank/syntax.md#import)、[api use](../frank/syntax.md#api-use) |
 | F4 | 必须 | 路径中的 `*` 只匹配单层名称，`**` 匹配零层或多层目录；中间的 `re(...)` 只筛选直接子目录的名称，末尾的 `re(...)` 递归查找文件并匹配文件名。 | — | [路径模式](../frank/syntax.md#路径模式) |
 | F5 | 必须 | `re(...)` 使用 JavaScript 正则语法，对声明指定的名称作完整匹配；正则内部的分组、空格和 `#` 作为正则内容读取。 | — | [re](../frank/syntax.md#re) |
 | F6 | 可以 | 用 `api use` 引入内置 `tag`、`api`、`underscore` 方案或 `.txt` 接口规则文件；文件中沿用资源接口声明格式。 | — | [api use](../frank/syntax.md#api-use) |
-| F7 | 必须 | 整段 `api use re(...)` 匹配封装入口所在文件夹，不读取规则文件；匹配路径从 `data/<命名空间>/` 下开始，以 `/` 结尾，不包含命名空间和文件名。 | — | [自定义正则](../frank/config/wrapper-interfaces.md#自定义正则) |
-| F8 | 必须 | 封装接口识别只处理 `.mcfunction` 和 `.json` 文件，事件标签仍按事件处理。 | — | [封装接口检查配置](../frank/config/wrapper-interfaces.md) |
+| F7 | 必须 | 整段 `api use re(...)` 匹配封装入口所在文件夹，不读取规则文件；匹配路径从 `data/<命名空间>/` 下开始，以 `/` 结尾，不包含命名空间和文件名。 | — | [自定义正则](../frank/config/README.md#自定义正则匹配文件夹) |
+| F8 | 必须 | 封装接口识别只处理 `.mcfunction` 和 `.json` 文件，事件标签仍按事件处理。 | — | [封装接口检查配置](../frank/config/README.md#封装接口检查配置) |
 | F9 | 必须 | 补充接口声明先写资源类型目录名，再写资源 ID；标签类型写成 `tags/<类型>`，ID 不加 `#`。这些声明用于接口识别，公开接口仍在包文档中说明。 | — | [补充接口声明](../frank/config/README.md#补充接口声明) |
 | F10 | 必须 | `level` 取 `0`、`1`、`2` 或 `3`，默认是 `2`；0 级对违反“必须／不得”或偏离“应该／不应”的情况仅提供建议，1–3 级逐级增加检查要求。调用工具时可以用命令参数覆盖。 | — | [检查等级](../frank/config/README.md#检查等级)、[level](../frank/syntax.md#level) |
 | F11 | 必须 | `forceload` 声明使用区块整数坐标；`world_entity` 和 `forceload` 只登记世界资源，实际创建和加载由数据包完成。 | — | [forceload](../frank/syntax.md#forceload) |
+| F12 | 可以 | 用 `temp_tag <名称>` 或 `temp_tag re(<正则>)` 声明临时实体 tag，匹配完整 tag 名；移除 tag 的命令由数据包编写。 | — | [temp_tag](../frank/syntax.md#temp_tag) |
 
 ## E · frank 表达式与形式化检查
 

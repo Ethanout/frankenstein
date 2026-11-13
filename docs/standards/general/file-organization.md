@@ -5,20 +5,22 @@ pack.mcmeta
 frank.txt                                  包版本与检查配置
 data/demo/
 ├── function/
-│   ├── __load__.mcfunction                 初始化入口
-│   ├── __tick__.mcfunction                 tick 入口
+│   ├── __load__.mcfunction                初始化入口
+│   ├── __tick__.mcfunction                每 tick 入口
 │   └── player/
-│       ├── add_exp.mcfunction              方法
+│       ├── add_exp.mcfunction             方法
 │       └── add_exp/
-│           └── check.mcfunction            中间过程
+│           └── check.mcfunction           中间过程
 ├── advancement/player/level_up.json
 ├── predicate/player/is_sneaking.json
-└── tags/function/player/add_exp.json       封装接口
+└── tags/function/player/add_exp.json      封装接口
 ```
 
 ## 资源位置
 
-`data/<命名空间>/` 下的文件统称数据包资源。属于某个字段的资源放在对应字段目录下，ID 写成 `模块:字段/名称`。以下路径都从 `data/demo/` 开始：
+`data/<命名空间>/` 下的所有文件统称为**数据包资源**。属于某个字段的资源统一放在该类型目录的对应字段文件夹下，资源 ID 写成 `模块:字段/名称`。
+
+以下示例的文件路径均从 `data/demo/` 开始计算：
 
 | 资源 ID | 文件路径 |
 | --- | --- |
@@ -31,17 +33,17 @@ data/demo/
 | `#demo:item/tools` | `tags/item/item/tools.json` |
 | `demo:player/lightning` | `enchantment/player/lightning.json` |
 
-其他资源使用相同的组织方式。函数的字段目录称为类；没有类归属的函数放在 `function/` 根目录，如 `__load__`、`__tick__`。字段含义见[字段](fields.md)，函数内部的目录层级见[函数](../backend/hard/functions.md)。
+其他资源类型也按相同方式组织。在 `function/` 目录下，代表字段的文件夹称为**类**；不属于任何类的全局入口函数（如 `__load__`、`__tick__`）直接放在 `function/` 根目录下。关于字段的详细概念见[字段](fields.md)，函数内部的目录层级规则见[函数](../backend/hard/functions.md)。
 
 ## 其他资源
 
-类型目录使用目标 Minecraft 版本的名称。例如，1.21 之前使用 `functions/` 和 `tags/functions/`。
+资源类型目录的名称以项目所支持的 Minecraft 版本为准（例如 1.21 之前使用复数形式的 `functions/` 和 `tags/functions/`）。
 
-覆盖原版资源或扩展公共标签时，在包文档中说明范围和用途。
+如果数据包覆盖了原版资源，或者向原版及公共标签中添加了内容，应当在包文档中说明覆盖或扩展的范围与用途。
 
-## 生成文件
+## 生成文件与项目细则
 
-构建工具生成的函数由工具命名。函数正文排版、性能方案和实例 ID 分配方式由各子项目决定。
+由构建工具自动生成的函数，其名称由构建工具自行决定。函数正文内部的命令排版、性能优化方案以及实体实例 ID 的分配方式，由各子项目根据自身需要决定。
 
 ---
 

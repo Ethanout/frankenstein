@@ -1,56 +1,66 @@
 # 字段
 
-字段是一组围绕同一类对象或同一种用途组织的数据和资源。例如，玩家等级、升级方法和升级进度都可以归入 `player` 字段：
+在本规范中，**字段**指围绕同一类对象或同一种用途组织起来的一组数据和资源。
+
+例如，与玩家相关的等级分数、升级函数和升级进度，都可以归入 `player` 字段：
 
 ```text
-score @s demo.player.level           玩家等级
-function demo:player/level_up        升级方法
+score @s demo.player.level           玩家等级（实体分数）
+function demo:player/level_up        升级函数
 advancement demo:player/level_up     升级进度
 ```
 
-这里的 `player` 都表示同一个字段，`level`、`level_up` 是其中的数据项或资源名。函数放在 `function/player/` 中，这个文件夹称为 `player` 类。
+上面三处名称中的 `player` 都代表同一个字段，后面的 `level` 和 `level_up` 则是该字段下的数据项或资源名。当字段体现在函数目录中（即 `function/player/` 文件夹）时，这个文件夹也称为 `player` **类**。
 
 ## 有字段和没有字段
 
-字段可以只包含数据或其他资源，不一定有函数。例如：
+字段不一定包含函数，也可以只包含其他类型的资源或数据。例如：
 
 ```text
-context_int_provider/math/    math 字段
+context_int_provider/math/    math 字段（仅包含数值提供器）
 predicate/player/             player 字段
 loot_table/item/              item 字段
 function/player/              player 类，属于 player 字段
 ```
 
-有字段归属的变量，除去模块名前缀后，名称以完整字段名开头。保存字段自身的值时，可以直接使用字段名：
+属于某个字段的变量，在去掉模块名前缀后，名称以完整的字段名开头。如果变量保存的就是该字段本身的值，也可以直接使用字段名：
 
 ```text
-score player.level demo    player 的 level 数据项
-score player demo          player 自身的值
+score player.level demo       player 字段下的 level 数据项
+score player demo             player 字段自身的值
 ```
 
-字段的名称和用途在字段文档中说明。没有字段归属的变量称为通用变量，如 `result`、`time`、`__id__`；名称已用于字段时，就不能再用作通用变量。没有字段归属的函数放在命名空间根目录，如 `demo:__load__`。
+如果一个变量或函数不属于任何具体字段，则直接放在模块根层级下：
+- **通用变量**：不属于任何字段的假玩家变量，例如 `result`、`time`、`__id__`。一旦某个名称已经作为字段名使用，就不能再用作通用变量名。
+- **根函数**：不属于任何类的函数，直接放在命名空间的 `function/` 根目录下，例如 `demo:__load__`、`demo:__tick__`。
+
+项目中的字段名称及其用途应当在字段文档中集中说明。
 
 ## 属性和继承
 
-点号可以表示属性或继承：
+名称中的点号 `.` 可以表示**属性**，也可以表示**继承**：
 
 ```text
-pos.x           属性：位置的 x 分量
-role.knight     继承：骑士是一种角色
+pos.x           属性：位置 pos 的 x 分量
+role.knight     继承：骑士 knight 是角色 role 的一种子类
 ```
 
-对象的一部分数据用属性表示，更具体的类型用继承表示。字段文档写明完整字段名和各部分的关系，如 `role.knight.level` 中，字段是 `role.knight`，属性是 `level`。字段的进一步划分也称为子字段，如 `item.tool`，它表示属性还是继承，由字段文档说明。
+区分原则如下：
+- **属性**表示对象的某一项数据（如坐标的分量、玩家的等级）。
+- **继承**表示更具体的子类型（如角色下的骑士、法师）。
 
-同一字段下，一个名称只能表示其中一种关系。例如，`role.knight` 已表示骑士类型时，骑士数量应另取名称：
+对字段作进一步细分时，细分出的部分也统称为**子字段**（如 `item.tool`）。在 `role.knight.level` 这样的多层名称中，哪一部分是字段（`role.knight`）、哪一部分是属性（`level`），以及子字段究竟代表属性还是继承，应在字段文档中写明。
+
+在同一个字段下，同一个名称不能既表示子类型、又表示属性。例如，`role.knight` 已经用来表示“骑士”这一子类型时，如果要记录骑士的数量，应另外取名：
 
 ```text
-role.knight          骑士类型
-role.knight_count    骑士数量
+role.knight          骑士类型（继承）
+role.knight_count    骑士数量（role 的属性）
 ```
 
 ## 数据由字段的方法管理
 
-字段的接口数据由它自己的方法维护。其他字段按接口说明准备输入、调用方法并读取结果。例如：
+一个字段的数据应当由该字段自己的方法负责维护。其他字段需要使用这些数据时，应按照接口说明准备好输入、调用该字段的方法，再读取返回结果：
 
 ```mcfunction
 #> demo:other_class/method
@@ -58,44 +68,50 @@ data modify storage demo:io player.exp set value 100
 function demo:player/add_exp
 ```
 
-接口也可以约定哪些数据允许调用者直接读写。
+如果某些数据允许外部直接读写，也应在接口文档中明确说明。
 
 ## 不同写法不能撞名
 
-把名称中的 `:`、`/` 换成点号后，含义或归属不同的名称不能重名。例如：
+Minecraft 中不同位置使用的分隔符不同（资源 ID 使用 `:` 和 `/`，记分板和实体 tag 使用 `.`）。本规范要求：**把名称中的 `:` 和 `/` 统一替换成 `.` 之后，代表不同含义或不同归属的名称不能重名。**
+
+例如下面两个资源 ID：
 
 ```text
-demo:player/method    → demo.player.method
-demo.player:method    → demo.player.method
+demo:player/method    → 换算为点号后是 demo.player.method（模块为 demo，字段为 player）
+demo.player:method    → 换算为点号后也是 demo.player.method（模块为 demo.player）
 ```
 
-这两项的命名空间分别是 `demo`、`demo.player`。要表示不同归属，就必须另取名称。实体 tag 也使用这种转换方式。
+由于换算后完全相同，这两者会发生冲突，必须修改其中一个的名称。由资源位置构造实体 tag 时也遵循同样的换算规则。
 
-不同类型的资源可以同名，表示同一件事的不同部分，如进度 `demo:player/hurt` 和函数标签 `#demo:player/hurt`。
+唯一例外是：**同属一件事情的不同类型资源可以同名**。例如进度 `demo:player/hurt` 与它配套的函数标签 `#demo:player/hurt` 表示同一个事件的不同部分，允许使用相同的 ID。
 
 ## 同一数据换位置保存
 
-数据按用途选择存放位置，名称保留 `模块.字段.项`。记分板名或本模块的角色 storage ID 已经写出模块名时，数据名从字段开始：
+同一项数据在概念上的全名是 `模块.字段.项`（例如 `demo.player.level`）。当它存放在不同位置时，根据所在位置是否已经包含模块名，按以下方式书写：
 
 ```text
-score @s demo.player.level                  实体分数
-entity @s data.demo.player.level            实体 NBT
-score player.level demo                     假玩家分数
-storage demo:data player.level              本模块的角色 storage
-storage other:data cache.demo.player.level  其他位置，接在已有路径后
+score @s demo.player.level                  实体分数（记分板名写出完整全名）
+entity @s data.demo.player.level            实体 NBT（在 data 下写出完整全名）
+score player.level demo                     假玩家分数（记分板名已是 demo，假名从字段开始）
+storage demo:data player.level              本模块 storage（ID 已含 demo，路径从字段开始）
+storage other:data cache.demo.player.level  其他包的 storage（在已有路径后接上完整全名）
 ```
 
-放在其他位置时，把完整名称接在已有路径之后；没有已有路径时，从模块名开始。长期数据通常选一种形式保存，方法的输入位置由接口约定。
+总结来说：
+1. 如果记分板名或本模块的 `storage` ID 中已经包含了模块名 `demo`，内部路径直接从字段名 `player.level` 开始写。
+2. 如果存放在实体 NBT 或其他包的 `storage` 中，则在目标路径下写出完整的 `demo.player.level`。
 
-同一数据改存到其他位置后，含义应保持一致；类型、单位或倍率变化时，写明换算和取整方式。例如，NBT 中的速度 `1.25` 可以用分数 `1250` 表示，约定 `实际值 = 分数 / 1000`。
+同一项数据换到其他位置保存时，应当保持含义一致。如果数据类型、单位或缩放倍率发生了变化，需要在文档中写明换算和取整方式（例如 NBT 中的速度 `1.25` 存入记分板时放大为整数 `1250`，并注明 `实际值 = 分数 / 1000`）。
 
 ## 占位符
 
-| 写法 | 含义 | 例子 |
+文档中描述命名格式时使用以下占位符：
+
+| 占位符 | 含义 | 示例 |
 | --- | --- | --- |
-| `<module>` | 命名空间 | `demo` |
-| `<class>` | 完整字段名 | `player`、`role.knight` |
-| `<name>` | 数据项或资源名 | `level`、`level_up` |
+| `<module>` | 命名空间（模块名） | `demo` |
+| `<class>` | 完整字段名（含继承层级） | `player`、`role.knight` |
+| `<name>` | 具体的数据项或资源名称 | `level`、`level_up` |
 
 ---
 

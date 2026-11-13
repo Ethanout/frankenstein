@@ -4,125 +4,90 @@
 
 ```text
 data/demo/function/
-├── __tick__.mcfunction                     自动方法。依靠游戏内部机制触发。
-└── my_class/                               类（字段）。类名为 my_class
-    ├── method.mcfunction                   方法。可以给其他函数调用
+├── __load__.mcfunction                     自动方法：初始化入口
+├── __tick__.mcfunction                     自动方法：全局每 tick 入口
+└── my_class/                               类（字段）：类名为 my_class
+    ├── method.mcfunction                   公开方法：可供其他类调用
     ├── method/
-    │   └── process.mcfunction              中间过程。只有 method 能调用
-    ├── __private.mcfunction                私有方法。只有 my_class 类里的方法能调用
-    ├── __tick__.mcfunction                 自动方法。被 `demo:__tick__` 函数调用。
-    ├── __etick__.mcfunction                逐实体tick。被 `demo:__tick__` 函数调用。
-    ├── __5tick0__.mcfunction               降频tick。表示在每 5 tick 中的第 0 帧运行一次。被 `demo:__tick__` 函数调用。
-    └── __prefix_tick_suffix__.mcfunction   特殊tick。被 `demo:__tick__` 函数调用。
+    │   └── process.mcfunction              中间过程：仅由 method 调用
+    ├── __private.mcfunction                私有方法：仅由 my_class 及其子类调用
+    ├── __tick__.mcfunction                 自动方法：由 demo:__tick__ 分发调用
+    ├── __etick__.mcfunction                逐实体 tick：由 demo:__tick__ 分发调用
+    ├── __5tick0__.mcfunction               降频 tick：在每 5 tick 的第 0 帧运行
+    └── __prefix_tick_suffix__.mcfunction   带前后缀的特殊 tick
 
-data/demo/tags/function/my_class/method.json  封装接口。可以给别的包用
+data/demo/tags/function/my_class/method.json  封装接口：面向外部调用者的函数标签
 ```
-
-## 自动方法
-
-依靠游戏内部机制触发的函数被称为自动方法。如 load 和 tick 函数、只能在聊天框运行的函数、只能在命令方块中运行的函数等等。
-
-此外，在实践中的一些常用函数也被称为自动方法。如创建实例、删除实例等等。
-
-自动方法可使用前后双下划线标识。
-
-### load 和 tick
-在实践中，load 和 tick 函数是最常用的自动方法，放在 `data/命名空间/function/` 下，一般为 `__load__.mcfunction` 和 `__tick__.mcfunction`。
-
-可选择在 `data/minecraft/tags/function/` 下创建 `load.json` 和 `tick.json`：
-```
-# load.json
-{"values":["命名空间:__load__"]}
-
-# tick.json
-{"values":["命名空间:__tick__"]}
-```
-也可以不在原版函数标签中注册，改为使用 Lantern Load 或自然语言文档说明。
-
-同一类的周期逻辑尽量集中在一个 `__tick__` 或 `__etick__` 中。其他周期也在其中判断，多条命令可拆为中间过程，便于以后增加其他周期的逻辑，见[自动方法一览](../../general/auto-methods.md#tick-变体)。
-
-#### load 和 tick 的传染性
-`__load__` `__tick__` 方法的命名具有传染性。
-
-由最外层的 `__tick__` 所分发的 tick 函数，命名也需要带上双下划线。`__load__`函数同理。如：
-```
-#> demo:__tick__
-# 这里调用的 tick 都需要带上双下划线
-function demo:my_class/__tick__
-execute as @e at @s run function demo:another_class/__etick__
-```
-
-### 其他自动方法
-由进度、附魔等触发的函数，以及 `__new__`、`__del__` 这类惯例名，见[自动方法一览](../../general/auto-methods.md)。
 
 ## 类（字段）
-在数据包中，处于 `function` 下第一层的文件夹被称为类。
-如：
-```
+
+在数据包中，`function/` 目录下第一层的文件夹称为**类**。一个类对应一个文件夹，将该对象相关的函数集中在一起：
+
+```text
 data/demo/function/
 ├── __tick__.mcfunction
-└── my_class/                      类（字段）。类名为 my_class
+└── my_class/                      类（字段），类名为 my_class
     ├── method.mcfunction
     ├── method/
     │   └── process.mcfunction
     ├── __private.mcfunction
     └── __tick__.mcfunction
 ```
-类也可被称为字段。字段的范围比类更大，详见[字段](../../general/fields.md)。
 
-一个类就是一个文件夹。要找某个东西相关的函数，只看它的文件夹。
+类是“字段”在函数目录中的体现（字段还可以包含谓词、战利品表等其他资源，详见[字段](../../general/fields.md)）。不属于任何类的全局入口函数（如 `__load__`、`__tick__`）直接放在 `function/` 根目录下。
 
 ### 继承
-类名中用点号表示继承。如 `my_class.sub` 是 `my_class` 的子类：
-```
+
+类名中的点号 `.` 表示继承关系。例如，`my_class.sub` 是 `my_class` 的子类，它的文件夹同样直接放在 `function/` 根目录下：
+
+```text
 data/demo/function/
 ├── my_class/
-└── my_class.sub/                  继承 my_class
+└── my_class.sub/                  继承自 my_class
 ```
-子类可以调用父类的私有方法。
+
+子类可以调用父类的私有方法，但不能直接读写父类的类内变量（`my_class.__a`）。
 
 ## 方法
-处于类文件夹下第一层的函数被称为方法。
 
-普通方法可分为两种：公开方法和私有方法。
-如：
-```
+直接位于类文件夹第一层的函数称为**方法**。除自动方法外，普通方法分为**公开方法**和**私有方法**两类：
+
+```text
 data/demo/function/
 └── my_class/
-    ├── method.mcfunction                   公开方法。可以给其他函数调用
-    └── __private.mcfunction                私有方法。只有 my_class 类里的方法能调用
+    ├── method.mcfunction          公开方法：可供其他类调用
+    └── __private.mcfunction       私有方法：仅限本类及子类内部调用
 ```
 
 ### 公开方法
-公开方法允许其他类调用；是否允许其他包调用，由包文档声明。检查器无法按命名约定识别的接口，可在 [frank.txt](../../frank/config/README.md#补充接口声明) 中补充声明。
 
-公开方法有两种组织形式：
-```
-data/demo/function/my_class/method.mcfunction
-```
-或
-```
-data/demo/function/my_class/method/.mcfunction
-```
-一个项目中只能选择其中一种形式，不可混用。
+公开方法是不带下划线前缀的常规方法，允许包内的其他类调用；是否同时作为对外公开接口供其他数据包调用，由包文档声明。类外的函数需要使用本类的功能时，只能调用本类的公开方法。
+
+公开方法的文件入口有两种写法：
+1. 同名文件：`data/demo/function/my_class/method.mcfunction`（调用 `demo:my_class/method`）
+2. 空名文件：`data/demo/function/my_class/method/.mcfunction`（调用 `demo:my_class/method/`）
+
+同一个项目必须统一采用其中一种写法，不得混用。对于无法按默认命名规则识别的公开方法，可以在 [frank.txt](../../frank/config/README.md#补充接口声明) 中补充声明。
 
 ### 私有方法
-类文件夹下，除自动方法外，以双下划线开头的函数，被称为私有方法。
 
-私有方法只能被同一个类内的其他方法调用，或被同一个类的子类调用，其用途类似“公共中间过程”。如：
-```
+类文件夹下以双下划线开头（且不属于自动方法）的函数称为**私有方法**，例如 `__private.mcfunction`（注意：单个下划线 `_` 开头不表示私有方法）。
+
+私有方法只能被**同一个类内部的方法**或**该类的子类**调用，作用相当于类内多个方法共用的辅助过程：
+
+```text
 data/demo/function/
 ├── my_class/
-│   ├── method.mcfunction                   公开方法
-│   ├── other_method.mcfunction             公开方法
-│   └── __private.mcfunction                私有方法。method 和 other_method 都能调用
+│   ├── method.mcfunction          公开方法
+│   ├── other_method.mcfunction    公开方法
+│   └── __private.mcfunction       私有方法：method 和 other_method 均可调用
 └── my_class.sub/
-    └── method.mcfunction                   子类的方法。也能调用 my_class/__private
+    └── method.mcfunction          子类方法：也可调用 my_class/__private
 ```
-多个方法共用的中间过程，可写成私有方法。见[中间过程](#中间过程)。
 
-私有方法也可以有自己的中间过程，构造和公开方法完全相同。如：
-```
+当本类的多个方法需要共用同一段子逻辑时，应将其提取为私有方法。私有方法也可以像公开方法一样拥有自己的中间过程目录：
+
+```text
 data/demo/function/
 └── my_class/
     ├── __private.mcfunction
@@ -130,28 +95,34 @@ data/demo/function/
         └── private_process.mcfunction
 ```
 
-类外的函数要用本类的功能，只能调用公开方法。
-
 #### 注意私有方法的副作用
-私有方法会被同一个类内的其他方法调用，很容易造成混乱。可以按以下几条建议进行：
-- 减少副作用，尽可能不要修改单个 `#` 开头的临时变量。可以使用强制临时变量，如 `##frag_var`，来替代。如实在需要修改临时变量，可先将其保存到命令存储，返回前再恢复。
-- 在保证可读性的前提下，将副作用尽可能详尽、清晰地写进头文档中。
-- 尽量不调用公开方法。
+
+由于私有方法会在本类其他方法的执行中途被调用，如果随意修改临时变量或接口数据，很容易干扰调用方的状态。编写私有方法时应遵循以下约定：
+- **保护调用方的临时变量**：私有方法返回前，必须保证调用方仍需使用的 `#` 临时分数和 `temp` 存储数据不被破坏。私有方法内部做临时计算时，优先使用 `##` 强制临时变量；如果确需修改 `#` 临时变量或 `temp` 数据，应先保存原值并在返回前恢复。
+- **避免调用公开方法**：私有方法只应处理内部公共逻辑，不应反过来调用公开方法，也不应意外改写接口变量或长期数据。
+- **写明副作用**：将私有方法会修改的数据和副作用清晰地记录在头文档中。
 
 ### 方法数量
-一个类的方法不超过 12 个。超过说明这个类管的事太杂，需要拆分。一共有两种拆法。1.改为中间过程，2.拆成子类。如：
-```
+
+每个类下的方法总数不应超过 12 个。如果方法过多，说明该类承担的职责过杂，可以通过以下两种方式拆分：
+1. **收归为中间过程**：只被某一个方法调用的辅助函数，移入该方法的同名子目录中（如将 `dish/cook_check` 改为 `dish/cook/check`）。
+2. **拆分为子类**：围绕某一具体子对象的一组方法，独立为子类文件夹（如将 `dish/plate_add`、`dish/plate_remove` 拆为 `dish.plate/add`、`dish.plate/remove`）。
+
+拆分前：
+
+```text
 data/demo/function/
-├── dish/
-│   ├── cook.mcfunction
-│   ├── cook_check.mcfunction        只给 cook 用。收成 cook 的中间过程 → dish/cook/check
-│   ├── serve.mcfunction
-│   ├── plate_add.mcfunction         只和盘子有关。拆出子类 → dish.plate/add
-│   ├── plate_remove.mcfunction      → dish.plate/remove
-│   └── ...
+└── dish/
+    ├── cook.mcfunction
+    ├── cook_check.mcfunction      仅由 cook 调用 → 改为中间过程 dish/cook/check
+    ├── serve.mcfunction
+    ├── plate_add.mcfunction       仅与盘子有关 → 拆为子类 dish.plate/add
+    └── plate_remove.mcfunction    仅与盘子有关 → 拆为子类 dish.plate/remove
 ```
-拆后：
-```
+
+拆分后：
+
+```text
 data/demo/function/
 ├── dish/
 │   ├── cook.mcfunction
@@ -164,61 +135,95 @@ data/demo/function/
 ```
 
 ### 方法名
-方法名可以写明它改了什么数据。如：
-```
+
+方法名应当直观反映其操作或修改的数据，常用命名格式包括 `modify_<目标>` 或 `<来源>_to_<目标>`：
+
+```text
 item/modify_abc            修改 storage demo:io item.abc
-item/score_to_abc          score item.abc demo  →  storage demo:io item.abc
-item/this_score_to_abc     score @s demo.item.abc  →  storage demo:io item.abc
+item/score_to_abc          将假玩家分数 score item.abc demo 复制到 storage demo:io item.abc
+item/this_score_to_abc     将实体分数 score @s demo.item.abc 复制到 storage demo:io item.abc
 ```
-`this_score` 是执行者的分数，`score` 是假玩家分数，`store` 是 storage，`this` 是执行者或方块的 NBT。
+
+其中，`this_score` 指当前执行者的实体分数，`score` 指假玩家分数，`store` 指 `storage`，`this` 指当前执行者或方块的 NBT。
 
 ## 中间过程
-处于与方法同名的文件夹下的函数被称为该方法的中间过程。中间过程只能被它的方法调用。
-如：
-```
+
+位于与方法同名的子文件夹下的函数，称为该方法的**中间过程**。中间过程只能被它所属的方法（以及该方法的其他中间过程）调用：
+
+```text
 data/demo/function/my_class/
 ├── method.mcfunction
 └── method/
-    ├── process.mcfunction          中间过程，只能被 `demo:my_class/method` 调用
-    └── process_step.mcfunction     中间过程，只能被 `demo:my_class/method` 调用
+    ├── process.mcfunction          中间过程，仅限 demo:my_class/method 内部调用
+    └── process_step.mcfunction     中间过程，仅限 demo:my_class/method 内部调用
 ```
 
-资源标签也可以作为方法的中间过程。例如：
-```text
-data/demo/function/ray/step.mcfunction             方法
-data/demo/tags/block/ray/step/intangible.json       step 使用的方块标签
-```
-`#demo:ray/step/intangible` 只供 `demo:ray/step` 及其中间过程使用。标签路径最多三层，其他写法见[资源标签](resource-tags.md)。
+中间过程不能脱离所属入口单独存在。例如，如果存在 `demo:my_class/method/process`，则包内必须存在对应的主入口——可以是函数 `demo:my_class/method`、封装接口标签 `#demo:my_class/method`，或是触发回调的进度/附魔 `demo:my_class/method`。
 
-中间过程不能凭空出现，有中间过程就一定有它的方法、封装接口或特性（如进度，附魔等）。
-比如，有函数 `demo:my_class/method/process`，就一定会有函数 `demo:my_class/method`、封装接口 `#demo:my_class/method`，或进度/附魔 `demo:my_class/method`。
+除函数外，其他资源也可以作为某个方法的中间过程。例如方块标签 `data/demo/tags/block/ray/step/intangible.json`（`#demo:ray/step/intangible`）就属于方法 `demo:ray/step` 的中间过程，只供该方法内部使用（详见[资源标签](resource-tags.md)）。
 
 ### 中间过程的过程
-中间过程的过程不再开子文件夹。再拆分时用 `_` 或 `.` 接在原名后面：
-```
-demo:my_class/method/process/step   # 错误写法
-demo:my_class/method/process_step   # 正确写法
-demo:my_class/method/process.step   # 正确写法
+
+中间过程需要继续细分时，不再新建更深一层的子文件夹，而是直接在原过程名后用 `_` 或 `.` 拼接新名称，保持在同一层目录中：
+
+```text
+demo:my_class/method/process/step   # 错误：不应再新建第四层目录
+demo:my_class/method/process_step   # 正确：用下划线拼接
+demo:my_class/method/process.step   # 正确：用点号拼接
 ```
 
-中间过程按它的实际用途起名，有循环的可带 `loop`。
+中间过程按实际用途命名（例如包含循环逻辑的过程可带上 `loop`）。
 
-例外：第三层的重复文件（内部实现几乎完全相同，仅几个局部发生变化的文件）超过三个，影响阅读时，可以开第四层。如宏穷举：
-```
+**例外情况**：如果第三层目录中存在超过三个内部实现几乎完全相同、仅局部参数不同的重复文件（例如宏展开或二分查找穷举），为了避免同层文件过多影响阅读，允许增设第四层目录：
+
+```text
 demo:my_class/method/macro
 demo:my_class/method/macro/0
 demo:my_class/method/macro/1
 demo:my_class/method/macro/2
-...
 ```
+
+## 自动方法
+
+由游戏机制触发的函数（如 `load`、`tick`、进度与附魔回调），或用于创建、销毁实例等固定生命周期用途的函数（如 `__new__`、`__del__`），统称为**自动方法**。自动方法的名称使用前后双下划线 `__<名称>__` 标识。
+
+### load 和 tick
+
+最常用的全局自动方法是初始化入口 `__load__.mcfunction` 和每 tick 入口 `__tick__.mcfunction`，直接放在 `data/<命名空间>/function/` 根目录下。
+
+向原版的 `data/minecraft/tags/function/load.json` 和 `tick.json`（或 Lantern Load 标签）登记时，只应登记根目录的全局入口：
+
+```json
+{"values": ["demo:__load__"]}
+```
+
+```json
+{"values": ["demo:__tick__"]}
+```
+
+同一个类的周期性逻辑应尽量集中在一个 `__tick__` 或 `__etick__` 方法中；需要按不同周期运行的逻辑也在该入口内统一判断，并将多条命令拆为中间过程，详见[自动方法一览](../../general/auto-methods.md#tick-变体)。
+
+#### load 和 tick 的传染性
+
+由根目录的 `demo:__load__` 或 `demo:__tick__` 向下分发调用的各类的初始化或 tick 函数，同样属于自动方法，命名必须保留前后双下划线：
+
+```mcfunction
+#> demo:__tick__
+function demo:my_class/__tick__
+execute as @e at @s run function demo:another_class/__etick__
+```
+
+### 其他自动方法
+
+由进度、附魔等资源触发的自动方法，以及 `__new__`、`__del__`、`__set__`、`__clear__` 等惯例方法，详见[带回调的资源](callbacks.md)与[自动方法一览](../../general/auto-methods.md)。
 
 ## 接口
 
-接口也可以通过数值提供器、物品修饰器、战利品表、结构模板等资源提供，见[其他接口形式](../../misc/resource-interfaces.md)。下面说明函数的普通接口和封装接口。
+对外提供功能的入口称为**接口**。除函数外，数值提供器、物品修饰器、战利品表等资源也可以直接作为接口（见[其他数据包资源 · 资源作为公开接口](resources.md#资源作为公开接口)）。函数接口分为**普通接口**和**封装接口**两类。
 
 ### 普通接口
 
-直接调用公开方法时，由调用者准备输入。这种调用入口称为普通接口。例如：
+调用方先按照约定把输入数据写入指定位置（如 `storage demo:io` 或接口分数），再直接调用公开方法。这种直接调用公开方法的入口称为**普通接口**：
 
 ```mcfunction
 data modify storage demo:io my_class.input set value 1
@@ -227,68 +232,65 @@ function demo:my_class/method
 
 ### 封装接口
 
-封装接口是面向使用者的调用入口，有多种组织形式。推荐使用标签作为封装接口。更多形式见[封装接口配置](../../frank/config/wrapper-interfaces.md)。
+**封装接口**是在公开方法外层提供的一层便捷调用入口，负责校验输入数据的合法性、从 `storage <module>:stat` 补齐缺失的默认参数，再调用一个或多个公开方法。
 
-一个封装接口可以只调用一个公开方法，也可以按功能需要，组合多个公开方法。
+封装接口推荐使用函数标签形式（也可配置为 `api/` 目录或单下划线前缀，详见[封装接口检查配置](../../frank/config/README.md#封装接口检查配置)）：
 
-只封装一个公开方法时，推荐与该方法使用相同的命名空间和路径，方便查找和对照。如：
-```
-data/demo/tags/function/my_class/method.json        调用 `demo:my_class/method`
-```
-
-封装方法需要保证输入的合规性，并尽可能保证调用方便：
 ```mcfunction
-# 函数标签形式的封装接口
+# 调用函数标签形式的封装接口
 function #demo:my_class/method {input:1}
 ```
 
-封装接口也可以按整体功能另取名称。例如，`#demo:player/reward` 可以先调用 `demo:player/add_exp`，再调用 `demo:player/add_coins`，用一次调用完成奖励发放。
-
-公共接口的默认输入模板必须存储在 `storage demo:stat` 中。
-
-多个封装接口时常会有共用的输入处理，可提成私有方法 `__handle_input`。
-
-判断封装接口可以调用哪些函数时，去掉标签名前的 `#`，将它视为对应位置的公开方法。例如，`#demo:class/a` 按 `demo:class/a` 判断调用权限，不要求 `demo:class/a` 这个函数实际存在。
+封装接口的命名与实现规则如下：
+- **单方法封装**：如果只封装某一个公开方法，建议使用与该方法相同的命名空间和路径（如用 `#demo:my_class/method` 封装 `demo:my_class/method`）。
+- **多方法组合**：如果一个封装接口按先后顺序组合调用了多个公开方法（例如先调用 `demo:player/add_exp` 再调用 `demo:player/add_coins`），则按整体功能为其命名（如 `#demo:player/reward`）。
+- **默认参数与公共校验**：封装接口的默认输入模板统一存放在 `storage <module>:stat` 中；多个封装接口共用的输入校验逻辑，可提取为类的私有方法（如 `__handle_input`）。
+- **调用权限判定**：检查工具判断函数标签形式的封装接口有权调用哪些内部函数时，会去掉标签名前的 `#`，将其视为同位置的公开方法来判定调用范围（即使该位置并没有同名的 `.mcfunction` 文件）。
 
 ### 事件标签
-前后双下划线的函数标签是事件。如 `#demo:my_class/__join__`，`#demo:__join__`：
-```
-#demo:my_class/method       封装接口。别的包不能往里加函数
-#demo:my_class/__join__     事件。别的包可以定义同名标签来添加函数
-#demo:__join__              事件。别的包可以定义同名标签来添加函数
+
+名称带有前后双下划线的函数标签（如 `#demo:my_class/__join__` 或 `#demo:__join__`）表示**事件（或钩子）标签**，而不是封装接口：
+
+```text
+#demo:my_class/method       封装接口：仅供本包维护，其他包不得向其中添加函数
+#demo:my_class/__join__     事件标签：允许其他包定义同名标签来挂载回调函数
+#demo:__join__              事件标签：允许其他包定义同名标签来挂载回调函数
 ```
 
 ## 临时变量的有效范围
-调用其他方法后，`#a` 这类临时分数会失效。`storage demo:temp` 同理。如：
-```
+
+以单 `#` 开头的临时分数（如 `#a`）以及 `storage <module>:temp` 中的临时数据，只在**当前方法、本方法的中间过程以及同类的私有方法**内部有效。一旦调用了其他普通方法（无论属于本类还是其他类），调用前写入的临时数据即视为失效，调用返回后不得继续读取：
+
+```mcfunction
 #> demo:my_class/method
 scoreboard players set #a demo 1
-function demo:my_class/method/process           # 中间过程。#a 有效
-function demo:my_class/__private                # 私有方法。#a 有效
-function demo:my_class/other_method             # 其他方法。#a 失效
-scoreboard players operation #b demo = #a demo  # 错误写法，#a 失效，不可以再使用
+function demo:my_class/method/process           # 调用中间过程：#a 仍然有效
+function demo:my_class/__private                # 调用同类私有方法：#a 仍然有效
+function demo:my_class/other_method             # 调用其他方法：#a 失效
+scoreboard players operation #b demo = #a demo  # 错误：#a 已经失效，不可继续读取
 ```
 
-给其他方法传值，需要使用接口数据：`storage demo:io my_class` 或 `score my_class.x demo`。
+因此：
+- **跨方法传递参数**：应使用接口变量（`score my_class.x demo` 或 `storage demo:io my_class`），不得把调用方的 `#a` 当作输入传给其他方法。
+- **跨调用保留临时值**：如果某个临时值在调用其他方法后仍需使用，应在调用前将其压入 `storage demo:ins my_class` 栈中，待调用返回后再取回并移除栈顶项：
 
-调用后仍需使用的临时值，先存入 `storage demo:ins my_class`，调用后取回：
-```
+```mcfunction
 data modify storage demo:ins my_class append value {}
 execute store result storage demo:ins my_class[-1].a int 1 run scoreboard players get #a demo
 function demo:my_class/other_method
 execute store result score #a demo run data get storage demo:ins my_class[-1].a
 data remove storage demo:ins my_class[-1]
 ```
-`ins` 是栈。递归时每层 append 一项，返回时 remove。
 
-`##a` 调用任何函数后都失效，包括中间过程。大部分情况用 `#a` 足够。
+以双 `##` 开头的强制临时变量（如 `##a`）在调用**任何**函数（包括本方法的中间过程）后都会立即失效。日常开发中一般使用单 `#` 的临时变量即可。
 
 ## 其他
-- `whatever` 和 `__whatever__` 同时存在时，功能必须完全相同。
-- 自动方法兼作私有入口，要在类文档里写明。不写明时，自动方法默认让临时值失效。
-- 子类能调用父类的私有方法，但不能读写父类的类内变量 `my_class.__a`。
-- 别的包只能调用你公开的函数。见[协作](../../general/collaboration.md)。
+
+- **同名公开方法与自动方法**：如果同一类内同时存在 `whatever` 和 `__whatever__`，两者的功能、返回值和副作用必须完全一致。
+- **自动方法兼作私有入口**：自动方法默认视为跨方法调用（会使调用方的临时变量失效）。如果某个自动方法同时作为本类内部的私有入口使用，必须在类文档中写明；写明后，同类方法调用它时按私有方法规则保留临时变量。
+- **子类的访问边界**：子类可以调用父类的私有方法，但不能直接读写父类的类内变量（`my_class.__a`）。
+- **跨包调用边界**：其他数据包只能调用本包已声明公开的接口，详见[协作](../../general/collaboration.md)。
 
 ---
 
-严格条文：[N6–N18、N20、N21、N23–N27、N31、V7–V13](../../reference/rules.md)
+严格条文：[N6–N18、N20、N21、N23–N27、N31–N34、V7–V13、V17、V18](../../reference/rules.md)
