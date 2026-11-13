@@ -1,0 +1,155 @@
+{
+  "formatVersion": 1,
+  "source": "official-server-version.json",
+  "targets": {
+    "1.20.5": {
+      "serverSha256": "63b7711883fa4c0df7130cc0de52aa8e9c2c166c64e2f365db25d9ab8dda8f85",
+      "data": {
+        "resource": 32,
+        "data": 41
+      }
+    },
+    "1.20.6": {
+      "serverSha256": "bb610daa96b3784645b78fd7c0b887291414c9605cd913fc79cf985f523f4f5b",
+      "data": {
+        "resource": 32,
+        "data": 41
+      }
+    },
+    "1.21": {
+      "serverSha256": "8d47de9a76ab47186deba6c9beda6f9345c6f73618fa5a157c57608be0505a01",
+      "data": {
+        "resource": 34,
+        "data": 48
+      }
+    },
+    "1.21.1": {
+      "serverSha256": "c301de10f575027d13eac18c7f34409d60648cf56a35d566aa1f530ff617840a",
+      "data": {
+        "resource": 34,
+        "data": 48
+      }
+    },
+    "1.21.2": {
+      "serverSha256": "c573440d88a5f67c2f150305cdb729594b665f521e35b51e2f3191de22985a30",
+      "data": {
+        "resource": 42,
+        "data": 57
+      }
+    },
+    "1.21.3": {
+      "serverSha256": "0c03e0748072930d25903798c5b1ece592c461a1060ceca6e1a548de02f75711",
+      "data": {
+        "resource": 42,
+        "data": 57
+      }
+    },
+    "1.21.4": {
+      "serverSha256": "de9538d2497c8f4174805f3fcedb8ade3060446aa203f351b820ea5bd04adbf4",
+      "data": {
+        "resource": 46,
+        "data": 61
+      }
+    },
+    "1.21.5": {
+      "serverSha256": "e6d853588b55572d05087026098cb630ae1bf1b980f30becfdf0c5906e960dae",
+      "data": {
+        "resource": 55,
+        "data": 71
+      }
+    },
+    "1.21.6": {
+      "serverSha256": "4ebf329faca140f5383efdb3002b2b0311ed1e0df1415b43fa23fb98cfab1a56",
+      "data": {
+        "resource": 63,
+        "data": 80
+      }
+    },
+    "1.21.7": {
+      "serverSha256": "3f64a74eb5d7951a7c7bd46b43b01f2bae31bda061407f2ee7567297a47e9159",
+      "data": {
+        "resource": 64,
+        "data": 81
+      }
+    },
+    "1.21.8": {
+      "serverSha256": "2bee159e4ce87ae857b4323f9f32c7a3d7d448f7f8c3f62fa6f295a72e228250",
+      "data": {
+        "resource": 64,
+        "data": 81
+      }
+    },
+    "1.21.9": {
+      "serverSha256": "8218472d58bf3aba49b51e777621f9ed19f95dbd4f0b687a45f97c2ebefa2351",
+      "data": {
+        "resource_major": 69,
+        "resource_minor": 0,
+        "data_major": 88,
+        "data_minor": 0
+      }
+    },
+    "1.21.10": {
+      "serverSha256": "2e2867d1c6559bdb660808deaeccb12c9ca41eb04e7b4e2adae87546e1878184",
+      "data": {
+        "resource_major": 69,
+        "resource_minor": 0,
+        "data_major": 88,
+        "data_minor": 0
+      }
+    },
+    "1.21.11": {
+      "serverSha256": "ec47239a8de246335e1d54f6ac319bd35641778eb4b6a6da06372840d02fcebc",
+      "data": {
+        "resource_major": 75,
+        "resource_minor": 0,
+        "data_major": 94,
+        "data_minor": 1
+      }
+    },
+    "26.1": {
+      "serverSha256": "a7fed6f7d88379349e35ae0c6e9881d4484605132f6f620376a3868eea6cce52",
+      "data": {
+        "resource_major": 84,
+        "resource_minor": 0,
+        "data_major": 101,
+        "data_minor": 1
+      }
+    },
+    "26.1.1": {
+      "serverSha256": "3647564632a2f589be2a87bf544f628e5f67cb3780c86f7fa972ec36892aa081",
+      "data": {
+        "resource_major": 84,
+        "resource_minor": 0,
+        "data_major": 101,
+        "data_minor": 1
+      }
+    },
+    "26.1.2": {
+      "serverSha256": "4723380bd2a0a0206719b50f2e390383afdaf82b0a76a0d573baf788e6aa3e86",
+      "data": {
+        "resource_major": 84,
+        "resource_minor": 0,
+        "data_major": 101,
+        "data_minor": 1
+      }
+    },
+    "26.2": {
+      "serverSha256": "183c0499c5f855570ee487dd38e141a53f0121f83a0b07a3bac2d8b6698823e8",
+      "data": {
+        "resource_major": 88,
+        "resource_minor": 0,
+        "data_major": 107,
+        "data_minor": 1
+      }
+    },
+    "26.3": {
+      "serverSha256": "a362163eec5d1612d520772bc16e5b39c09e3b234fdc045f56bf544284ee8ae6",
+      "data": {
+        "resource_major": 97,
+        "resource_minor": 1,
+        "data_major": 121,
+        "data_minor": 0
+      }
+    }
+  }
+}

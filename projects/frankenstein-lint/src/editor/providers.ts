@@ -1,12 +1,15 @@
+import { ui, editorLocale } from './localize.js';
 import * as vscode from 'vscode';
-import type { FileReport, Span } from '../core/model.js';
+import type { AnalysisReport as FileReport } from '../model/reports.js';
+import { LineIndex, type SourceRange } from '../model/source.js';
 import { identity } from '../core/model.js';
 import { ruleDescription } from '../rules/catalog.js';
 
 export interface ReportSource { report(uri: string): FileReport | undefined }
-export function toRange(span: Span, document?: vscode.TextDocument): vscode.Range {
-  const range = new vscode.Range(span.line, span.start, span.endLine ?? span.line, Math.max(span.start + (span.endLine ? 0 : 1), span.end));
-  return document ? document.validateRange(range) : range;
+export function toRange(source: SourceRange, document: vscode.TextDocument | LineIndex): vscode.Range {
+  const index = document instanceof LineIndex ? document : new LineIndex(document.getText());
+  const start = index.position(source.start); const end = index.position(source.end);
+  return new vscode.Range(start.line, start.character, end.line, end.character);
 }
 export class HoverProvider implements vscode.HoverProvider {
   constructor(private readonly source: ReportSource) {}
@@ -18,11 +21,11 @@ export class HoverProvider implements vscode.HoverProvider {
     text.isTrusted = false;
     let range: vscode.Range | undefined;
     for (const finding of report.findings) {
-      const at = toRange(finding, document);
-      if (at.contains(position)) { text.appendText(`${finding.code}: ${ruleDescription(finding.code)}\n${finding.message}\n\n`); range = at; }
+      const at = toRange(finding.range, document);
+      if (at.contains(position)) { text.appendText(`${finding.code}: ${ruleDescription(finding.code, editorLocale(document.uri))}\n${finding.message}\n\n`); range = at; }
     }
     for (const hover of report.hovers) {
-      const at = toRange(hover, document);
+      const at = toRange(hover.range, document);
       if (at.contains(position)) { text.appendText(hover.text + '\n\n'); range = at; }
     }
     return range ? new vscode.Hover(text, range) : undefined;
@@ -35,17 +38,18 @@ export class CodeActions implements vscode.CodeActionProvider {
     const report = this.source.report(document.uri.toString());
     if (!report || report.version !== document.version) { return []; }
     const actions: vscode.CodeAction[] = [];
+    const template = range.start.line === 0 && /\.(?:mcfunction|bolt)$/.test(document.uri.path) ? docEdit(document) : undefined;
+    if (template) {
+      const action = new vscode.CodeAction(ui("ui.addHeader"), vscode.CodeActionKind.QuickFix);
+      action.edit = template;
+      actions.push(action);
+    }
     for (const finding of report.findings) {
-      if (!toRange(finding, document).intersection(range)) { continue; }
+      if (!toRange(finding.range, document).intersection(range)) { continue; }
       if (finding.fix) {
         const action = new vscode.CodeAction(finding.fix.title, vscode.CodeActionKind.QuickFix);
         action.edit = new vscode.WorkspaceEdit();
-        action.edit.replace(document.uri, toRange(finding.fix.span, document), normalizeEol(finding.fix.text, document));
-        actions.push(action);
-      }
-      if (finding.code === 'D1') {
-        const action = new vscode.CodeAction('添加函数头文档模板', vscode.CodeActionKind.QuickFix);
-        action.edit = docEdit(document);
+        action.edit.replace(document.uri, toRange(finding.fix.range, document), normalizeEol(finding.fix.text, document));
         actions.push(action);
       }
     }

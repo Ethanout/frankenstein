@@ -1,4 +1,5 @@
+version 0.1.0
 level 2
-style frankenstein
-api_form tag
+import frankenstein
 extern load.status
+function demo:character/hurt

@@ -1,0 +1,38 @@
+{
+  "data.nbtTruncated": {
+    "en": "Truncated binary NBT.",
+    "zh-cn": "二进制 NBT 不完整。"
+  },
+  "data.nbtString": {
+    "en": "Invalid or truncated modified UTF-8 in binary NBT.",
+    "zh-cn": "二进制 NBT 中的修正 UTF-8 无效或不完整。"
+  },
+  "data.nbtBudget": {
+    "en": "Binary NBT exceeds the analysis budget.",
+    "zh-cn": "二进制 NBT 超出分析预算。"
+  },
+  "data.nbtTag": {
+    "en": "Unknown NBT tag: {tag}",
+    "zh-cn": "未知 NBT 标签：{tag}"
+  },
+  "data.nbtDuplicate": {
+    "en": "Duplicate binary NBT key: {key}",
+    "zh-cn": "二进制 NBT 键名重复：{key}"
+  },
+  "data.nbtLength": {
+    "en": "Invalid or oversized NBT array length.",
+    "zh-cn": "NBT 数组长度无效或超限。"
+  },
+  "data.nbtRoot": {
+    "en": "Root NBT tag must not be TAG_End.",
+    "zh-cn": "NBT 根标签不得为 TAG_End。"
+  },
+  "data.nbtTrailing": {
+    "en": "Unexpected trailing binary NBT.",
+    "zh-cn": "二进制 NBT 末尾存在多余数据。"
+  },
+  "data.snbtRepresentation": {
+    "en": "SNBT value could not be represented: {value}",
+    "zh-cn": "无法表示 SNBT 值：{value}"
+  }
+}

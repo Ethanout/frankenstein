@@ -1,0 +1,92 @@
+{
+  "project.dependencyDepth": { "en": "Dependency traversal exceeds its depth budget.", "zh-cn": "依赖遍历超过深度预算。" },
+  "project.beetTrust": { "en": "This workspace uses Beet. Trust is required to read configuration with project Python. frank checks continue; use frankenstein.exclude to exclude outputs manually.", "zh-cn": "此工作区使用 Beet。信任工作区后才能通过项目 Python 读取配置。frank 检查继续运行；可用 frankenstein.exclude 手动排除输出。" },
+  "project.beetFailed": { "en": "Cannot read Beet configuration (Python: {python}): {detail}. Check frankenstein.beetPythonPath or the selected Python environment. frank checks continue; output paths are not guessed.", "zh-cn": "无法读取 Beet 配置（Python: {python}）：{detail}。请检查 frankenstein.beetPythonPath 或所选 Python 环境。frank 检查继续运行，不推测输出路径。" },
+  "project.beetResponse": { "en": "The Beet bridge returned an invalid response; frank checks continue.", "zh-cn": "Beet 桥接器响应无效；frank 检查继续运行。" },
+  "project.beetTimeout": { "en": "Reading Beet configuration exceeded 15 seconds.", "zh-cn": "读取 Beet 配置超过 15 秒。" },
+  "project.beetSize": { "en": "The Beet configuration response exceeds 2 MiB.", "zh-cn": "Beet 配置响应超过 2 MiB。" },
+  "project.pythonExit": { "en": "Python exited with code {code}.", "zh-cn": "Python 退出码为 {code}。" },
+  "project.fileLimit": { "en": "File type or size exceeds the limit: {path}", "zh-cn": "文件类型或大小超限：{path}" },
+  "project.fileChanged": { "en": "File size changed while reading: {path}", "zh-cn": "读取时文件大小发生变化：{path}" },
+  "project.versionMissing": { "en": "The offline store has no exact version {version}; no fallback is used.", "zh-cn": "离线目录缺少精确版本 {version}；不回退其他版本。" },
+  "project.identity": { "en": "Content identity mismatch: {name}", "zh-cn": "内容身份不符：{name}" },
+  "project.indexInvalid": { "en": "Unknown or invalid version index format.", "zh-cn": "版本索引格式未知或无效。" },
+  "project.indexEntry": { "en": "Invalid index entry: {id}", "zh-cn": "索引条目无效：{id}" },
+  "project.importSame": { "en": "Import source and destination must differ.", "zh-cn": "导入来源和目标不能相同。" },
+  "project.objectMissing": { "en": "Missing data object: {name}", "zh-cn": "缺少数据对象：{name}" },
+  "project.catalogInvalid": { "en": "Invalid catalog format: {name}", "zh-cn": "目录格式无效：{name}" },
+  "project.generatedInvalid": { "en": "Invalid generated resource snapshot.", "zh-cn": "生成资源快照无效。" },
+  "project.generatedStale": { "en": "Generated snapshot sources are stale.", "zh-cn": "生成快照的源码已经过期。" },
+  "project.generatedCollision": { "en": "Generated resources cannot replace source documents.", "zh-cn": "生成资源不能替换源码文档。" },
+  "project.generatedLocation": { "en": "Invalid generated source location.", "zh-cn": "生成资源的源码位置无效。" },
+  "project.session": { "en": "The request belongs to another language service session.", "zh-cn": "请求属于其他语言服务会话。" },
+  "project.contextMissing": { "en": "The new context revision has no settings.", "zh-cn": "新上下文修订缺少配置。" },
+  "project.configJson": { "en": "frank.project.json must be valid JSON: {uri}", "zh-cn": "frank.project.json 必须是有效的 JSON：{uri}" },
+  "project.configRequired": { "en": "frank.project.json requires formatVersion: 1, complete and packs.", "zh-cn": "frank.project.json 必须包含 formatVersion: 1、complete 和 packs。" },
+  "project.configUnknown": { "en": "Unknown project configuration field.", "zh-cn": "项目配置含有未知字段。" },
+  "project.configLocale": { "en": "Project locale must be zh-cn or en.", "zh-cn": "项目 locale 必须是 zh-cn 或 en。" },
+  "project.configTarget": { "en": "Project target must be an exact version ID.", "zh-cn": "项目 target 必须是精确版本 ID。" },
+  "project.configFeatures": { "en": "Project features must be a string list.", "zh-cn": "项目 features 必须是字符串列表。" },
+  "project.packRequired": { "en": "Each pack requires an id, root, integer priority and dependency list.", "zh-cn": "每个数据包必须包含 id、root、整数 priority 和依赖列表。" },
+  "project.packFlag": { "en": "Pack {field} must be boolean.", "zh-cn": "数据包的 {field} 必须是布尔值。" },
+  "project.packFeatures": { "en": "Pack features must be a string list.", "zh-cn": "数据包 features 必须是字符串列表。" },
+  "project.packRoot": { "en": "Pack roots must resolve to local file directories.", "zh-cn": "数据包 root 必须解析为本地文件目录。" },
+  "project.packDuplicate": { "en": "Duplicate pack id or root.", "zh-cn": "数据包 id 或 root 重复。" },
+  "project.beetStatic": { "en": "Beet outputs and dependencies are unchecked. Use --allow-project-code explicitly to read project Python configuration.", "zh-cn": "Beet 输出和依赖尚未检查。可显式使用 --allow-project-code 读取项目 Python 配置。" },
+  "pack.invalid": {
+    "en": "Invalid pack.mcmeta.",
+    "zh-cn": "pack.mcmeta 无效。"
+  },
+  "pack.features": {
+    "en": "Invalid enabled feature list.",
+    "zh-cn": "启用特性列表无效。"
+  },
+  "pack.directory": {
+    "en": "Invalid overlay directory.",
+    "zh-cn": "覆盖层目录无效。"
+  },
+  "pack.bounds": {
+    "en": "Overlay format bounds are unavailable or unsupported: {directory}",
+    "zh-cn": "无法取得或不支持覆盖层的格式边界：{directory}"
+  },
+  "pack.filter": {
+    "en": "Invalid pack filter.",
+    "zh-cn": "数据包过滤器无效。"
+  },
+  "pack.pattern": {
+    "en": "Pack filter requires Java Pattern semantics not represented by this static pattern subset.",
+    "zh-cn": "数据包过滤器使用了静态子集不支持的 Java Pattern 语义。"
+  },
+  "schema.unverified": {
+    "en": "unverified",
+    "zh-cn": "尚未验证"
+  },
+  "version.select": {
+    "en": "No target Minecraft version is configured; command syntax and related rules are unchecked.",
+    "zh-cn": "未设置目标 Minecraft 版本，命令语法和相关规则未检查。"
+  },
+  "version.unsupported": {
+    "en": "Minecraft {version} is outside the target release range; experimental data is separate.",
+    "zh-cn": "Minecraft {version} 不在目标正式版本范围内，实验数据独立。"
+  },
+  "version.failed": {
+    "en": "Cannot load the exact Minecraft {version} VersionBundle: {detail}. Related checks are unchecked.",
+    "zh-cn": "无法加载精确版本 Minecraft {version} 的 VersionBundle：{detail}。相关检查未执行。"
+  },
+  "project.limit": {
+    "en": "The project exceeds the scan limit of {limit} files. Adjust exclude or maxFiles; no partial index was published.",
+    "zh-cn": "项目超过 {limit} 个文件的扫描上限。请调整 exclude 或 maxFiles；未发布部分索引。"
+  },
+  "project.overlayLimit": {
+    "en": "In-memory documents exceed the scan limit of {limit} files.",
+    "zh-cn": "内存文档叠加后超过 {limit} 个文件的扫描上限。"
+  },
+  "project.dependencyMissing": {
+    "en": "Missing resource pack directory: {root}",
+    "zh-cn": "缺少资源包目录：{root}"
+  },
+  "project.dependencyLimit": {
+    "en": "Dependency scan exceeds maxFiles; no partial resource snapshot was published.",
+    "zh-cn": "依赖扫描超过 maxFiles，未发布部分资源快照。"
+  }
+}

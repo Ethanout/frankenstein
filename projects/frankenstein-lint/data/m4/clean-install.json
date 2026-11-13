@@ -1,0 +1,14 @@
+{
+  "workspace": "C:\\Users\\26297\\AppData\\Local\\Temp\\frank-clean-acceptance-noCcUA",
+  "node": "v22.18.0",
+  "platform": "win32",
+  "sourceDependenciesCopied": false,
+  "generatedDistCopied": false,
+  "commands": [
+    "npm ci --offline",
+    "npm test",
+    "npm run test:versions"
+  ],
+  "realBeetEnabled": true,
+  "passed": true
+}

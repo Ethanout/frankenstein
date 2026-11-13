@@ -1,0 +1,19 @@
+{
+  "fixture": "test/dialectMaintenance.test.ts",
+  "verifiedByCoreTests": true,
+  "languages": [
+    "bolt",
+    "beet-python"
+  ],
+  "engineChangesForFixture": 0,
+  "checks": [
+    "new command from existing parser",
+    "new registry candidate",
+    "completion",
+    "Hover",
+    "highlighting",
+    "syntax",
+    "unknown parser remains unsupported",
+    "effects remain unknown"
+  ]
+}

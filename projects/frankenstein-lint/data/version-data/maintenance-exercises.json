@@ -1,0 +1,34 @@
+{
+  "formatVersion": 1,
+  "scenarios": [
+    {
+      "name": "new-command-existing-arguments",
+      "engineSourceEdits": 0,
+      "passed": true,
+      "data": [
+        "commands graph",
+        "effect description"
+      ],
+      "evidence": "probe score write reaches ProgramIR and V7 analysis"
+    },
+    {
+      "name": "new-registry-entry",
+      "engineSourceEdits": 0,
+      "passed": true,
+      "before": "43f6d57edb1036257084d906d417e183759c22b19d560a18ed14c5eb40c2e5ae",
+      "after": "25efc0c8d5f3ad72637307e341c0862cfa633f4187f6bff572361e015b2345b7",
+      "evidence": "new item passes exact-base environment validation and is retained by the loaded object reference",
+      "limitation": "验证数据身份、环境加载与无损传递；M1 不声称已实现注册表补全或完整引用校验。"
+    },
+    {
+      "name": "new-argument-parser",
+      "engineSourceEdits": 0,
+      "passed": true,
+      "capability": "UNSUPPORTED_PARSER",
+      "affectedDefinitions": [
+        "[\"new_parser\",\"input\"]"
+      ],
+      "next": "M2 dedicated argument parser required"
+    }
+  ]
+}

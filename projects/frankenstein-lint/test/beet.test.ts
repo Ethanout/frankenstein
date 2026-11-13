@@ -4,7 +4,7 @@ import path from 'node:path';
 import os from 'node:os';
 import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
-import { beetExcludeGlob, clearlyUsesBeet, containsPath, resolveBeetOutputs, type BeetConfigFile } from '../src/upstream/beet.js';
+import { beetExcludeGlob, clearlyUsesBeet, containsPath, resolveBeetOutputs, type BeetConfigFile } from '../src/hosts/node/beet.js';
 
 const bridge = fileURLToPath(new URL('../beet-config.py', import.meta.url));
 const python = process.env.BEET_TEST_PYTHON;

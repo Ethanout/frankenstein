@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseFrank } from '../src/frank/parser.js';
-import { functionDoc, markdownFrank } from '../src/frank/documents.js';
+import { parseFrank } from './fixtures/services.js';
+import { functionDoc, markdownFrank } from './fixtures/services.js';
 const parse = (text: string, explicit = true) => parseFrank(text.split('\n').map((text, line) => ({ text, line, column: 0 })), explicit);
 
 test('解析位置、快照定义、链式比较和布尔别名', () => {

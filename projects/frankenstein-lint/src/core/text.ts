@@ -1,6 +1,6 @@
 export interface Word { value: string; start: number; end: number }
 
-/** 仅提取规则所需的命令事实，不判定命令语法；语法检查由 Spyglass 扩展负责。
+/** 辅助处理配置和文档中的文本，不判定命令语法；命令语法由共享解析后端负责。
  * 保留选择器、SNBT、引号和宏整体，避免从 JSON 文本中误提取 function/storage。 */
 export function words(text: string, separator: 'space' | 'comma' = 'space'): Word[] {
   const result: Word[] = [];
@@ -28,8 +28,16 @@ export function words(text: string, separator: 'space' | 'comma' = 'space'): Wor
 }
 
 export function stripConfigComment(line: string): string {
-  const comment = line.indexOf('#');
-  return (comment < 0 ? line : line.slice(0, comment)).trim();
+  let depth = 0;
+  let escaped = false;
+  for (let index = 0; index < line.length; index++) {
+    const char = line[index]!;
+    if (char === '#' && depth === 0) { return line.slice(0, index).trim(); }
+    if (!escaped && char === '(') { depth++; }
+    else if (!escaped && char === ')' && depth > 0) { depth--; }
+    if (char === '\\' && !escaped) { escaped = true; } else { escaped = false; }
+  }
+  return line.trim();
 }
 
 export function isResource(value: string): boolean { return /^[a-z0-9_.-]+:[a-z0-9_./-]+$/.test(value); }

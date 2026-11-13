@@ -1,0 +1,74 @@
+{
+  "formatVersion": 1,
+  "date": "2026-11-13",
+  "status": "local-acceptance-complete",
+  "core": {
+    "tests": 180,
+    "pass": 180,
+    "fail": 0,
+    "skipped": 0
+  },
+  "versions": {
+    "tests": 20,
+    "pass": 20,
+    "fail": 0,
+    "skipped": 0
+  },
+  "host": {
+    "version": "1.146.0",
+    "platform": "win32",
+    "passed": true,
+    "isolated": true
+  },
+  "officialDefaults": {
+    "checked": 117986,
+    "invalid": 0,
+    "unchecked": 106114
+  },
+  "performance": {
+    "completionP95Ms": 0.7615999999998166,
+    "diagnosticP95Ms": 412.2622999999985,
+    "coldMs": 4746.659,
+    "targetsMet": true,
+    "dataIdentity": "611e09f36f2a3fba06a3c9abcc4030bd8f337e473a8ac0a1a4ff59cc95fce91d"
+  },
+  "cleanInstall": {
+    "passed": true,
+    "offline": true,
+    "core": {
+      "tests": 180,
+      "pass": 180,
+      "fail": 0,
+      "skipped": 0
+    },
+    "versions": {
+      "tests": 20,
+      "pass": 20,
+      "fail": 0,
+      "skipped": 0
+    }
+  },
+  "reproduction": {
+    "versions": [
+      "1.20.5",
+      "1.21.11",
+      "26.3"
+    ],
+    "matched": true
+  },
+  "probeSha256": "89b5e98b1b49a9bc1f5c0535d68701e37f6329e9b9af3988e2fb378c2ac32ad1",
+  "data": {
+    "formatVersion": 1,
+    "recipe": 7,
+    "revision": "m3-fields-5",
+    "indexSha256": "2123dd33ee4ff821c88e5c2789fff9b447faafe908357119d193ee50785679f7"
+  },
+  "package": {
+    "sha256": "1e60c2177aa8555cb66ad3a4de3b13d1a15622c8161bbbb3e75d32fa13edb981",
+    "fileCount": 117,
+    "runtimeOnly": true
+  },
+  "remoteCi": "not-run",
+  "published": false,
+  "installedIntoDailyEditor": false
+}

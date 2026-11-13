@@ -1,0 +1,14 @@
+{
+  "formatVersion": 1,
+  "reviews": [
+    { "parser": "minecraft:resource", "properties": { "registry": "minecraft:damage_type" }, "inputs": ["foo", "foo:bar", "012"], "stage": "schema", "reason": "资源位置语法有效；动态注册表成员校验由M3提供。M2不能以官方原版环境的缺项排除项目或模组资源。" },
+    { "parser": "minecraft:resource", "properties": { "registry": "minecraft:worldgen/biome" }, "inputs": ["foo", "foo:bar", "012"], "stage": "schema", "reason": "生物群系为动态注册表；语法有效，引用尚未验证。" },
+    { "parser": "minecraft:resource_or_tag", "properties": { "registry": "minecraft:worldgen/biome" }, "inputs": ["foo", "foo:bar", "012"], "stage": "schema", "reason": "动态注册表和标签合并属于M3；M2仅完成位置及标签语法。" },
+    { "parser": "minecraft:resource", "properties": { "registry": "minecraft:enchantment" }, "inputs": ["foo", "foo:bar", "012"], "stage": "schema", "reason": "出现该参数的目标版本使用动态附魔注册表；引用由M3验证。" },
+    { "parser": "minecraft:resource", "properties": { "registry": "minecraft:timeline" }, "inputs": ["foo", "foo:bar", "012"], "stage": "schema", "reason": "时间线为动态注册表；项目资源服务属于M3。" },
+    { "parser": "minecraft:resource", "properties": { "registry": "minecraft:world_clock" }, "inputs": ["foo", "foo:bar", "012"], "stage": "schema", "reason": "世界时钟为动态注册表；项目资源服务属于M3。" },
+    { "parser": "minecraft:dialog", "properties": {}, "inputs": ["foo", "foo:bar", "012", "{}", "true", "demo:dialog", "[]"], "stage": "schema", "reason": "资源位置或通用SNBT已解析；对话引用以及Codec字段约束由M3验证。" },
+    { "parser": "minecraft:resource_selector", "properties": { "registry": "minecraft:test_instance" }, "inputs": ["*:asset"], "stage": "schema", "reason": "通配模式语法有效；官方环境中没有匹配项属于资源解析结果，M2不猜测项目资源。" },
+    { "parser": "minecraft:feature", "properties": {}, "inputs": ["foo", "foo:bar", "012", "{}", "true", "minecraft:tree", "demo:feature"], "stage": "schema", "reason": "配置地物引用或通用SNBT已解析；配置地物资源与Codec字段约束由M3验证。" }
+  ]
+}

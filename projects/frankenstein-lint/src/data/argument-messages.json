@@ -1,0 +1,250 @@
+{
+  "argument.brigadier:bool": {
+    "en": "Boolean",
+    "zh-cn": "布尔值"
+  },
+  "argument.brigadier:integer": {
+    "en": "32-bit integer",
+    "zh-cn": "32位整数"
+  },
+  "argument.brigadier:float": {
+    "en": "Single-precision number",
+    "zh-cn": "单精度数值"
+  },
+  "argument.brigadier:double": {
+    "en": "Double-precision number",
+    "zh-cn": "双精度数值"
+  },
+  "argument.brigadier:string": {
+    "en": "String",
+    "zh-cn": "字符串"
+  },
+  "argument.minecraft:resource_location": {
+    "en": "Resource location",
+    "zh-cn": "资源位置"
+  },
+  "argument.minecraft:resource": {
+    "en": "Registry resource",
+    "zh-cn": "注册表资源"
+  },
+  "argument.minecraft:resource_key": {
+    "en": "Resource key",
+    "zh-cn": "资源键"
+  },
+  "argument.minecraft:resource_or_tag": {
+    "en": "Resource or tag",
+    "zh-cn": "资源或标签"
+  },
+  "argument.minecraft:resource_or_tag_key": {
+    "en": "Resource key or tag key",
+    "zh-cn": "资源键或标签键"
+  },
+  "argument.minecraft:function": {
+    "en": "Function or function tag",
+    "zh-cn": "函数或函数标签"
+  },
+  "argument.minecraft:dimension": {
+    "en": "Dimension",
+    "zh-cn": "维度"
+  },
+  "argument.minecraft:entity_anchor": {
+    "en": "Entity anchor",
+    "zh-cn": "实体锚点"
+  },
+  "argument.minecraft:gamemode": {
+    "en": "Game mode",
+    "zh-cn": "游戏模式"
+  },
+  "argument.minecraft:color": {
+    "en": "Text color",
+    "zh-cn": "文本颜色"
+  },
+  "argument.minecraft:team_color": {
+    "en": "Team color",
+    "zh-cn": "队伍颜色"
+  },
+  "argument.minecraft:heightmap": {
+    "en": "Heightmap",
+    "zh-cn": "高度图"
+  },
+  "argument.minecraft:template_mirror": {
+    "en": "Structure mirror",
+    "zh-cn": "结构镜像"
+  },
+  "argument.minecraft:template_rotation": {
+    "en": "Structure rotation",
+    "zh-cn": "结构旋转"
+  },
+  "argument.minecraft:operation": {
+    "en": "Scoreboard operation",
+    "zh-cn": "记分板运算"
+  },
+  "argument.minecraft:objective": {
+    "en": "Scoreboard objective",
+    "zh-cn": "记分板名称"
+  },
+  "argument.minecraft:team": {
+    "en": "Team",
+    "zh-cn": "队伍名称"
+  },
+  "argument.minecraft:message": {
+    "en": "Message",
+    "zh-cn": "消息"
+  },
+  "argument.minecraft:uuid": {
+    "en": "UUID",
+    "zh-cn": "UUID"
+  },
+  "argument.minecraft:vec3": {
+    "en": "3D coordinates",
+    "zh-cn": "三维坐标"
+  },
+  "argument.minecraft:block_pos": {
+    "en": "Block coordinates",
+    "zh-cn": "方块坐标"
+  },
+  "argument.minecraft:vec2": {
+    "en": "2D coordinates",
+    "zh-cn": "二维坐标"
+  },
+  "argument.minecraft:column_pos": {
+    "en": "Column coordinates",
+    "zh-cn": "区块列坐标"
+  },
+  "argument.minecraft:rotation": {
+    "en": "Rotation",
+    "zh-cn": "旋转角度"
+  },
+  "argument.minecraft:entity": {
+    "en": "Entity selector, player name or UUID",
+    "zh-cn": "实体选择器、玩家名或UUID"
+  },
+  "argument.minecraft:game_profile": {
+    "en": "Player profile",
+    "zh-cn": "玩家档案"
+  },
+  "argument.minecraft:score_holder": {
+    "en": "Score holder or entity selector",
+    "zh-cn": "记分项或实体选择器"
+  },
+  "argument.minecraft:int_range": {
+    "en": "Integer range",
+    "zh-cn": "整数范围"
+  },
+  "argument.minecraft:float_range": {
+    "en": "Numeric range",
+    "zh-cn": "数值范围"
+  },
+  "argument.minecraft:nbt_tag": {
+    "en": "SNBT value; fields require structure validation",
+    "zh-cn": "SNBT值；字段约束需结构服务验证"
+  },
+  "argument.minecraft:nbt_compound_tag": {
+    "en": "SNBT compound; fields require structure validation",
+    "zh-cn": "SNBT compound；字段约束需结构服务验证"
+  },
+  "argument.minecraft:nbt_path": {
+    "en": "NBT path",
+    "zh-cn": "NBT路径"
+  },
+  "argument.minecraft:component": {
+    "en": "Text component; fields require structure validation",
+    "zh-cn": "文本组件；字段约束需结构服务验证"
+  },
+  "argument.minecraft:style": {
+    "en": "Text style; fields require structure validation",
+    "zh-cn": "文本样式；字段约束需结构服务验证"
+  },
+  "argument.minecraft:block_state": {
+    "en": "Block state",
+    "zh-cn": "方块状态"
+  },
+  "argument.minecraft:block_predicate": {
+    "en": "Block predicate",
+    "zh-cn": "方块谓词"
+  },
+  "argument.minecraft:item_stack": {
+    "en": "Item and components",
+    "zh-cn": "物品及组件"
+  },
+  "argument.minecraft:item_predicate": {
+    "en": "Item predicate",
+    "zh-cn": "物品谓词"
+  },
+  "argument.minecraft:loot_table": {
+    "en": "Loot table or inline value",
+    "zh-cn": "战利品表或内联值"
+  },
+  "argument.minecraft:loot_predicate": {
+    "en": "Predicate resource or inline value",
+    "zh-cn": "谓词资源或内联值"
+  },
+  "argument.minecraft:loot_modifier": {
+    "en": "Item modifier resource or inline value",
+    "zh-cn": "物品修饰器资源或内联值"
+  },
+  "argument.minecraft:dialog": {
+    "en": "Dialog resource or inline value",
+    "zh-cn": "对话资源或内联值"
+  },
+  "argument.minecraft:angle": {
+    "en": "Angle, including relative values",
+    "zh-cn": "角度，可使用相对值"
+  },
+  "argument.minecraft:time": {
+    "en": "Time in d, s or t",
+    "zh-cn": "时间，单位为d、s或t"
+  },
+  "argument.minecraft:hex_color": {
+    "en": "Hexadecimal RGB color",
+    "zh-cn": "RGB十六进制颜色"
+  },
+  "argument.minecraft:swizzle": {
+    "en": "Distinct coordinate axes",
+    "zh-cn": "不同的坐标轴组合"
+  },
+  "argument.minecraft:scoreboard_slot": {
+    "en": "Scoreboard display slot",
+    "zh-cn": "记分板显示位置"
+  },
+  "argument.minecraft:swing_animation": {
+    "en": "Swing animation",
+    "zh-cn": "挥动动画"
+  },
+  "argument.minecraft:context_int_provider": {
+    "en": "Integer provider resource or inline value",
+    "zh-cn": "整数数值提供器资源或内联值"
+  },
+  "argument.minecraft:context_float_provider": {
+    "en": "Float provider resource or inline value",
+    "zh-cn": "浮点数值提供器资源或内联值"
+  },
+  "argument.minecraft:feature": {
+    "en": "Feature resource or inline configuration",
+    "zh-cn": "地物资源或内联配置"
+  },
+  "argument.minecraft:slot_source": {
+    "en": "Slot source or inline value",
+    "zh-cn": "物品槽来源或内联值"
+  },
+  "argument.minecraft:particle": {
+    "en": "Particle and optional SNBT configuration",
+    "zh-cn": "粒子及可选SNBT配置"
+  },
+  "argument.minecraft:resource_selector": {
+    "en": "Registry resource wildcard selector",
+    "zh-cn": "注册表资源通配选择"
+  },
+  "argument.minecraft:item_slot": {
+    "en": "Item slot",
+    "zh-cn": "物品槽"
+  },
+  "argument.minecraft:item_slots": {
+    "en": "Item slots",
+    "zh-cn": "物品槽集合"
+  },
+  "argument.minecraft:objective_criteria": {
+    "en": "Scoreboard criterion",
+    "zh-cn": "记分板判据"
+  }
+}

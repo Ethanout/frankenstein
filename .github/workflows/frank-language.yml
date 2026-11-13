@@ -1,0 +1,137 @@
+name: Frank language tools
+on:
+  pull_request:
+    paths: ['projects/frankenstein-lint/**', 'docs/standards/**', '.github/workflows/frank-language.yml']
+  push:
+    paths: ['projects/frankenstein-lint/**', 'docs/standards/**', '.github/workflows/frank-language.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    env:
+      BEET_TEST_PYTHON: python
+      FRANK_ACCEPTANCE_MILESTONE: m4
+      FRANK_TEST_NO_SERVICES: '1'
+    defaults:
+      run:
+        working-directory: projects/frankenstein-lint
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: projects/frankenstein-lint/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - run: python -m pip install beet==0.121.2 mecha==0.107.0 bolt==0.53.0 bolt-expressions==0.19.2
+      - run: npm ci
+      - run: node scripts/sync-rule-catalog.mjs --check
+      - run: node scripts/rule-coverage.mjs --check
+      - run: npm test
+        env:
+          BEET_TEST_PYTHON: python
+      - run: npm run test:versions
+      - run: xvfb-run -a npm run test:host
+      - run: npm run package
+      - run: npm run verify:package
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frank-extension-candidate
+          path: projects/frankenstein-lint/dist/frankenstein-lint.vsix
+  boundary-data:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - version: '1.20.5'
+            java: '21'
+          - version: '1.21.11'
+            java: '21'
+          - version: '26.3'
+            java: '25'
+    defaults:
+      run:
+        working-directory: projects/frankenstein-lint
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: zulu
+          java-version: ${{ matrix.java }}
+      - uses: actions/cache@v4
+        with:
+          path: projects/frankenstein-lint/.local/version-data/downloads
+          key: frank-game-${{ runner.os }}-${{ matrix.version }}-${{ hashFiles('projects/frankenstein-lint/data/version-data/inputs.lock.json', 'projects/frankenstein-lint/tools/version-data/**') }}
+      - run: npm ci
+      - run: npm run compile
+      - run: mkdir -p .local
+      - run: node dist/frank.cjs data build-editor --version "$TARGET_VERSION" --java "$JAVA_MAJOR=$JAVA_HOME/bin/java" > .local/editor-build-summary.json
+        env:
+          TARGET_VERSION: ${{ matrix.version }}
+          JAVA_MAJOR: ${{ matrix.java }}
+      - run: node dist/frank.cjs data inspect "$TARGET_VERSION" --data-dir .local/version-data/editor-bundles > .local/validated-manifest.json
+        env:
+          TARGET_VERSION: ${{ matrix.version }}
+      - run: node scripts/verify-boundary-resources.mjs
+        env:
+          TARGET_VERSION: ${{ matrix.version }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frank-data-${{ matrix.version }}
+          path: |
+            projects/frankenstein-lint/.local/version-data/editor-bundles
+            projects/frankenstein-lint/.local/version-data/editor-build-*/official
+            projects/frankenstein-lint/.local/version-data/editor-build-*/official-evidence.json
+            projects/frankenstein-lint/.local/version-data/editor-build-*/comparison.json
+            projects/frankenstein-lint/.local/version-data/editor-build-*/probes/**/result.json
+            projects/frankenstein-lint/.local/version-data/editor-build-*/probes/**/probe.log
+            projects/frankenstein-lint/.local/editor-build-summary.json
+            projects/frankenstein-lint/.local/version-data/runs/**/extract.log
+            projects/frankenstein-lint/.local/validated-manifest.json
+            projects/frankenstein-lint/.local/m3-boundary
+  dialect-builds:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: current
+            mecha: '0.107.0'
+            bolt: '0.53.0'
+          - name: recent
+            mecha: '0.107.0'
+            bolt: '0.52.0'
+          - name: previous
+            mecha: '0.105.0'
+            bolt: '0.51.0'
+    defaults:
+      run:
+        working-directory: projects/frankenstein-lint
+    env:
+      FRANK_DIALECT_EVIDENCE_DIR: .local/m4/compatibility
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - run: python -m pip install beet==0.121.2 mecha==${{ matrix.mecha }} bolt==${{ matrix.bolt }}
+      - run: npm ci
+      - run: npm run compile
+      - run: node tools/dialect/compatibility.mjs python
+      - run: node tools/dialect/build-compatibility.mjs python
+      - run: node tools/dialect/project-probe.mjs python
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frank-dialect-${{ matrix.name }}
+          path: projects/frankenstein-lint/.local/m4/compatibility

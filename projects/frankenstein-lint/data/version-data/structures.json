@@ -1,0 +1,46 @@
+{
+  "formatVersion": 1,
+  "target": "26.3",
+  "coverage": "partial",
+  "source": "dedicated-codec-probe-and-manual-description",
+  "schemas": {
+    "minecraft:custom_data": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "anyOf": [{ "type": "object", "additionalProperties": true }, { "type": "string" }],
+      "x-frank-nbt-tag": "compound",
+      "x-frank-semantic-constraint": "parse-compound-snbt-if-string",
+      "x-frank-coverage": "open-content-with-codec-validation-required"
+    },
+    "loot_table": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "type": { "type": "string", "x-frank-semantic-constraint": "optional-context-key-set-with-observed-fallback" },
+        "pools": { "type": "array", "items": { "type": "object", "properties": {
+          "entries": { "type": "array", "items": { "type": "object", "x-frank-registry": "minecraft:loot_pool_entry_type", "x-frank-dispatch": "type" } },
+          "rolls": { "anyOf": [{ "type": "number" }, { "type": "object", "x-frank-registry": "minecraft:loot_number_provider_type", "x-frank-dispatch": "type" }] }
+        }, "additionalProperties": true } }
+      },
+      "additionalProperties": true,
+      "x-frank-coverage": "partial-shape-only"
+    },
+    "density_function": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "anyOf": [
+        { "type": "number" },
+        { "type": "object", "required": ["type"], "properties": { "type": { "type": "string" } },
+          "allOf": [{ "if": { "properties": { "type": { "const": "minecraft:constant" } } }, "then": { "required": ["value"], "properties": { "value": { "type": "number" } } } }],
+          "additionalProperties": true,
+          "x-frank-registry": "minecraft:worldgen/density_function_type", "x-frank-dispatch": "type" }
+      ],
+      "x-frank-reference": "minecraft:worldgen/density_function",
+      "x-frank-coverage": "constant-variant-probed-other-variants-unchecked"
+    }
+  },
+  "limitations": [
+    "Schemas express known shape only. Semantic annotations are not executed by JSON Schema.",
+    "Registry lookup, numeric limits, optional-field fallback and cross-field constraints require Codec or later semantic checks.",
+    "No structural evidence is claimed for 1.20.5 or 1.21.11; their obfuscated artifacts require a separate symbol strategy.",
+    "A component name catalog is not a component field schema."
+  ]
+}

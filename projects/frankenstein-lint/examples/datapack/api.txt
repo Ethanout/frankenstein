@@ -1,3 +1,0 @@
-version 0.1.0
-demo:character/hurt
-demo:__unload__

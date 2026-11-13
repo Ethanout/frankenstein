@@ -1,0 +1,1866 @@
+{
+  "schemaVersion": 1,
+  "reviewed": "2026-11-12",
+  "standardSha256": "95f80bf9aa92269b7606027bb31b21e33e96314463cd0c35ec95d6bda646634c",
+  "rules": {
+    "C1": {
+      "status": "partial",
+      "mode": "diagnostic",
+      "depends": [
+        "command-captures",
+        "resource-index"
+      ],
+      "evidence": [
+        "test/analyzer.test.ts"
+      ],
+      "limit": "仅直接命令名称及重复函数身份；属性修饰符、任意 SNBT 与公共名称文档未建模。",
+      "detection": 1,
+      "source": "c5e3a16beb3f7d5ff48ce3a7c5b1172e1d5191e095b0e41c1daf2acafa1f189c"
+    },
+    "C2": {
+      "status": "partial",
+      "mode": "diagnostic",
+      "depends": [
+        "command-captures",
+        "resource-index"
+      ],
+      "evidence": [
+        "test/analyzer.test.ts"
+      ],
+      "limit": "仅直接命令名称及重复函数身份；属性修饰符、任意 SNBT 与公共名称文档未建模。",
+      "detection": 2,
+      "source": "d06195ac36b6b77e0eb07df37ab04f7577edee6bfe09eac30dee8cd7399a1ac6"
+    },
+    "C3": {
+      "status": "planned",
+      "mode": "diagnostic",
+      "depends": [
+        "structured-contracts",
+        "program-ir"
+      ],
+      "evidence": [],
+      "limit": "有自动检测资格，但尚未实现该编号的检查；C7 不能用补充接口清单替代公开文档。",
+      "detection": 2,
+      "source": "da11c083582f6d7a653ce6fd9cc08713a253d150629df00f3b89401d525dedc2"
+    },
+    "C4": {
+      "status": "partial",
+      "mode": "diagnostic",
+      "depends": [
+        "configuration"
+      ],
+      "evidence": [
+        "test/config.test.ts"
+      ],
+      "limit": "只检查 world_entity 声明中的 UUID，未发现任意命令内 UUID。",
+      "detection": 2,
+      "source": "4300a77d7755ff209474a46300ef3f4bace502db30d49ec6a08387e121670cb0"
+    },
+    "C5": {
+      "status": "manual",
+      "mode": "human",
+      "depends": [
+        "human-review"
+      ],
+      "evidence": [],
+      "limit": "规范未授予该编号自动诊断资格；相关约定可参与索引或工具语义，不提升为自动违规。",
+      "detection": null,
+      "source": "0b4e761cde2811ff2626fae14d46f4dd7256f6681da64ca24adc67b8d5cac91d"
+    },
+    "C6": {
+      "status": "manual",
+      "mode": "human",
+      "depends": [
+        "human-review"
+      ],
+      "evidence": [],
+      "limit": "规范未授予该编号自动诊断资格；相关约定可参与索引或工具语义，不提升为自动违规。",
+      "detection": null,
+      "source": "dc8acc2bbf87af1ffc41af4dd69c2f6c6c27fd15e42551a5a491505e45683548"
+    },
+    "C7": {
+      "status": "planned",
+      "mode": "diagnostic",
+      "depends": [
+        "structured-contracts",
+        "program-ir"
+      ],
+      "evidence": [],
+      "limit": "有自动检测资格，但尚未实现该编号的检查；C7 不能用补充接口清单替代公开文档。",
+      "detection": 1,
+      "source": "70bd1ae1bf797d1d4007b1949a742b88ae7c4d7abd7251a42b6fea85afdc3415"
+    },
+    "C8": {
+      "status": "manual",
+      "mode": "human",
+      "depends": [
+        "human-review"
+      ],
+      "evidence": [],
+      "limit": "规范未授予该编号自动诊断资格；相关约定可参与索引或工具语义，不提升为自动违规。",
+      "detection": null,
+      "source": "91c472a224e775efb1bed51b0230523de3e7b5f1fbdf89e9fc333a393ce8500a"
+    },
+    "C9": {
+      "status": "manual",
+      "mode": "human",
+      "depends": [
+        "human-review"
+      ],
+      "evidence": [],
+      "limit": "规范未授予该编号自动诊断资格；相关约定可参与索引或工具语义，不提升为自动违规。",
+      "detection": null,
+      "source": "cfc8171a1af6ef5097ffdd268615f93b1d4e91c8b113781df23bf1bdb70de3fd"
+    },
+    "C10": {
+      "status": "planned",
+      "mode": "diagnostic",
+      "depends": [
+        "structured-contracts",
+        "program-ir"
+      ],
+      "evidence": [],
+      "limit": "有自动检测资格，但尚未实现该编号的检查；C7 不能用补充接口清单替代公开文档。",
+      "detection": 2,
+      "source": "74ad3456fab5c827c15adf4f5ca27d4a17fe9cc11c0277c9dbf4be09e6209037"
+    },
+    "C11": {
+      "status": "manual",
+      "mode": "human",
+      "depends": [
+        "human-review"
+      ],
+      "evidence": [],
+      "limit": "规范未授予该编号自动诊断资格；相关约定可参与索引或工具语义，不提升为自动违规。",
+      "detection": null,
+      "source": "c229b50d096c498ecb1437ac28a91b6442d874f8e867ed783b1987057188072c"
+    },
+    "C12": {
+      "status": "partial",
+      "mode": "diagnostic",
+      "depends": [
+        "configuration"
+      ],
+      "evidence": [
+        "test/configFiles.test.ts",
+        "test/analyzer.test.ts"
+      ],
+      "limit": "版本格式、声明和识别方案；未验证公开 API 演进及整个项目的一致性。",
+      "detection": 2,
+      "source": "38b42e7ec43be0f60b81076e23956ed517286de97026ae2cd5123022f8836c04"
+    },
+    "C13": {
+      "status": "partial",
+      "mode": "diagnostic",
+      "depends": [
+        "call-index",
+        "documentation"
+      ],
+      "evidence": [
+        "test/analyzer.test.ts"
+      ],
+      "limit": "直接调用的 deprecated 提示；未证明保留时长。",
+      "detection": 2,
+      "source": "5eed382973f207db3475861c10eabe2239dd94c444f159a4704ec75cced2f8af"
+    },
+    "C14": {
+      "status": "manual",
+      "mode": "human",
+      "depends": [
+        "human-review"
+      ],
+      "evidence": [],
+      "limit": "规范未授予该编号自动诊断资格；相关约定可参与索引或工具语义，不提升为自动违规。",
+      "detection": null,
+      "source": "a0b7989a6c9cb4aa12edd53db9d8bb3052dfe41e459551e4e4098c972e081a82"
+    },
+    "C15": {
+      "status": "manual",
+      "mode": "human",
+      "depends": [
+        "human-review"
+      ],
+      "evidence": [],
+      "limit": "规范未授予该编号自动诊断资格；相关约定可参与索引或工具语义，不提升为自动违规。",
+      "detection": null,
+      "source": "c1f0b9906161a3aeec7edc3e7b360cc600b143cd59a1d25dcc99215d538471bf"
+    },
+    "C16": {
+      "status": "manual",
+      "mode": "human",
+      "depends": [
+        "human-review"
+      ],
+      "evidence": [],
+      "limit": "规范未授予该编号自动诊断资格；相关约定可参与索引或工具语义，不提升为自动违规。",
+      "detection": null,
+      "source": "1ebf2a1ea748fababb101ae0889247eb6b03bb8f75884daca14ca074c04cdbb6"
+    },
+    "C17": {
+      "status": "manual",
+      "mode": "human",
+      "depends": [
+        "human-review"
+      ],
+      "evidence": [],
+      "limit": "规范未授予该编号自动诊断资格；相关约定可参与索引或工具语义，不提升为自动违规。",
+      "detection": null,
+      "source": "0b3f9ad7336b9bcb8414060fbf696831613070aef3b205cb712f1910a003c128"
+    },
+    "C18": {
+      "status": "partial",
+      "mode": "diagnostic",
+      "depends": [
+        "configuration"
+      ],
+      "evidence": [
+        "test/configFiles.test.ts",
+        "test/analyzer.test.ts"
+      ],
+      "limit": "版本格式、声明和识别方案；未验证公开 API 演进及整个项目的一致性。",
+      "detection": 1,
+      "source": "038d4ee6a401894a2470f009f0337d0f000005a90a06b032478d5b0a1e8ab81f"
+    },
+    "C19": {
+      "status": "partial",
+      "mode": "diagnostic",
+      "depends": [
+        "configuration"
+      ],
+      "evidence": [
+        "test/config.test.ts"
+      ],
+      "limit": "只检查 world_entity 声明中的 UUID，未发现任意命令内 UUID。",
+      "detection": 2,
+      "source": "a003f9c4414b93e88daad26a47153956076bc8d04b27a4189c8b0f34036d0ae2"
+    },
+    "C20": {
+      "status": "manual",
+      "mode": "human",
+      "depends": [
+        "human-review"
+      ],
+      "evidence": [],
+      "limit": "规范未授予该编号自动诊断资格；相关约定可参与索引或工具语义，不提升为自动违规。",
+      "detection": null,
+      "source": "ef6d11609f756ff16dd8516dbec6ee35e1f1c9bd5259012e4b7d2112301d5d19"
+    },
+    "C21": {
+      "status": "manual",
+      "mode": "human",
+      "depends": [
+        "human-review"
+      ],
+      "evidence": [],
+      "limit": "规范未授予该编号自动诊断资格；相关约定可参与索引或工具语义，不提升为自动违规。",
+      "detection": null,
+      "source": "eddee685eae13dc6a095842b173969e75258f9f6a3daacb05aa7fc55f202be75"
+    },
+    "C22": {
+      "status": "manual",
+      "mode": "human",
+      "depends": [
+        "human-review"
+      ],
+      "evidence": [],
+      "limit": "规范未授予该编号自动诊断资格；相关约定可参与索引或工具语义，不提升为自动违规。",
+      "detection": null,
+      "source": "ec0873cdcba7ad07917bf5be4889941b1267a89efba09d4eb50bf7322613792e"
+    },
+    "C23": {
+      "status": "manual",
+      "mode": "human",
+      "depends": [
+        "human-review"
+      ],
+      "evidence": [],
+      "limit": "规范未授予该编号自动诊断资格；相关约定可参与索引或工具语义，不提升为自动违规。",
+      "detection": null,
+      "source": "8737c1de3b2b2756925741e56fe04cf39d73b88d5998e9aada369a720c33ad9c"
+    },
+    "C24": {
+      "status": "manual",
+      "mode": "human",
+      "depends": [
+        "human-review"
+      ],
+      "evidence": [],
+      "limit": "规范未授予该编号自动诊断资格；相关约定可参与索引或工具语义，不提升为自动违规。",
+      "detection": null,
+      "source": "8710665bd53ac779a5b5f2e89ed1578f3faee23b22aca4bed91996c0b86e270a"
+    },
+    "C25": {
+      "status": "manual",
+      "mode": "human",
+      "depends": [
+        "human-review"
+      ],
+      "evidence": [],
+      "limit": "规范未授予该编号自动诊断资格；相关约定可参与索引或工具语义，不提升为自动违规。",
+      "detection": null,
+      "source": "c3096725f6e87fd50520d165b9d1e436b6640d6d8ec88aa6540c69a54598ff3c"
+    },
+    "N1": {
+      "status": "manual",
+      "mode": "human",
+      "depends": [
+        "human-review"
+      ],
+      "evidence": [],
+      "limit": "规范未授予该编号自动诊断资格；相关约定可参与索引或工具语义，不提升为自动违规。",
+      "detection": null,
+      "source": "b4a82cbfb20cf7499b9560586d432614e7795448ded367abf62b6ca6d54474f4"
+    },
+    "N2": {
+      "status": "partial",
+      "mode": "diagnostic",
+      "depends": [
+        "resource-index",
+        "command-captures"
+      ],
+      "evidence": [
+        "test/analyzer.test.ts"
+      ],
+      "limit": "显式索引和有限引用模式；同名意义、复杂别名、完整回调、跨包标签合并和例外需人工判断。",
+      "detection": 1,
+      "source": "ce3c73eb28679bf17017a4be8e7bbd778712d3878dafda85886c7c670a391c86"
+    },
+    "N3": {
+      "status": "partial",
+      "mode": "diagnostic",
+      "depends": [
+        "resource-index",
+        "command-captures"
+      ],
+      "evidence": [
+        "test/analyzer.test.ts"
+      ],
+      "limit": "显式索引和有限引用模式；同名意义、复杂别名、完整回调、跨包标签合并和例外需人工判断。",
+      "detection": 1,
+      "source": "5504facbba55c68623103e8f7effb78c2862ace600c01140655713a24da9546c"
+    },
+    "N4": {
+      "status": "partial",
+      "mode": "diagnostic",
+      "depends": [
+        "resource-index",
+        "command-captures"
+      ],
+      "evidence": [
+        "test/analyzer.test.ts"
+      ],
+      "limit": "显式索引和有限引用模式；同名意义、复杂别名、完整回调、跨包标签合并和例外需人工判断。",
+      "detection": 1,
+      "source": "4016cd1bb308c7dcae496fe778be5b78ef9f25045066dbf544a6aea58e7c7607"
+    },
+    "N5": {
+      "status": "manual",
+      "mode": "human",
+      "depends": [
+        "human-review"
+      ],
+      "evidence": [],
+      "limit": "规范未授予该编号自动诊断资格；相关约定可参与索引或工具语义，不提升为自动违规。",
+      "detection": null,
+      "source": "8ab3bcf259d0baa816d67e510e137970e2601b0781b7f6281c2617933738039b"
+    },
+    "N6": {
+      "status": "manual",
+      "mode": "human",
+      "depends": [
+        "human-review"
+      ],
+      "evidence": [],
+      "limit": "规范未授予该编号自动诊断资格；相关约定可参与索引或工具语义，不提升为自动违规。",
+      "detection": null,
+      "source": "43730b10e360f6ceb93ac59f5d5e5562e59c66e2d86e5a814d654f7ef803a109"
+    },
+    "N7": {
+      "status": "partial",
+      "mode": "diagnostic",
+      "depends": [
+        "resource-index",
+        "command-captures"
+      ],
+      "evidence": [
+        "test/analyzer.test.ts"
+      ],
+      "limit": "显式索引和有限引用模式；同名意义、复杂别名、完整回调、跨包标签合并和例外需人工判断。",
+      "detection": 1,
+      "source": "e9a430b178c8b0cd13d7158b544cd8aefee32222c7bda02fc30e33ea12c79352"
+    },
+    "N8": {
+      "status": "manual",
+      "mode": "human",
+      "depends": [
+        "human-review"
+      ],
+      "evidence": [],
+      "limit": "规范未授予该编号自动诊断资格；相关约定可参与索引或工具语义，不提升为自动违规。",
+      "detection": null,
+      "source": "299c72142ca500c052ab8b18f39367a3c1147a77d3e7eb025072e28c664a76d1"
+    },
+    "N9": {
+      "status": "partial",
+      "mode": "diagnostic",
+      "depends": [
+        "resource-index",
+        "command-captures"
+      ],
+      "evidence": [
+        "test/analyzer.test.ts"
+      ],
+      "limit": "显式索引和有限引用模式；同名意义、复杂别名、完整回调、跨包标签合并和例外需人工判断。",
+      "detection": 2,
+      "source": "0b2a6b09b3559a1a9e1296e9cb61f724ce5d0130defdf3f2585c96cca6d82db7"
+    },
+    "N10": {
+      "status": "manual",
+      "mode": "human",
+      "depends": [
+        "human-review"
+      ],
+      "evidence": [],
+      "limit": "规范未授予该编号自动诊断资格；相关约定可参与索引或工具语义，不提升为自动违规。",
+      "detection": null,
+      "source": "a3015dc558cd2c8a6eb6af2ed72c8144d4d8d891dddbafd6bb201bec47aa3a80"
+    },
+    "N11": {
+      "status": "partial",
+      "mode": "diagnostic",
+      "depends": [
+        "resource-index",
+        "command-captures"
+      ],
+      "evidence": [
+        "test/analyzer.test.ts"
+      ],
+      "limit": "显式索引和有限引用模式；同名意义、复杂别名、完整回调、跨包标签合并和例外需人工判断。",
+      "detection": 1,
+      "source": "0d01cc1797cdf10eab2898b10219cfa336cc30ddf6f5c3dc1e9a653a867699db"
+    },
+    "N12": {
+      "status": "manual",
+      "mode": "human",
+      "depends": [
+        "human-review"
+      ],
+      "evidence": [],
+      "limit": "规范未授予该编号自动诊断资格；相关约定可参与索引或工具语义，不提升为自动违规。",
+      "detection": null,
+      "source": "21928bd6cf105caa279f25e1010fbae4b5405ab3ffcbc954886d7cba72b65aa4"
+    },
+    "N13": {
+      "status": "partial",
+      "mode": "diagnostic",
+      "depends": [
+        "resource-index",
+        "command-captures"
+      ],
+      "evidence": [
+        "test/analyzer.test.ts"
+      ],
+      "limit": "显式索引和有限引用模式；同名意义、复杂别名、完整回调、跨包标签合并和例外需人工判断。",
+      "detection": 1,
+      "source": "8fa29fe785f18f59499648e306d8e2ea286473dc47b8567a59cfdc89712b9326"
+    },
+    "N14": {
+      "status": "manual",
+      "mode": "human",
+      "depends": [
+        "human-review"
+      ],
+      "evidence": [],
+      "limit": "规范未授予该编号自动诊断资格；相关约定可参与索引或工具语义，不提升为自动违规。",
+      "detection": null,
+      "source": "bb06b36ad43fb8d5787c8ee37651914895be21805e58a8193e65be738c235e2b"
+    },
+    "N15": {
+      "status": "manual",
+      "mode": "human",
+      "depends": [
+        "human-review"
+      ],
+      "evidence": [],
+      "limit": "规范未授予该编号自动诊断资格；相关约定可参与索引或工具语义，不提升为自动违规。",
+      "detection": null,
+      "source": "cdd429f5cdd54ad5f52457b6a649435a3076c71b3640bfa1d688dd4087485ed7"
+    },
+    "N16": {
+      "status": "partial",
+      "mode": "diagnostic",
+      "depends": [
+        "resource-index",
+        "command-captures"
+      ],
+      "evidence": [
+        "test/analyzer.test.ts"
+      ],
+      "limit": "显式索引和有限引用模式；同名意义、复杂别名、完整回调、跨包标签合并和例外需人工判断。",
+      "detection": 2,
+      "source": "13721b10ce466d0135e0f955b6c99f761e309247bc489314e4ed11e5b265c29e"
+    },
+    "N17": {
+      "status": "partial",
+      "mode": "diagnostic",
+      "depends": [
+        "resource-index",
+        "command-captures"
+      ],
+      "evidence": [
+        "test/analyzer.test.ts"
+      ],
+      "limit": "显式索引和有限引用模式；同名意义、复杂别名、完整回调、跨包标签合并和例外需人工判断。",
+      "detection": 2,
+      "source": "6954ab01fd90877b75f14a0820454855441f4fa8dd6e85a9e89d4c5dbdc9e9e4"
+    },
+    "N18": {
+      "status": "partial",
+      "mode": "diagnostic",
+      "depends": [
+        "resource-index",
+        "command-captures"
+      ],
+      "evidence": [
+        "test/analyzer.test.ts"
+      ],
+      "limit": "显式索引和有限引用模式；同名意义、复杂别名、完整回调、跨包标签合并和例外需人工判断。",
+      "detection": 1,
+      "source": "7780234b80c756f6deb354ad8cd0140ede05b3cb4990dfe1412df8e8a6a5f414"
+    },
+    "N19": {
+      "status": "partial",
+      "mode": "diagnostic",
+      "depends": [
+        "resource-index",
+        "command-captures"
+      ],
+      "evidence": [
+        "test/analyzer.test.ts"
+      ],
+      "limit": "显式索引和有限引用模式；同名意义、复杂别名、完整回调、跨包标签合并和例外需人工判断。",
+      "detection": 2,
+      "source": "8ea3804cf24d76b37cbff3a7ba055527a28ea9204b496e8b1768c232739c381f"
+    },
+    "N20": {
+      "status": "manual",
+      "mode": "human",
+      "depends": [
+        "human-review"
+      ],
+      "evidence": [],
+      "limit": "规范未授予该编号自动诊断资格；相关约定可参与索引或工具语义，不提升为自动违规。",
+      "detection": null,
+      "source": "f873c515102d9863cbf9b9dc11cac72fae890e267f380c3c1019eca0c1bde7a6"
+    },
+    "N21": {
+      "status": "manual",
+      "mode": "human",
+      "depends": [
+        "human-review"
+      ],
+      "evidence": [],
+      "limit": "规范未授予该编号自动诊断资格；相关约定可参与索引或工具语义，不提升为自动违规。",
+      "detection": null,
+      "source": "104b40b40334fe6016602324b9a6b5acad7d0b144cd0f7c8440c40e2252ae159"
+    },
+    "N22": {
+      "status": "partial",
+      "mode": "diagnostic",
+      "depends": [
+        "resource-index",
+        "command-captures"
+      ],
+      "evidence": [
+        "test/analyzer.test.ts"
+      ],
+      "limit": "显式索引和有限引用模式；同名意义、复杂别名、完整回调、跨包标签合并和例外需人工判断。",
+      "detection": 2,
+      "source": "9b1fdfbb5705a7a0c8523e8a932554511350cabcf5cc72f12d68ea771345ba05"
+    },
+    "N23": {
+      "status": "manual",
+      "mode": "human",
+      "depends": [
+        "human-review"
+      ],
+      "evidence": [],
+      "limit": "规范未授予该编号自动诊断资格；相关约定可参与索引或工具语义，不提升为自动违规。",
+      "detection": null,
+      "source": "5e4eede46c18ce291752dd012d27d67653fa5447644f8257e0e4e11dcf3880f7"
+    },
+    "N24": {
+      "status": "partial",
+      "mode": "diagnostic",
+      "depends": [
+        "resource-index",
+        "command-captures"
+      ],
+      "evidence": [
+        "test/analyzer.test.ts"
+      ],
+      "limit": "显式索引和有限引用模式；同名意义、复杂别名、完整回调、跨包标签合并和例外需人工判断。",
+      "detection": 1,
+      "source": "01dcfd3b34e84b3c8c8be92ba6cf8abfc8235af435741f45402130d0cee7a1bb"
+    },
+    "N25": {
+      "status": "planned",
+      "mode": "diagnostic",
+      "depends": [
+        "structured-contracts",
+        "program-ir"
+      ],
+      "evidence": [],
+      "limit": "有自动检测资格，但尚未实现该编号的检查；C7 不能用补充接口清单替代公开文档。",
+      "detection": 2,
+      "source": "2ea5f8d02bd904476a14cb4faab0751697d8a2fd7adced392ab9dd3ca2a5ff87"
+    },
+    "N26": {
+      "status": "partial",
+      "mode": "diagnostic",
+      "depends": [
+        "resource-index",
+        "command-captures"
+      ],
+      "evidence": [
+        "test/analyzer.test.ts"
+      ],
+      "limit": "显式索引和有限引用模式；同名意义、复杂别名、完整回调、跨包标签合并和例外需人工判断。",
+      "detection": 2,
+      "source": "344a3d085458f1c53fa8b245de6687bb7fd9a39abc57811392f4829a3a601ebe"
+    },
+    "N27": {
+      "status": "partial",
+      "mode": "diagnostic",
+      "depends": [
+        "resource-index",
+        "command-captures"
+      ],
+      "evidence": [
+        "test/analyzer.test.ts"
+      ],
+      "limit": "显式索引和有限引用模式；同名意义、复杂别名、完整回调、跨包标签合并和例外需人工判断。",
+      "detection": 2,
+      "source": "bd621699b8725580ac3047b9df90f92c67e19e6417f76dbba583a712f60535b5"
+    },
+    "N28": {
+      "status": "manual",
+      "mode": "human",
+      "depends": [
+        "human-review"
+      ],
+      "evidence": [],
+      "limit": "规范未授予该编号自动诊断资格；相关约定可参与索引或工具语义，不提升为自动违规。",
+      "detection": null,
+      "source": "cc1352e99d19f881751ec177772afd2e685a9f445bb2ec2db9194b2bdaf4e4eb"
+    },
+    "N29": {
+      "status": "manual",
+      "mode": "human",
+      "depends": [
+        "human-review"
+      ],
+      "evidence": [],
+      "limit": "规范未授予该编号自动诊断资格；相关约定可参与索引或工具语义，不提升为自动违规。",
+      "detection": null,
+      "source": "43ae58275239f94e5f1a44d36020a6d91d1249b0373bcd254262ba7fd2a05232"
+    },
+    "N30": {
+      "status": "manual",
+      "mode": "human",
+      "depends": [
+        "human-review"
+      ],
+      "evidence": [],
+      "limit": "规范未授予该编号自动诊断资格；相关约定可参与索引或工具语义，不提升为自动违规。",
+      "detection": null,
+      "source": "2979e115a15a69cde39553d5e6207fabb5517a47fc1c8ffc10ad5d2d0de4d895"
+    },
+    "N31": {
+      "status": "manual",
+      "mode": "human",
+      "depends": [
+        "human-review"
+      ],
+      "evidence": [],
+      "limit": "规范未授予该编号自动诊断资格；相关约定可参与索引或工具语义，不提升为自动违规。",
+      "detection": null,
+      "source": "3b16dce1fc2e1fb164cc12cbe5c21edca1616061ff3a61fe2c49f5383b1c5818"
+    },
+    "N32": {
+      "status": "manual",
+      "mode": "human",
+      "depends": [
+        "human-review"
+      ],
+      "evidence": [],
+      "limit": "规范未授予该编号自动诊断资格；相关约定可参与索引或工具语义，不提升为自动违规。",
+      "detection": null,
+      "source": "b900b35645290a36a067a5767b7a2d02fabded4363443a1a2cf5b903d19f7a82"
+    },
+    "N33": {
+      "status": "manual",
+      "mode": "human",
+      "depends": [
+        "human-review"
+      ],
+      "evidence": [],
+      "limit": "规范未授予该编号自动诊断资格；相关约定可参与索引或工具语义，不提升为自动违规。",
+      "detection": null,
+      "source": "180d49f95aa7c9ba858704f9e71cd361652c26beec1a20cdc5e4b066ee989c67"
+    },
+    "N34": {
+      "status": "manual",
+      "mode": "human",
+      "depends": [
+        "human-review"
+      ],
+      "evidence": [],
+      "limit": "规范未授予该编号自动诊断资格；相关约定可参与索引或工具语义，不提升为自动违规。",
+      "detection": null,
+      "source": "bf7cb0a5c775348a353737341ae8c5a230a21269c0a825f0ad9737f3aae30e13"
+    },
+    "N35": {
+      "status": "manual",
+      "mode": "human",
+      "depends": [
+        "human-review"
+      ],
+      "evidence": [],
+      "limit": "规范未授予该编号自动诊断资格；相关约定可参与索引或工具语义，不提升为自动违规。",
+      "detection": null,
+      "source": "19bcc93a93dd93b832626726b9ea06407d217ef4a0da9754b479f04bf7b62c38"
+    },
+    "N36": {
+      "status": "manual",
+      "mode": "human",
+      "depends": [
+        "human-review"
+      ],
+      "evidence": [],
+      "limit": "规范未授予该编号自动诊断资格；相关约定可参与索引或工具语义，不提升为自动违规。",
+      "detection": null,
+      "source": "dbec54d6abd85915c04632967d39234887ff036456423e820270747d126acdcd"
+    },
+    "N37": {
+      "status": "manual",
+      "mode": "human",
+      "depends": [
+        "human-review"
+      ],
+      "evidence": [],
+      "limit": "规范未授予该编号自动诊断资格；相关约定可参与索引或工具语义，不提升为自动违规。",
+      "detection": null,
+      "source": "b3fb2a3b6b5ddd7676338b4698fc0e2206ab1001e200fd262987bde827552167"
+    },
+    "S1": {
+      "status": "partial",
+      "mode": "diagnostic",
+      "depends": [
+        "command-captures",
+        "configuration"
+      ],
+      "evidence": [
+        "test/analyzer.test.ts",
+        "test/commands.test.ts"
+      ],
+      "limit": "显式 score/storage 和配置例外；动态路径、任意结构、S7 字段与角色重名尚未全部检查。",
+      "detection": 1,
+      "source": "f9865822cd6fab474e60f5794c9e619804d46c1587c6040fdac8a9441f0a5ea6"
+    },
+    "S2": {
+      "status": "manual",
+      "mode": "human",
+      "depends": [
+        "human-review"
+      ],
+      "evidence": [],
+      "limit": "规范未授予该编号自动诊断资格；相关约定可参与索引或工具语义，不提升为自动违规。",
+      "detection": null,
+      "source": "4e31933096cd823fdfe1aab2e58d81fe3785179b9d469b269d6ca32554ca1da5"
+    },
+    "S3": {
+      "status": "manual",
+      "mode": "human",
+      "depends": [
+        "human-review"
+      ],
+      "evidence": [],
+      "limit": "规范未授予该编号自动诊断资格；相关约定可参与索引或工具语义，不提升为自动违规。",
+      "detection": null,
+      "source": "652a86d0ec74bbe72dbdb8bff9cf05d8d008d78a6160b677ad01b2b7d5c7a2aa"
+    },
+    "S4": {
+      "status": "planned",
+      "mode": "diagnostic",
+      "depends": [
+        "structured-contracts",
+        "program-ir"
+      ],
+      "evidence": [],
+      "limit": "有自动检测资格，但尚未实现该编号的检查；C7 不能用补充接口清单替代公开文档。",
+      "detection": 1,
+      "source": "3156c759e35c15aa02c18706c65a3b1f91d875d1b55787197d1f145a9f3ce8b2"
+    },
+    "S5": {
+      "status": "manual",
+      "mode": "human",
+      "depends": [
+        "human-review"
+      ],
+      "evidence": [],
+      "limit": "规范未授予该编号自动诊断资格；相关约定可参与索引或工具语义，不提升为自动违规。",
+      "detection": null,
+      "source": "f7c9b1850d4b8a883b509ed0e254deabf7b79bf109c2955b2f21dbb6f7f017ec"
+    },
+    "S6": {
+      "status": "manual",
+      "mode": "human",
+      "depends": [
+        "human-review"
+      ],
+      "evidence": [],
+      "limit": "规范未授予该编号自动诊断资格；相关约定可参与索引或工具语义，不提升为自动违规。",
+      "detection": null,
+      "source": "47e5278300dba5df595147d73292c3ce5bf8776aaa819a40dbf8b4f9344b9d02"
+    },
+    "S7": {
+      "status": "partial",
+      "mode": "diagnostic",
+      "depends": [
+        "command-captures",
+        "configuration"
+      ],
+      "evidence": [
+        "test/analyzer.test.ts",
+        "test/commands.test.ts"
+      ],
+      "limit": "显式 score/storage 和配置例外；动态路径、任意结构、S7 字段与角色重名尚未全部检查。",
+      "detection": 2,
+      "source": "a7278aaea185e7055c0388f6ed47a02623cd893d5f349a606ee2b055b0efc736"
+    },
+    "S8": {
+      "status": "manual",
+      "mode": "human",
+      "depends": [
+        "human-review"
+      ],
+      "evidence": [],
+      "limit": "规范未授予该编号自动诊断资格；相关约定可参与索引或工具语义，不提升为自动违规。",
+      "detection": null,
+      "source": "ce28592189ca65faeb28829941fe18a63668141ad67bb4ffb47f97682dd67b46"
+    },
+    "S9": {
+      "status": "manual",
+      "mode": "human",
+      "depends": [
+        "human-review"
+      ],
+      "evidence": [],
+      "limit": "规范未授予该编号自动诊断资格；相关约定可参与索引或工具语义，不提升为自动违规。",
+      "detection": null,
+      "source": "afe8e0d77beee2e1a438f25d2b9992bd3ccd90132865b23d129aa8ea5e4d3126"
+    },
+    "S10": {
+      "status": "manual",
+      "mode": "human",
+      "depends": [
+        "human-review"
+      ],
+      "evidence": [],
+      "limit": "规范未授予该编号自动诊断资格；相关约定可参与索引或工具语义，不提升为自动违规。",
+      "detection": null,
+      "source": "bac8130a86d704bc352ecb0c514322f639b48689e337a836d63d6343e3ae6f87"
+    },
+    "S11": {
+      "status": "manual",
+      "mode": "human",
+      "depends": [
+        "human-review"
+      ],
+      "evidence": [],
+      "limit": "规范未授予该编号自动诊断资格；相关约定可参与索引或工具语义，不提升为自动违规。",
+      "detection": null,
+      "source": "6f9ea77658f1c82a0317013e367a1522432be5f30008bbde74348fc782eff72b"
+    },
+    "S12": {
+      "status": "manual",
+      "mode": "human",
+      "depends": [
+        "human-review"
+      ],
+      "evidence": [],
+      "limit": "规范未授予该编号自动诊断资格；相关约定可参与索引或工具语义，不提升为自动违规。",
+      "detection": null,
+      "source": "236381066087b5a335d94e7fbaacea0ac61d1651a456e5a5ff19d7d21d099910"
+    },
+    "S13": {
+      "status": "planned",
+      "mode": "diagnostic",
+      "depends": [
+        "structured-contracts",
+        "program-ir"
+      ],
+      "evidence": [],
+      "limit": "有自动检测资格，但尚未实现该编号的检查；C7 不能用补充接口清单替代公开文档。",
+      "detection": 2,
+      "source": "caf6ee3d4a1b0c4b533d7fae68eed57bd19fddb25d730c6f54f3dc2afd8bc091"
+    },
+    "S14": {
+      "status": "manual",
+      "mode": "human",
+      "depends": [
+        "human-review"
+      ],
+      "evidence": [],
+      "limit": "规范未授予该编号自动诊断资格；相关约定可参与索引或工具语义，不提升为自动违规。",
+      "detection": null,
+      "source": "ba049af8d598a544d7dc5bb9c4187d919e9b7744fa234ca83dbde7f09ec117bf"
+    },
+    "S15": {
+      "status": "manual",
+      "mode": "human",
+      "depends": [
+        "human-review"
+      ],
+      "evidence": [],
+      "limit": "规范未授予该编号自动诊断资格；相关约定可参与索引或工具语义，不提升为自动违规。",
+      "detection": null,
+      "source": "ddd350ad451fc653f5b792b9c54951af4d523c67dca1f0e699eea361d7fd7184"
+    },
+    "S16": {
+      "status": "planned",
+      "mode": "diagnostic",
+      "depends": [
+        "structured-contracts",
+        "program-ir"
+      ],
+      "evidence": [],
+      "limit": "有自动检测资格，但尚未实现该编号的检查；C7 不能用补充接口清单替代公开文档。",
+      "detection": 2,
+      "source": "516df57e63ea8a9d7e9c6210b812e88eb402f59553ac37f992a3c8723c061307"
+    },
+    "S17": {
+      "status": "manual",
+      "mode": "human",
+      "depends": [
+        "human-review"
+      ],
+      "evidence": [],
+      "limit": "规范未授予该编号自动诊断资格；相关约定可参与索引或工具语义，不提升为自动违规。",
+      "detection": null,
+      "source": "e845f840bbceab177d5f741703b4cd89178d4e196989fed129cf692b2d5ac96e"
+    },
+    "S18": {
+      "status": "manual",
+      "mode": "human",
+      "depends": [
+        "human-review"
+      ],
+      "evidence": [],
+      "limit": "规范未授予该编号自动诊断资格；相关约定可参与索引或工具语义，不提升为自动违规。",
+      "detection": null,
+      "source": "458da18089e7f9f78ea8c9670f6cad36b85b11689dfd06ee5383f979c853fe91"
+    },
+    "S19": {
+      "status": "manual",
+      "mode": "human",
+      "depends": [
+        "human-review"
+      ],
+      "evidence": [],
+      "limit": "规范未授予该编号自动诊断资格；相关约定可参与索引或工具语义，不提升为自动违规。",
+      "detection": null,
+      "source": "1466ec31291307c92f5b409311ea425fecf132ee116d1a390d9a469887fe6d2b"
+    },
+    "S20": {
+      "status": "manual",
+      "mode": "human",
+      "depends": [
+        "human-review"
+      ],
+      "evidence": [],
+      "limit": "规范未授予该编号自动诊断资格；相关约定可参与索引或工具语义，不提升为自动违规。",
+      "detection": null,
+      "source": "a00d1cac5b3a42e2b86441261b544d5d0bd588615054aa76ccae15a7ac27b2f9"
+    },
+    "S21": {
+      "status": "manual",
+      "mode": "human",
+      "depends": [
+        "human-review"
+      ],
+      "evidence": [],
+      "limit": "规范未授予该编号自动诊断资格；相关约定可参与索引或工具语义，不提升为自动违规。",
+      "detection": null,
+      "source": "92b35e8f732c7799ef4c7b7eee546fbb89c42cc3410c808ab02df3c41b6e66da"
+    },
+    "S22": {
+      "status": "manual",
+      "mode": "human",
+      "depends": [
+        "human-review"
+      ],
+      "evidence": [],
+      "limit": "规范未授予该编号自动诊断资格；相关约定可参与索引或工具语义，不提升为自动违规。",
+      "detection": null,
+      "source": "d72e6f4e1e8458d72ba6e8a033ff6abb9833246872cb29bfc96f9623396970f0"
+    },
+    "S23": {
+      "status": "manual",
+      "mode": "human",
+      "depends": [
+        "human-review"
+      ],
+      "evidence": [],
+      "limit": "规范未授予该编号自动诊断资格；相关约定可参与索引或工具语义，不提升为自动违规。",
+      "detection": null,
+      "source": "06fc972ebc29ce976272cd550344cad33360139befcb1919b23492ebc8fb68fe"
+    },
+    "S24": {
+      "status": "manual",
+      "mode": "human",
+      "depends": [
+        "human-review"
+      ],
+      "evidence": [],
+      "limit": "规范未授予该编号自动诊断资格；相关约定可参与索引或工具语义，不提升为自动违规。",
+      "detection": null,
+      "source": "248a4d40374d4e7bec49258e73d687ac8d60c9321b2dce03cb6ed322a3a22d75"
+    },
+    "S25": {
+      "status": "manual",
+      "mode": "human",
+      "depends": [
+        "human-review"
+      ],
+      "evidence": [],
+      "limit": "规范未授予该编号自动诊断资格；相关约定可参与索引或工具语义，不提升为自动违规。",
+      "detection": null,
+      "source": "e50adf2e62ce56259c4a775f244b671b3ccc91593261419054549d066e23bda6"
+    },
+    "V1": {
+      "status": "manual",
+      "mode": "human",
+      "depends": [
+        "human-review"
+      ],
+      "evidence": [],
+      "limit": "规范未授予该编号自动诊断资格；相关约定可参与索引或工具语义，不提升为自动违规。",
+      "detection": null,
+      "source": "480eae4d8a7c11816e162de1f015887cec4942fdb0245bf7e4b757561f1aef1d"
+    },
+    "V2": {
+      "status": "partial",
+      "mode": "diagnostic",
+      "depends": [
+        "command-captures",
+        "configuration"
+      ],
+      "evidence": [
+        "test/analyzer.test.ts",
+        "test/commands.test.ts"
+      ],
+      "limit": "显式 score/storage 和配置例外；动态路径、任意结构、S7 字段与角色重名尚未全部检查。",
+      "detection": 1,
+      "source": "6e70482cb9070cfe05fb913dae5db5982477a52a25494f513a49291f28ce5d42"
+    },
+    "V3": {
+      "status": "manual",
+      "mode": "human",
+      "depends": [
+        "human-review"
+      ],
+      "evidence": [],
+      "limit": "规范未授予该编号自动诊断资格；相关约定可参与索引或工具语义，不提升为自动违规。",
+      "detection": null,
+      "source": "5e3da4c6875bb095bcfe413f9c03db47f9f6530702bd2db3032ea2c4b21d527c"
+    },
+    "V4": {
+      "status": "partial",
+      "mode": "diagnostic",
+      "depends": [
+        "program-ir",
+        "call-summary"
+      ],
+      "evidence": [
+        "test/analyzer.test.ts",
+        "test/model.test.ts"
+      ],
+      "limit": "有序显式事件和 compound-key 路径；未知效果阻断确定结论。尚无完整分支、别名、恢复值和运行时证明。",
+      "detection": 1,
+      "source": "0d1f016025f1959815e0a985fd253d20034fa183adc78e25f5bff489f662096e"
+    },
+    "V5": {
+      "status": "partial",
+      "mode": "diagnostic",
+      "depends": [
+        "command-captures",
+        "configuration"
+      ],
+      "evidence": [
+        "test/analyzer.test.ts",
+        "test/commands.test.ts"
+      ],
+      "limit": "显式 score/storage 和配置例外；动态路径、任意结构、S7 字段与角色重名尚未全部检查。",
+      "detection": 1,
+      "source": "2c2d48fd9600a10475f3ee2f3784bd2bb9586eafaa91c5efc6fb3c26f046006e"
+    },
+    "V6": {
+      "status": "partial",
+      "mode": "diagnostic",
+      "depends": [
+        "command-captures",
+        "configuration"
+      ],
+      "evidence": [
+        "test/analyzer.test.ts",
+        "test/commands.test.ts"
+      ],
+      "limit": "显式 score/storage 和配置例外；动态路径、任意结构、S7 字段与角色重名尚未全部检查。",
+      "detection": 1,
+      "source": "64d8fab521390bfd606260ded0f61e69e5537aa2c07fd6eb7532863eb80835ac"
+    },
+    "V7": {
+      "status": "partial",
+      "mode": "diagnostic",
+      "depends": [
+        "program-ir",
+        "call-summary"
+      ],
+      "evidence": [
+        "test/analyzer.test.ts",
+        "test/model.test.ts"
+      ],
+      "limit": "有序显式事件和 compound-key 路径；未知效果阻断确定结论。尚无完整分支、别名、恢复值和运行时证明。",
+      "detection": 1,
+      "source": "18757cf11db4caf0c27f90c29019e4511d0168c75a08029e137f6027e2ac66d2"
+    },
+    "V8": {
+      "status": "manual",
+      "mode": "human",
+      "depends": [
+        "human-review"
+      ],
+      "evidence": [],
+      "limit": "规范未授予该编号自动诊断资格；相关约定可参与索引或工具语义，不提升为自动违规。",
+      "detection": null,
+      "source": "77107fa95be580b2666cf0fe2220274c739a8f75919e79c0329683e81973bade"
+    },
+    "V9": {
+      "status": "manual",
+      "mode": "human",
+      "depends": [
+        "human-review"
+      ],
+      "evidence": [],
+      "limit": "规范未授予该编号自动诊断资格；相关约定可参与索引或工具语义，不提升为自动违规。",
+      "detection": null,
+      "source": "9c5fb1c6f81236633432b804115130e7c418695726b13461afeb63d85e95fc35"
+    },
+    "V10": {
+      "status": "manual",
+      "mode": "human",
+      "depends": [
+        "human-review"
+      ],
+      "evidence": [],
+      "limit": "规范未授予该编号自动诊断资格；相关约定可参与索引或工具语义，不提升为自动违规。",
+      "detection": null,
+      "source": "92e614fdfe14513b2777b029dd32eb033ab37a1f8fb1d920d11bbdc1171da73e"
+    },
+    "V11": {
+      "status": "manual",
+      "mode": "human",
+      "depends": [
+        "human-review"
+      ],
+      "evidence": [],
+      "limit": "规范未授予该编号自动诊断资格；相关约定可参与索引或工具语义，不提升为自动违规。",
+      "detection": null,
+      "source": "c57436b30ebeda63a3c608124fdd820f2c73e863d1483e95ddfd00f73f26b671"
+    },
+    "V12": {
+      "status": "manual",
+      "mode": "human",
+      "depends": [
+        "human-review"
+      ],
+      "evidence": [],
+      "limit": "规范未授予该编号自动诊断资格；相关约定可参与索引或工具语义，不提升为自动违规。",
+      "detection": null,
+      "source": "848ef5a1b4e016d1e8909475e31e2d79d55f9399c54e2129bd777621401d9494"
+    },
+    "V13": {
+      "status": "manual",
+      "mode": "human",
+      "depends": [
+        "human-review"
+      ],
+      "evidence": [],
+      "limit": "规范未授予该编号自动诊断资格；相关约定可参与索引或工具语义，不提升为自动违规。",
+      "detection": null,
+      "source": "1d43c6c57699c5d7e6a683772cf8208c8000f2a34b77b39620bd2d7e7004ff58"
+    },
+    "V14": {
+      "status": "manual",
+      "mode": "human",
+      "depends": [
+        "human-review"
+      ],
+      "evidence": [],
+      "limit": "规范未授予该编号自动诊断资格；相关约定可参与索引或工具语义，不提升为自动违规。",
+      "detection": null,
+      "source": "225e4ed7cf3a5b98d33f947aa9f6cd7986b09a86279561b5e8b2cec54bb63474"
+    },
+    "V15": {
+      "status": "manual",
+      "mode": "human",
+      "depends": [
+        "human-review"
+      ],
+      "evidence": [],
+      "limit": "规范未授予该编号自动诊断资格；相关约定可参与索引或工具语义，不提升为自动违规。",
+      "detection": null,
+      "source": "a6cde61a9fa0abc3e305a75d1311c08803f2c9a147449f47abed8832563549e1"
+    },
+    "V16": {
+      "status": "manual",
+      "mode": "human",
+      "depends": [
+        "human-review"
+      ],
+      "evidence": [],
+      "limit": "规范未授予该编号自动诊断资格；相关约定可参与索引或工具语义，不提升为自动违规。",
+      "detection": null,
+      "source": "44a2bb64b96c39d178badf997ed109fb93705acf2340b6cfb4e800aa3f68b679"
+    },
+    "V17": {
+      "status": "manual",
+      "mode": "human",
+      "depends": [
+        "human-review"
+      ],
+      "evidence": [],
+      "limit": "规范未授予该编号自动诊断资格；相关约定可参与索引或工具语义，不提升为自动违规。",
+      "detection": null,
+      "source": "a8c765402f5ecd392d59a834554f6118bbe0080ce59db887cc07b22f0af1c88f"
+    },
+    "V18": {
+      "status": "manual",
+      "mode": "human",
+      "depends": [
+        "human-review"
+      ],
+      "evidence": [],
+      "limit": "规范未授予该编号自动诊断资格；相关约定可参与索引或工具语义，不提升为自动违规。",
+      "detection": null,
+      "source": "3d9c9623e57c4026ccda9c80d6992cd5e869c0ebde75d5c8921deccb4f56b115"
+    },
+    "V19": {
+      "status": "manual",
+      "mode": "human",
+      "depends": [
+        "human-review"
+      ],
+      "evidence": [],
+      "limit": "规范未授予该编号自动诊断资格；相关约定可参与索引或工具语义，不提升为自动违规。",
+      "detection": null,
+      "source": "e959d87b8346cb4988435d3adca4c12817529cad43abc4e22fe7b108cbdd5de7"
+    },
+    "V20": {
+      "status": "manual",
+      "mode": "human",
+      "depends": [
+        "human-review"
+      ],
+      "evidence": [],
+      "limit": "规范未授予该编号自动诊断资格；相关约定可参与索引或工具语义，不提升为自动违规。",
+      "detection": null,
+      "source": "9f2b467073cb94e9dee6be7503e2140a81830c5cbc61b65f1ec4a70054049b51"
+    },
+    "D1": {
+      "status": "manual",
+      "mode": "human",
+      "depends": [
+        "human-review"
+      ],
+      "evidence": [],
+      "limit": "规范未授予该编号自动诊断资格；相关约定可参与索引或工具语义，不提升为自动违规。",
+      "detection": null,
+      "source": "2c11d7b676ddea7eeaf17673623741f3f715f8e25aba1cbe6f898556459be76a"
+    },
+    "D2": {
+      "status": "implemented",
+      "mode": "diagnostic",
+      "depends": [
+        "documentation",
+        "source-map"
+      ],
+      "evidence": [
+        "test/frank.test.ts"
+      ],
+      "limit": "已识别头文档的标记、边界和非空标签；不把自然语言转换为契约。",
+      "detection": 1,
+      "source": "40cb85b110e57274bd75d95d6bc473877d98c18bd1d63631b832bd94c55b35ff"
+    },
+    "D3": {
+      "status": "implemented",
+      "mode": "diagnostic",
+      "depends": [
+        "documentation",
+        "source-map"
+      ],
+      "evidence": [
+        "test/frank.test.ts"
+      ],
+      "limit": "已识别头文档的标记、边界和非空标签；不把自然语言转换为契约。",
+      "detection": 1,
+      "source": "3151ad6272fdc08cc3aec873ee57ac2221232ecb0641939895e7908460179747"
+    },
+    "D4": {
+      "status": "implemented",
+      "mode": "diagnostic",
+      "depends": [
+        "documentation",
+        "source-map"
+      ],
+      "evidence": [
+        "test/frank.test.ts"
+      ],
+      "limit": "已识别头文档的标记、边界和非空标签；不把自然语言转换为契约。",
+      "detection": 1,
+      "source": "6dc26ace96b2905f4a09bcb573326a76776d44323231561cfabfc840c34e70ce"
+    },
+    "D5": {
+      "status": "manual",
+      "mode": "human",
+      "depends": [
+        "human-review"
+      ],
+      "evidence": [],
+      "limit": "规范未授予该编号自动诊断资格；相关约定可参与索引或工具语义，不提升为自动违规。",
+      "detection": null,
+      "source": "2fd89e8c5f52cdddf2bbac4f7b0b900f765841d2e378455eb674bbc1ace45f28"
+    },
+    "D6": {
+      "status": "partial",
+      "mode": "diagnostic",
+      "depends": [
+        "documentation",
+        "command-captures"
+      ],
+      "evidence": [
+        "test/frank.test.ts",
+        "test/analyzer.test.ts"
+      ],
+      "limit": "D6 仅前导斜杠；return 字面量和文档存在性；宏声明及有限上下文模式。未证明完整示例或所有出口。",
+      "detection": 1,
+      "source": "8a02fe293019bd9db6a30b6e61cd5199ecd639236ee1608a4ca9674f29a24558"
+    },
+    "D7": {
+      "status": "manual",
+      "mode": "human",
+      "depends": [
+        "human-review"
+      ],
+      "evidence": [],
+      "limit": "规范未授予该编号自动诊断资格；相关约定可参与索引或工具语义，不提升为自动违规。",
+      "detection": null,
+      "source": "9ad9823e0f95daa79beb50e57643272e8218018b168cb7269cb663b6a56686a5"
+    },
+    "D8": {
+      "status": "manual",
+      "mode": "human",
+      "depends": [
+        "human-review"
+      ],
+      "evidence": [],
+      "limit": "规范未授予该编号自动诊断资格；相关约定可参与索引或工具语义，不提升为自动违规。",
+      "detection": null,
+      "source": "f356affc6856da6d3facc722a5949193c85646253cf0f778f165e6e6e56406d5"
+    },
+    "D9": {
+      "status": "manual",
+      "mode": "human",
+      "depends": [
+        "human-review"
+      ],
+      "evidence": [],
+      "limit": "规范未授予该编号自动诊断资格；相关约定可参与索引或工具语义，不提升为自动违规。",
+      "detection": null,
+      "source": "67457b08f17da99587e58431ff4fec09ef7daa8a02cca360b79af4a8fff2a7ff"
+    },
+    "D10": {
+      "status": "manual",
+      "mode": "human",
+      "depends": [
+        "human-review"
+      ],
+      "evidence": [],
+      "limit": "规范未授予该编号自动诊断资格；相关约定可参与索引或工具语义，不提升为自动违规。",
+      "detection": null,
+      "source": "781173a8becd2b1661c258fe0d07eabcd4e56a429bccc2be1f22d2bf253736bb"
+    },
+    "D11": {
+      "status": "partial",
+      "mode": "diagnostic",
+      "depends": [
+        "documentation",
+        "command-captures"
+      ],
+      "evidence": [
+        "test/frank.test.ts",
+        "test/analyzer.test.ts"
+      ],
+      "limit": "D6 仅前导斜杠；return 字面量和文档存在性；宏声明及有限上下文模式。未证明完整示例或所有出口。",
+      "detection": 2,
+      "source": "379b75aef1b87c2b4869484bf2b6356834afe48b922ea2235beba305f9b16caa"
+    },
+    "D12": {
+      "status": "partial",
+      "mode": "diagnostic",
+      "depends": [
+        "documentation",
+        "command-captures"
+      ],
+      "evidence": [
+        "test/frank.test.ts",
+        "test/analyzer.test.ts"
+      ],
+      "limit": "D6 仅前导斜杠；return 字面量和文档存在性；宏声明及有限上下文模式。未证明完整示例或所有出口。",
+      "detection": 2,
+      "source": "630dc4521e2141553f0018a568ba9c0ab28723f3728acaaf8d17bccfa89fb4ef"
+    },
+    "D13": {
+      "status": "partial",
+      "mode": "diagnostic",
+      "depends": [
+        "documentation",
+        "command-captures"
+      ],
+      "evidence": [
+        "test/frank.test.ts",
+        "test/analyzer.test.ts"
+      ],
+      "limit": "D6 仅前导斜杠；return 字面量和文档存在性；宏声明及有限上下文模式。未证明完整示例或所有出口。",
+      "detection": 2,
+      "source": "bd07b58e1733cad996431dfb3760f6a954442698a78e60da0184893fa498225d"
+    },
+    "D14": {
+      "status": "partial",
+      "mode": "diagnostic",
+      "depends": [
+        "documentation",
+        "command-captures"
+      ],
+      "evidence": [
+        "test/frank.test.ts",
+        "test/analyzer.test.ts"
+      ],
+      "limit": "D6 仅前导斜杠；return 字面量和文档存在性；宏声明及有限上下文模式。未证明完整示例或所有出口。",
+      "detection": 2,
+      "source": "f3d0d13019fc3434b1353f1f83b7f3758711f29a65c45e8ac4d3ea1cb210b3e8"
+    },
+    "D15": {
+      "status": "partial",
+      "mode": "diagnostic",
+      "depends": [
+        "documentation",
+        "command-captures"
+      ],
+      "evidence": [
+        "test/frank.test.ts",
+        "test/analyzer.test.ts"
+      ],
+      "limit": "D6 仅前导斜杠；return 字面量和文档存在性；宏声明及有限上下文模式。未证明完整示例或所有出口。",
+      "detection": 3,
+      "source": "097c536b8edc7b1be58065cf82c63c9b1aca9dc8eb619cbae32817aebc0d143a"
+    },
+    "D16": {
+      "status": "planned",
+      "mode": "diagnostic",
+      "depends": [
+        "structured-contracts",
+        "program-ir"
+      ],
+      "evidence": [],
+      "limit": "有自动检测资格，但尚未实现该编号的检查；C7 不能用补充接口清单替代公开文档。",
+      "detection": 2,
+      "source": "f00e31a44c0c8b3168d39c65ced7de87ccc14a649362d8be58d411e7fcd7072f"
+    },
+    "D17": {
+      "status": "manual",
+      "mode": "human",
+      "depends": [
+        "human-review"
+      ],
+      "evidence": [],
+      "limit": "规范未授予该编号自动诊断资格；相关约定可参与索引或工具语义，不提升为自动违规。",
+      "detection": null,
+      "source": "55433a9f587e3a1cef00bd7c5d70fb0c003566299d20b2d20789bebfc19b2097"
+    },
+    "D18": {
+      "status": "manual",
+      "mode": "human",
+      "depends": [
+        "human-review"
+      ],
+      "evidence": [],
+      "limit": "规范未授予该编号自动诊断资格；相关约定可参与索引或工具语义，不提升为自动违规。",
+      "detection": null,
+      "source": "69dc253cbb91a2c76d92dbc8e6bfa6611efd1d736276e6392211b98450cfeef3"
+    },
+    "D19": {
+      "status": "manual",
+      "mode": "human",
+      "depends": [
+        "human-review"
+      ],
+      "evidence": [],
+      "limit": "规范未授予该编号自动诊断资格；相关约定可参与索引或工具语义，不提升为自动违规。",
+      "detection": null,
+      "source": "f923296fe11c0cc478fffef3fda86aa6d0c7bf1c474db96e5ee27bcd42df70f9"
+    },
+    "D20": {
+      "status": "manual",
+      "mode": "human",
+      "depends": [
+        "human-review"
+      ],
+      "evidence": [],
+      "limit": "规范未授予该编号自动诊断资格；相关约定可参与索引或工具语义，不提升为自动违规。",
+      "detection": null,
+      "source": "a0d3a3c52c05922700c7b9a2ec1462d9a4a2366bb31efcb18b1176454653219c"
+    },
+    "F1": {
+      "status": "partial",
+      "mode": "tool",
+      "depends": [
+        "configuration",
+        "project-loader"
+      ],
+      "evidence": [
+        "test/config.test.ts",
+        "test/configFiles.test.ts",
+        "test/analyzer.test.ts"
+      ],
+      "limit": "作为配置工具行为实现并使用 CFG，不发 F 编号诊断；完整项目与支持格式仍有边界。",
+      "detection": null,
+      "source": "63205cdbb7b1883c42ce2322003825646bffafed4c72990a545b91c13eea8387"
+    },
+    "F2": {
+      "status": "partial",
+      "mode": "tool",
+      "depends": [
+        "configuration",
+        "project-loader"
+      ],
+      "evidence": [
+        "test/config.test.ts",
+        "test/configFiles.test.ts",
+        "test/analyzer.test.ts"
+      ],
+      "limit": "作为配置工具行为实现并使用 CFG，不发 F 编号诊断；完整项目与支持格式仍有边界。",
+      "detection": null,
+      "source": "1588e243439b07c804e2ef16ba6a41344e73d2fa930c3d051fff538dcd511dbe"
+    },
+    "F3": {
+      "status": "partial",
+      "mode": "tool",
+      "depends": [
+        "configuration",
+        "project-loader"
+      ],
+      "evidence": [
+        "test/config.test.ts",
+        "test/configFiles.test.ts",
+        "test/analyzer.test.ts"
+      ],
+      "limit": "作为配置工具行为实现并使用 CFG，不发 F 编号诊断；完整项目与支持格式仍有边界。",
+      "detection": null,
+      "source": "7cad0d83c4530746fcf9c3489fe6ff5b50f2c52ac505943ae7a89c639d6e1df6"
+    },
+    "F4": {
+      "status": "partial",
+      "mode": "tool",
+      "depends": [
+        "configuration",
+        "project-loader"
+      ],
+      "evidence": [
+        "test/config.test.ts",
+        "test/configFiles.test.ts",
+        "test/analyzer.test.ts"
+      ],
+      "limit": "作为配置工具行为实现并使用 CFG，不发 F 编号诊断；完整项目与支持格式仍有边界。",
+      "detection": null,
+      "source": "0509be257d82e7cc22b0771da2d173986a43f205f7735b959aaaa1da3b9eb02e"
+    },
+    "F5": {
+      "status": "partial",
+      "mode": "tool",
+      "depends": [
+        "configuration",
+        "project-loader"
+      ],
+      "evidence": [
+        "test/config.test.ts",
+        "test/configFiles.test.ts",
+        "test/analyzer.test.ts"
+      ],
+      "limit": "作为配置工具行为实现并使用 CFG，不发 F 编号诊断；完整项目与支持格式仍有边界。",
+      "detection": null,
+      "source": "975091cd0836d7d31b14efeb8521a1383b52c022544fe4228a5718f448f521df"
+    },
+    "F6": {
+      "status": "partial",
+      "mode": "tool",
+      "depends": [
+        "configuration",
+        "project-loader"
+      ],
+      "evidence": [
+        "test/config.test.ts",
+        "test/configFiles.test.ts",
+        "test/analyzer.test.ts"
+      ],
+      "limit": "作为配置工具行为实现并使用 CFG，不发 F 编号诊断；完整项目与支持格式仍有边界。",
+      "detection": null,
+      "source": "7686dbbc2935762a78f09b148ce830c163d34e7f88a63fab7436deb1c978061a"
+    },
+    "F7": {
+      "status": "partial",
+      "mode": "tool",
+      "depends": [
+        "configuration",
+        "project-loader"
+      ],
+      "evidence": [
+        "test/config.test.ts",
+        "test/configFiles.test.ts",
+        "test/analyzer.test.ts"
+      ],
+      "limit": "作为配置工具行为实现并使用 CFG，不发 F 编号诊断；完整项目与支持格式仍有边界。",
+      "detection": null,
+      "source": "ba530c73b1596724a128880823903068290e6295c8e6480d1f1ac0ffca9ab1a5"
+    },
+    "F8": {
+      "status": "partial",
+      "mode": "tool",
+      "depends": [
+        "configuration",
+        "project-loader"
+      ],
+      "evidence": [
+        "test/config.test.ts",
+        "test/configFiles.test.ts",
+        "test/analyzer.test.ts"
+      ],
+      "limit": "作为配置工具行为实现并使用 CFG，不发 F 编号诊断；完整项目与支持格式仍有边界。",
+      "detection": null,
+      "source": "2470431183001fa2ac6e5111707574d07f399a4eb1b69e183713a60f013198eb"
+    },
+    "F9": {
+      "status": "partial",
+      "mode": "tool",
+      "depends": [
+        "configuration",
+        "project-loader"
+      ],
+      "evidence": [
+        "test/config.test.ts",
+        "test/configFiles.test.ts",
+        "test/analyzer.test.ts"
+      ],
+      "limit": "作为配置工具行为实现并使用 CFG，不发 F 编号诊断；完整项目与支持格式仍有边界。",
+      "detection": null,
+      "source": "33cb7b0d995b1fe1e173af5f1bd7ed0140ecc263e1f818b97383339e53a299de"
+    },
+    "F10": {
+      "status": "partial",
+      "mode": "tool",
+      "depends": [
+        "configuration",
+        "project-loader"
+      ],
+      "evidence": [
+        "test/config.test.ts",
+        "test/configFiles.test.ts",
+        "test/analyzer.test.ts"
+      ],
+      "limit": "作为配置工具行为实现并使用 CFG，不发 F 编号诊断；完整项目与支持格式仍有边界。",
+      "detection": null,
+      "source": "d56dd19d653a074a1de2d3bc1c838f2801dd222a6e474648bc5240b5f9b06fc4"
+    },
+    "F11": {
+      "status": "partial",
+      "mode": "tool",
+      "depends": [
+        "configuration",
+        "project-loader"
+      ],
+      "evidence": [
+        "test/config.test.ts",
+        "test/configFiles.test.ts",
+        "test/analyzer.test.ts"
+      ],
+      "limit": "作为配置工具行为实现并使用 CFG，不发 F 编号诊断；完整项目与支持格式仍有边界。",
+      "detection": null,
+      "source": "7f9c4d3c67a7da0469f50264db54c37694c965eda99a67a3b3dbbdccf8aac402"
+    },
+    "F12": {
+      "status": "partial",
+      "mode": "tool",
+      "depends": [
+        "configuration",
+        "project-loader"
+      ],
+      "evidence": [
+        "test/config.test.ts",
+        "test/configFiles.test.ts"
+      ],
+      "limit": "已解析、导入合并并保留 temp_tag 字面名称与完整匹配正则；尚未接入实体 tag 生命周期分析，不自动移除 tag。",
+      "detection": null,
+      "source": "527df7c5ac85f15ed353a6af055528f8c35bd3ede4822e021a14c02bd77ebb42"
+    },
+    "E1": {
+      "status": "partial",
+      "mode": "tool",
+      "depends": [
+        "frank-parser",
+        "coverage"
+      ],
+      "evidence": [
+        "test/frank.test.ts",
+        "test/model.test.ts"
+      ],
+      "limit": "语法、名称、有限类型与未检查信息；无数学求值、实际 NBT 状态核验或形式化证明。E3 尚未计算多行条件合取。",
+      "detection": null,
+      "source": "659094ed5c8f9bb7b1511d9ac656b066a0f2ae5c1f6ec48039ae7a7ec849086b"
+    },
+    "E2": {
+      "status": "partial",
+      "mode": "tool",
+      "depends": [
+        "frank-parser",
+        "coverage"
+      ],
+      "evidence": [
+        "test/frank.test.ts",
+        "test/model.test.ts"
+      ],
+      "limit": "语法、名称、有限类型与未检查信息；无数学求值、实际 NBT 状态核验或形式化证明。E3 尚未计算多行条件合取。",
+      "detection": null,
+      "source": "d8882a6dda0714827a64b7857efe016469a1876206def9130556604524cd9d81"
+    },
+    "E3": {
+      "status": "partial",
+      "mode": "tool",
+      "depends": [
+        "frank-parser",
+        "coverage"
+      ],
+      "evidence": [
+        "test/frank.test.ts",
+        "test/model.test.ts"
+      ],
+      "limit": "语法、名称、有限类型与未检查信息；无数学求值、实际 NBT 状态核验或形式化证明。E3 尚未计算多行条件合取。",
+      "detection": null,
+      "source": "e38ff9d7b99dcbbbbe0e7b0173fff98d51211a63640468247040043de270fad4"
+    },
+    "E4": {
+      "status": "planned",
+      "mode": "tool",
+      "depends": [
+        "typed-values",
+        "symbolic-engine"
+      ],
+      "evidence": [],
+      "limit": "尚未实现精确求值、目标整数机制、自定义类型执行和三值求值。",
+      "detection": null,
+      "source": "f914cd0182e727814c3653e3f97ed74cca19263a9c20a13bdcd664934768dae0"
+    },
+    "E5": {
+      "status": "planned",
+      "mode": "tool",
+      "depends": [
+        "typed-values",
+        "symbolic-engine"
+      ],
+      "evidence": [],
+      "limit": "尚未实现精确求值、目标整数机制、自定义类型执行和三值求值。",
+      "detection": null,
+      "source": "a58a3acce8aba8fc202079fbe7a6071704622f937a8bb44840f92ec911a4a53a"
+    },
+    "E6": {
+      "status": "partial",
+      "mode": "tool",
+      "depends": [
+        "frank-parser",
+        "coverage"
+      ],
+      "evidence": [
+        "test/frank.test.ts",
+        "test/model.test.ts"
+      ],
+      "limit": "语法、名称、有限类型与未检查信息；无数学求值、实际 NBT 状态核验或形式化证明。E3 尚未计算多行条件合取。",
+      "detection": null,
+      "source": "c6f0afec6fb0717d062432d27768b1f9d2d10b6c7ea75dc1ed1fe2758e67bb46"
+    },
+    "E7": {
+      "status": "planned",
+      "mode": "tool",
+      "depends": [
+        "typed-values",
+        "symbolic-engine"
+      ],
+      "evidence": [],
+      "limit": "尚未实现精确求值、目标整数机制、自定义类型执行和三值求值。",
+      "detection": null,
+      "source": "f0df845633548b677c60135d06bf8272de3c688cd3520769f80bb2d1accb5901"
+    },
+    "E8": {
+      "status": "partial",
+      "mode": "tool",
+      "depends": [
+        "frank-parser",
+        "coverage"
+      ],
+      "evidence": [
+        "test/frank.test.ts",
+        "test/model.test.ts"
+      ],
+      "limit": "语法、名称、有限类型与未检查信息；无数学求值、实际 NBT 状态核验或形式化证明。E3 尚未计算多行条件合取。",
+      "detection": null,
+      "source": "2307e30cccc32ab0739069e97bebd00120d61ff0f722c537de8c918aad504d5a"
+    },
+    "E9": {
+      "status": "planned",
+      "mode": "tool",
+      "depends": [
+        "typed-values",
+        "symbolic-engine"
+      ],
+      "evidence": [],
+      "limit": "尚未实现精确求值、目标整数机制、自定义类型执行和三值求值。",
+      "detection": null,
+      "source": "397cc31455f5706b184264faf3ee0117929119f420a3355f52b66ba610684ea4"
+    },
+    "E10": {
+      "status": "partial",
+      "mode": "tool",
+      "depends": [
+        "frank-parser",
+        "coverage"
+      ],
+      "evidence": [
+        "test/frank.test.ts",
+        "test/model.test.ts"
+      ],
+      "limit": "语法、名称、有限类型与未检查信息；无数学求值、实际 NBT 状态核验或形式化证明。E3 尚未计算多行条件合取。",
+      "detection": null,
+      "source": "472060ebcdd738280aad6ab9192fa6fc96dede6b5809ae48bc1b42e67935cf9d"
+    }
+  }
+}

@@ -1,0 +1,35 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { loadTarget } from './fixtures/grammar.js';
+import { LanguageService } from '../src/service/languageService.js';
+import { ownedBackend } from '../src/parser/backend.js';
+import { parseOwnedCommand } from '../src/parser/commands.js';
+
+test('仅增加命令和目录数据即可进入全部编辑能力；未知参数保留能力缺口', async () => {
+  const base = await loadTarget('26.3'); const tree = structuredClone(base.tree);
+  tree.children.sample = { type: 'literal', children: { item: { type: 'argument', parser: 'minecraft:item_stack', executable: true } } };
+  tree.childOrder?.push('sample');
+  const grammar = { ...base, tree, revision: base.revision + '-custom-command' };
+  const uri = 'file:///exercise/data/demo/function/check/test.mcfunction'; const file = { uri, version: 1, text: 'sample demo:widget' };
+  const service = new LanguageService(ownedBackend);
+  const context = (grammar: typeof base) => ({ 'file:///exercise': { grammar, enabled: true, forceStyle: false } });
+  service.update({ kind: 'update', id: 1, sessionId: 'exercise', contextRevision: 1, settings: context(grammar), files: [file], deleted: [] });
+  assert(service.analyze().reports[0]!.findings.some(finding => finding.code === 'MC_SYNTAX'));
+  const catalogs = { ...base.catalogs!, registries: { ...base.catalogs!.registries, 'minecraft:item': [...base.catalogs!.registries['minecraft:item']!, 'demo:widget'] } };
+  const added = { ...grammar, catalogs, syntaxRevision: base.syntaxRevision + '-custom-item', dataIdentity: 'exercise:item' };
+  service.update({ kind: 'update', id: 2, sessionId: 'exercise', contextRevision: 2, settings: context(added), files: [], deleted: [] });
+  const parsed = parseOwnedCommand(file.text, added);
+  assert(parsed.complete);
+  assert(parsed.schemaGaps?.length, '已解析参数仍应标注未完成字段结构验证');
+  assert(service.getCompletions(uri, file.text.length)!.items.some(item => item.text === 'demo:widget'));
+  assert(service.getHover(uri, file.text.length - 1)!.entries.some(entry => entry.text.includes('minecraft:item_stack')));
+  assert(service.getSemanticTokens(uri)!.tokens.some(token => token.kind === 'type' && token.range.start === 7));
+  const report = service.analyze().reports[0]!;
+  assert(!report.findings.some(finding => finding.code === 'MC_SYNTAX'));
+  assert(report.coverage.some(gap => gap.stage === 'effects'), '新命令不得被当作没有副作用');
+  const unknown = structuredClone(tree);
+  unknown.children.sample!.children!.item!.parser = 'demo:unknown_parser';
+  const unavailable = parseOwnedCommand(file.text, { ...added, tree: unknown, revision: 'unknown-parser' });
+  assert.equal(unavailable.coverageCode, 'UNSUPPORTED_PARSER'); assert(!unavailable.complete);
+  service.dispose();
+});

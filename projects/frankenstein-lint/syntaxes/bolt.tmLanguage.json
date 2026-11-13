@@ -1,0 +1,15 @@
+{
+  "name": "Bolt (frank)",
+  "scopeName": "source.frank-bolt",
+  "patterns": [
+    { "name": "comment.line.number-sign.bolt", "match": "#.*$" },
+    {"name": "string.quoted.triple.double.bolt", "begin": "(?i:\\b[rfub]{1,2})?\"\"\"", "end": "\"\"\"", "patterns":[{"match": "\\\\.", "name": "constant.character.escape.bolt"}]},
+    {"name": "string.quoted.triple.single.bolt", "begin": "(?i:\\b[rfub]{1,2})?'''", "end": "'''", "patterns":[{"match": "\\\\.", "name": "constant.character.escape.bolt"}]},
+    {"name": "string.quoted.double.bolt", "begin": "(?i:\\b[rfub]{1,2})?\"", "end": "\"|$", "patterns":[{"match": "\\\\.", "name": "constant.character.escape.bolt"}]},
+    {"name": "string.quoted.single.bolt", "begin": "(?i:\\b[rfub]{1,2})?'", "end": "'|$", "patterns":[{"match": "\\\\.", "name": "constant.character.escape.bolt"}]},
+    { "name": "keyword.control.bolt", "match": "\\b(?:if|elif|else|for|while|def|class|return|yield|import|from|as|with|macro|memo|break|continue|pass|try|except|finally|raise|assert|global|nonlocal|del|and|or|not|in|is)\\b" },
+    { "name": "constant.language.bolt", "match": "\\b(?:True|False|None)\\b" },
+    { "name": "constant.numeric.bolt", "match": "\\b(?:0[xX][0-9a-fA-F_]+|[0-9][0-9_]*(?:\\.[0-9_]*)?(?:[eE][+-]?[0-9_]+)?)\\b" },
+    { "include": "source.frank-mcfunction" }
+  ]
+}

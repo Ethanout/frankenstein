@@ -2,19 +2,26 @@ import { build } from 'esbuild';
 import { copyFile, readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { prepareRuntimeData } from './runtime-data.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
+await prepareRuntimeData(root);
+await import('./generate-mcfunction-grammar.mjs');
 const common = { absWorkingDir: root, bundle: true, platform: 'node', target: 'node20', format: 'cjs', sourcemap: true, logLevel: 'info' };
-const [extension, worker] = await Promise.all([
+const [extension, worker, cli] = await Promise.all([
   build({ ...common, entryPoints: ['src/extension.ts'], external: ['vscode'], outfile: 'dist/extension.cjs', metafile: true }),
   build({ ...common, entryPoints: ['src/worker.ts'], outfile: 'dist/worker.cjs', metafile: true }),
+  build({ ...common, entryPoints: ['src/cli/main.ts'], outfile: 'dist/frank.cjs', metafile: true }),
 ]);
 await copyFile(path.join(root, 'scripts/beet-config.py'), path.join(root, 'dist/beet-config.py'));
+await copyFile(path.join(root, 'scripts/beet-build.py'), path.join(root, 'dist/beet-build.py'));
+await copyFile(path.join(root, 'scripts/beet-sourcemap.py'), path.join(root, 'dist/beet-sourcemap.py'));
 
 // 按实际打入入口和 Worker 的包收集许可证，不把 node_modules 整体带入 VSIX。
 const packages = new Set();
-for (const input of [...Object.keys(extension.metafile.inputs), ...Object.keys(worker.metafile.inputs)]) {
+for (const input of [...Object.keys(extension.metafile.inputs), ...Object.keys(worker.metafile.inputs), ...Object.keys(cli.metafile.inputs)]) {
   const normalized = input.replaceAll('\\', '/');
+  if (normalized.includes('@spyglassmc/') || normalized.includes('tools/spyglass/')) { throw Error('生产构建引用了历史Spyglass适配器：' + normalized); }
   const start = normalized.lastIndexOf('node_modules/');
   if (start < 0) { continue; }
   const tail = normalized.slice(start + 'node_modules/'.length);
@@ -25,13 +32,9 @@ const notices = [];
 for (const directory of [...packages].sort()) {
   const manifest = JSON.parse(await readFile(path.join(directory, 'package.json'), 'utf8'));
   let license;
-  if (manifest.name.startsWith('@spyglassmc/')) {
-    license = await readFile(path.join(root, 'licenses', 'spyglass-MIT.txt'), 'utf8');
-  } else {
-    for (const filename of ['LICENSE', 'LICENSE.txt', 'LICENSE.md', 'license', 'license.txt', 'License', 'LICENCE', 'LICENCE.md', 'UNLICENSE', 'LICENSE-MIT', 'LICENSE-MIT.txt']) {
-      try { license = await readFile(path.join(directory, filename), 'utf8'); break; }
-      catch (error) { if (error.code !== 'ENOENT') { throw error; } }
-    }
+  for (const filename of ['LICENSE', 'LICENSE.txt', 'LICENSE.md', 'license', 'license.txt', 'License', 'LICENCE', 'LICENCE.md', 'UNLICENSE', 'LICENSE-MIT', 'LICENSE-MIT.txt']) {
+    try { license = await readFile(path.join(directory, filename), 'utf8'); break; }
+    catch (error) { if (error.code !== 'ENOENT') { throw error; } }
   }
   if (!license) {
     for (const filename of ['README.md', 'readme.md', 'README.markdown', 'readme.markdown']) {
@@ -47,3 +50,4 @@ for (const directory of [...packages].sort()) {
   notices.push(`${manifest.name} ${manifest.version}\nLicense: ${manifest.license ?? 'see below'}\nSource: ${source}\n\n${license}`);
 }
 await writeFile(path.join(root, 'dist', 'THIRD_PARTY_NOTICES.txt'), notices.join('\n\n====================\n\n'));
+await writeFile(path.join(root, 'dist/build-inputs.json'), JSON.stringify({ extension: Object.keys(extension.metafile.inputs), worker: Object.keys(worker.metafile.inputs), cli: Object.keys(cli.metafile.inputs) }, null, 2) + '\n');

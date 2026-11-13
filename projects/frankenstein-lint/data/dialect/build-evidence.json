@@ -1,0 +1,187 @@
+{
+  "formatVersion": 1,
+  "bridgeSha256": "dd0ea14d11273d97e0b3bc705186c4fac3eda8882c8c33f3bfe78b1135b502a6",
+  "sourceMapSha256": "520e7daa7572e872e31a7166ab9d3bd69442509f42b43d6085c633551fd27416",
+  "adapterSha256": "44e3503e6997bb12b146db7f7650d29500762aa69f41587da9141b6c00e61482",
+  "fixture": {
+    "source": "def greet(name):\n    say name\nfor i in range(2):\n    execute as @s:\n        greet(\"hello\")\n",
+    "generator": "from beet import Function\ndef beet_default(ctx):\n    ctx.data.functions[\"demo:python\"] = Function([\"say from_python\"])\n",
+    "targets": [
+      "1.20.5",
+      "1.21.11",
+      "26.3"
+    ]
+  },
+  "purpose": "Controlled real Beet projects; unsupported-target is a verified rejection, not build support.",
+  "results": [
+    {
+      "python": "3.14.8",
+      "packages": {
+        "beet": "0.121.2",
+        "mecha": "0.107.0",
+        "bolt": "0.53.0",
+        "bolt-expressions": "0.19.2"
+      },
+      "cases": [
+        {
+          "target": "1.20.5",
+          "status": "built",
+          "pass": true,
+          "output": "execute as @s run say hello\nexecute as @s run say hello\n",
+          "pythonOutput": "say from_python\n",
+          "originMapping": "ast-provenance-v1",
+          "files": 3
+        },
+        {
+          "target": "1.21.11",
+          "status": "built",
+          "pass": true,
+          "output": "execute as @s run say hello\nexecute as @s run say hello\n",
+          "pythonOutput": "say from_python\n",
+          "originMapping": "ast-provenance-v1",
+          "files": 3
+        },
+        {
+          "target": "26.3",
+          "status": "built",
+          "pass": true,
+          "output": "execute as @s run say hello\nexecute as @s run say hello\n",
+          "pythonOutput": "say from_python\n",
+          "originMapping": "ast-provenance-v1",
+          "files": 3
+        }
+      ]
+    },
+    {
+      "python": "3.14.8",
+      "packages": {
+        "beet": "0.121.2",
+        "mecha": "0.107.0",
+        "bolt": "0.52.0",
+        "bolt-expressions": null
+      },
+      "cases": [
+        {
+          "target": "1.20.5",
+          "status": "built",
+          "pass": true,
+          "output": "execute as @s run say hello\nexecute as @s run say hello\n",
+          "pythonOutput": "say from_python\n",
+          "originMapping": "ast-provenance-v1",
+          "files": 3
+        },
+        {
+          "target": "1.21.11",
+          "status": "built",
+          "pass": true,
+          "output": "execute as @s run say hello\nexecute as @s run say hello\n",
+          "pythonOutput": "say from_python\n",
+          "originMapping": "ast-provenance-v1",
+          "files": 3
+        },
+        {
+          "target": "26.3",
+          "status": "built",
+          "pass": true,
+          "output": "execute as @s run say hello\nexecute as @s run say hello\n",
+          "pythonOutput": "say from_python\n",
+          "originMapping": "ast-provenance-v1",
+          "files": 3
+        }
+      ]
+    },
+    {
+      "python": "3.14.8",
+      "packages": {
+        "beet": "0.121.2",
+        "mecha": "0.105.0",
+        "bolt": "0.51.0",
+        "bolt-expressions": null
+      },
+      "cases": [
+        {
+          "target": "1.20.5",
+          "status": "built",
+          "pass": true,
+          "output": "execute as @s run say hello\nexecute as @s run say hello\n",
+          "pythonOutput": "say from_python\n",
+          "originMapping": "ast-provenance-v1",
+          "files": 3
+        },
+        {
+          "target": "1.21.11",
+          "status": "built",
+          "pass": true,
+          "output": "execute as @s run say hello\nexecute as @s run say hello\n",
+          "pythonOutput": "say from_python\n",
+          "originMapping": "ast-provenance-v1",
+          "files": 3
+        },
+        {
+          "target": "26.3",
+          "status": "unsupported-target",
+          "pass": true,
+          "detail": "Error: ValueError: Project Mecha cannot load exact target 26.3: Invalid minecraft version (26, 3)."
+        }
+      ]
+    },
+    {
+      "python": "3.13.5",
+      "packages": {
+        "beet": "0.112.2",
+        "mecha": "0.95.2",
+        "bolt": "0.49.2",
+        "bolt-expressions": null
+      },
+      "cases": [
+        {
+          "target": "1.20.5",
+          "status": "unsupported-target",
+          "pass": true,
+          "detail": "Error: ValueError: Project Mecha cannot load exact target 1.20.5: Invalid minecraft version (1, 20, 5)."
+        },
+        {
+          "target": "1.21.11",
+          "status": "unsupported-target",
+          "pass": true,
+          "detail": "Error: ValueError: Project Mecha cannot load exact target 1.21.11: Invalid minecraft version (1, 21, 11)."
+        },
+        {
+          "target": "26.3",
+          "status": "unsupported-target",
+          "pass": true,
+          "detail": "Error: ValueError: Project Mecha cannot load exact target 26.3: Invalid minecraft version (26, 3)."
+        }
+      ]
+    },
+    {
+      "python": "3.13.5",
+      "packages": {
+        "beet": "0.108.0",
+        "mecha": "0.94.0",
+        "bolt": "0.48.0",
+        "bolt-expressions": null
+      },
+      "cases": [
+        {
+          "target": "1.20.5",
+          "status": "unsupported-target",
+          "pass": true,
+          "detail": "Error: ValueError: Project Mecha cannot load exact target 1.20.5: Invalid minecraft version (1, 20, 5)."
+        },
+        {
+          "target": "1.21.11",
+          "status": "unsupported-target",
+          "pass": true,
+          "detail": "Error: ValueError: Project Mecha cannot load exact target 1.21.11: Invalid minecraft version (1, 21, 11)."
+        },
+        {
+          "target": "26.3",
+          "status": "unsupported-target",
+          "pass": true,
+          "detail": "Error: ValueError: Project Mecha cannot load exact target 26.3: Invalid minecraft version (26, 3)."
+        }
+      ]
+    }
+  ]
+}

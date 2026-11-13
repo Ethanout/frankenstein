@@ -1,0 +1,5 @@
+def emit():
+    say library
+
+macro count value=brigadier:integer{"min":0}:
+    say value

@@ -1,0 +1,1045 @@
+{
+  "C1": {
+    "level": 1,
+    "required": true,
+    "obligation": "必须",
+    "description": "自建的记分板、实体 tag、storage、bossbar、队伍、属性修饰符等名称带本包命名空间；自定义 NBT 放在属于本包的键下。公共库不带前缀的公共名称（如 `int`、`res`）须在接口文档中登记，未登记的给出警告。",
+    "document": "reference/rules.md"
+  },
+  "C2": {
+    "level": 2,
+    "required": false,
+    "obligation": "应该",
+    "description": "名称用小写蛇形，层级之间用点号；资源位置的冒号和斜杠按游戏语法保留。",
+    "document": "reference/rules.md"
+  },
+  "C3": {
+    "level": 2,
+    "required": true,
+    "obligation": "必须",
+    "description": "写明包占用的常加载区块、固定 UUID、工作实体、工作坐标和修改的游戏规则。",
+    "document": "reference/rules.md"
+  },
+  "C4": {
+    "level": 3,
+    "required": false,
+    "obligation": "应该",
+    "description": "手写固定 UUID 第三段的首位不为 `4`。",
+    "document": "reference/rules.md"
+  },
+  "C5": {
+    "level": null,
+    "required": true,
+    "obligation": "必须",
+    "description": "在包文档中列出公开接口的类型、路径和用途；函数说明直接调用或框架回调，其他资源说明使用条件。",
+    "document": "reference/rules.md"
+  },
+  "C6": {
+    "level": null,
+    "required": true,
+    "obligation": "必须",
+    "description": "公开接口说明：执行者和位置要求（没有则写“无要求”）、输入位置及类型、单位或倍率、输出位置、会改写的数据和重要副作用；有回调时说明可读数据的位置和有效期。",
+    "document": "reference/rules.md"
+  },
+  "C7": {
+    "level": 1,
+    "required": true,
+    "obligation": "不得",
+    "description": "调用其他包未公开的函数、使用其未公开的资源，或读写其接口说明以外的数据。",
+    "document": "reference/rules.md"
+  },
+  "C8": {
+    "level": null,
+    "required": true,
+    "obligation": "必须",
+    "description": "调用者只依赖文档承诺的输出；多个接口共用结果位置时，在下一次可能覆盖它的调用之前取走结果。",
+    "document": "reference/rules.md"
+  },
+  "C9": {
+    "level": null,
+    "required": true,
+    "obligation": "必须",
+    "description": "临时数据不跨 tick 使用；跨 tick 数据放在自己的命名空间并按约定维护。",
+    "document": "reference/rules.md"
+  },
+  "C10": {
+    "level": 2,
+    "required": false,
+    "obligation": "应该",
+    "description": "初始化通过 `#minecraft:load` 或 Lantern Load 进入，并能安全重复 `/reload`；采用其他方式时在包文档中写明。",
+    "document": "reference/rules.md"
+  },
+  "C11": {
+    "level": null,
+    "required": true,
+    "obligation": "必须",
+    "description": "在包文档中写明支持的 Minecraft 版本和依赖的包。",
+    "document": "reference/rules.md"
+  },
+  "C12": {
+    "level": 3,
+    "required": true,
+    "obligation": "必须",
+    "description": "包版本写成 `主.次.修订`；使用 `frank.txt` 时，用 `version` 声明。公开接口删除或改变时升主版本，新增接口或可选输入时升次版本，仅修问题时升修订。使用范围为已发布的公开接口，内部函数和 `0.x` 可自行调整。",
+    "document": "reference/rules.md"
+  },
+  "C13": {
+    "level": 3,
+    "required": false,
+    "obligation": "应该",
+    "description": "删除公开接口前先标记弃用，写明替代接口和预计删除版本，至少保留一个次版本；头文档可用 `@deprecated`。",
+    "document": "reference/rules.md"
+  },
+  "C14": {
+    "level": null,
+    "required": false,
+    "obligation": "应该",
+    "description": "提供卸载入口，清理本包创建的记分板、storage、常加载区块、实体、队伍和 bossbar，并在包文档中列出该入口；共用世界实体由提供它的库清理。",
+    "document": "reference/rules.md"
+  },
+  "C15": {
+    "level": null,
+    "required": false,
+    "obligation": "应该",
+    "description": "包更新后，由包自己迁移存档中的旧数据。",
+    "document": "reference/rules.md"
+  },
+  "C16": {
+    "level": null,
+    "required": false,
+    "obligation": "应该",
+    "description": "数据包创建的实体加 `smithed.entity`；不希望其他包修改的实体再加 `smithed.strict`。",
+    "document": "reference/rules.md"
+  },
+  "C17": {
+    "level": null,
+    "required": true,
+    "obligation": "不得",
+    "description": "修改其他包带 `smithed.strict` 的实体。",
+    "document": "reference/rules.md"
+  },
+  "C18": {
+    "level": 2,
+    "required": true,
+    "obligation": "必须",
+    "description": "同一项目使用一致的封装接口识别规则，通过 `frank.txt` 的 `import` 或 `api use` 引入。可选内置方案、规则文件或 `re(...)` 文件夹匹配，具体写法见检查配置。",
+    "document": "reference/rules.md"
+  },
+  "C19": {
+    "level": 2,
+    "required": false,
+    "obligation": "应该",
+    "description": "手写固定 UUID 使用项目自己的前缀，并用 `uuid_prefix` 声明；不同项目用不同前缀。",
+    "document": "reference/rules.md"
+  },
+  "C20": {
+    "level": null,
+    "required": false,
+    "obligation": "应该",
+    "description": "玩家看到的文本使用翻译组件，翻译键以命名空间开头；1.19.4+ 写 `fallback`。",
+    "document": "reference/rules.md"
+  },
+  "C21": {
+    "level": null,
+    "required": false,
+    "obligation": "应该",
+    "description": "调试信息只发给带 `<module>.debug` tag 的玩家。",
+    "document": "reference/rules.md"
+  },
+  "C22": {
+    "level": null,
+    "required": false,
+    "obligation": "不应",
+    "description": "在显示给玩家的记分板（侧边栏、玩家列表、名字下方）中保存内部假玩家；确需共用时，假名以 `#` 开头。",
+    "document": "reference/rules.md"
+  },
+  "C23": {
+    "level": null,
+    "required": true,
+    "obligation": "必须",
+    "description": "覆盖原版资源或扩展公共标签时，在包文档中说明范围和用途。",
+    "document": "reference/rules.md"
+  },
+  "C24": {
+    "level": null,
+    "required": true,
+    "obligation": "必须",
+    "description": "向原版或公共库的标签添加资源时，遵守提供者的约定；约定冲突时，以提供者的约定为准。",
+    "document": "reference/rules.md"
+  },
+  "C25": {
+    "level": null,
+    "required": true,
+    "obligation": "必须",
+    "description": "多个包使用同一个 trigger 短名时，共同约定这个记分板的用途。",
+    "document": "reference/rules.md"
+  },
+  "N1": {
+    "level": null,
+    "required": false,
+    "obligation": "应该",
+    "description": "含义明确时用简短名称，有歧义时用更完整的名称。",
+    "document": "reference/rules.md"
+  },
+  "N2": {
+    "level": 2,
+    "required": true,
+    "obligation": "必须",
+    "description": "字段名的各个组成部分和方法名只用小写字母、数字、下划线；表示继承时，用点号连接字段名各部分。",
+    "document": "reference/rules.md"
+  },
+  "N3": {
+    "level": 1,
+    "required": true,
+    "obligation": "必须",
+    "description": "本包定义的实体 tag 等于命名空间，或以 `<module>.` 开头；由资源位置构造时把 `:`、`/` 换成 `.`。",
+    "document": "reference/rules.md"
+  },
+  "N4": {
+    "level": 1,
+    "required": true,
+    "obligation": "不得",
+    "description": "路径和命名空间组成的名称，在把 `:`、`/` 换成 `.` 后，不能与含义或归属不同的名称重名。例如，`a:b/c` 与 `a.b:c` 都会变成 `a.b.c`。",
+    "document": "reference/rules.md"
+  },
+  "N5": {
+    "level": null,
+    "required": false,
+    "obligation": "应该",
+    "description": "主包命名空间用项目名，附属包用 `<项目>.<包名>`。",
+    "document": "reference/rules.md"
+  },
+  "N6": {
+    "level": null,
+    "required": false,
+    "obligation": "应该",
+    "description": "函数按“字段／方法／中间过程”组织，继承字段用点号连接。",
+    "document": "reference/rules.md"
+  },
+  "N7": {
+    "level": 3,
+    "required": true,
+    "obligation": "必须",
+    "description": "同一个项目统一一种方法入口：同名文件 `class/method.mcfunction`，或空名文件 `class/method/.mcfunction`（调用时保留末尾 `/`）。",
+    "document": "reference/rules.md"
+  },
+  "N8": {
+    "level": null,
+    "required": false,
+    "obligation": "应该",
+    "description": "中间过程按功能命名。",
+    "document": "reference/rules.md"
+  },
+  "N9": {
+    "level": 3,
+    "required": false,
+    "obligation": "不应",
+    "description": "方法不应使用第四层。若第三层中内部实现几乎相同的重复文件超过三个，且已影响阅读，可以例外。层数只按斜杠计，命名空间和点号不计；生成器和大型模块按规模组织。",
+    "document": "reference/rules.md"
+  },
+  "N10": {
+    "level": null,
+    "required": false,
+    "obligation": "应该",
+    "description": "方法名写明修改的数据，可用 `modify_<target>`、`<source>_to_<target>`；省略时不能产生歧义。",
+    "document": "reference/rules.md"
+  },
+  "N11": {
+    "level": 2,
+    "required": true,
+    "obligation": "必须",
+    "description": "同一字段内，去掉 `__` 标记后同名的方法不得表示不同功能；互为别名时返回值、执行结果和副作用等价。",
+    "document": "reference/rules.md"
+  },
+  "N12": {
+    "level": null,
+    "required": false,
+    "obligation": "应该",
+    "description": "由游戏机制、函数标签或手动入口调用的自动方法写成 `__<name>__`。",
+    "document": "reference/rules.md"
+  },
+  "N13": {
+    "level": 2,
+    "required": true,
+    "obligation": "必须",
+    "description": "中间过程只供所属方法及该方法的其他中间过程调用。",
+    "document": "reference/rules.md"
+  },
+  "N14": {
+    "level": null,
+    "required": true,
+    "obligation": "必须",
+    "description": "私有方法以 `__` 开头，自动方法另按自身规则识别；单个 `_` 不表示私有。",
+    "document": "reference/rules.md"
+  },
+  "N15": {
+    "level": null,
+    "required": false,
+    "obligation": "应该",
+    "description": "多个方法共用的中间过程提取为字段内的私有方法。",
+    "document": "reference/rules.md"
+  },
+  "N16": {
+    "level": 2,
+    "required": true,
+    "obligation": "不得",
+    "description": "在类外调用该类的私有方法；子类可以调用父类的私有方法。",
+    "document": "reference/rules.md"
+  },
+  "N17": {
+    "level": 3,
+    "required": false,
+    "obligation": "应该",
+    "description": "函数标签形式的封装接口只封装一个公开方法时，与方法使用相同的命名空间和路径；组合多个公开方法时，按整体功能命名。",
+    "document": "reference/rules.md"
+  },
+  "N18": {
+    "level": 1,
+    "required": true,
+    "obligation": "不得",
+    "description": "往其他包的封装接口标签中添加函数；只有 `#<module>:<class>/__<name>__` 形式的事件或钩子标签允许外部登记。",
+    "document": "reference/rules.md"
+  },
+  "N19": {
+    "level": 2,
+    "required": false,
+    "obligation": "应该",
+    "description": "数据包资源按 `<module>:<class>/<name>` 组织。",
+    "document": "reference/rules.md"
+  },
+  "N20": {
+    "level": null,
+    "required": true,
+    "obligation": "必须",
+    "description": "封装接口校验输入，保证输入符合所调用方法的要求。",
+    "document": "reference/rules.md"
+  },
+  "N21": {
+    "level": null,
+    "required": false,
+    "obligation": "应该",
+    "description": "多个封装接口共用的输入处理提取为私有方法。",
+    "document": "reference/rules.md"
+  },
+  "N22": {
+    "level": 2,
+    "required": false,
+    "obligation": "应该",
+    "description": "资源触发的函数沿用资源的字段名和事件名，以 `__<name>__` 标记；已有双下划线时不重复添加。触发多个函数时，把它们放在对应自动方法的目录中。",
+    "document": "reference/rules.md"
+  },
+  "N23": {
+    "level": null,
+    "required": true,
+    "obligation": "必须",
+    "description": "`__new__`、`__del__`、`__del_all__`、`__set__`、`__clear__` 只用于惯例规定的用途：创建实例、删除 `@s` 实例、删除全部实例、让 `@s` 成为实例、让 `@s` 不再是实例。",
+    "document": "reference/rules.md"
+  },
+  "N24": {
+    "level": 2,
+    "required": true,
+    "obligation": "不得",
+    "description": "出现没有所属入口的中间过程。按命名空间 ID 查找入口，入口可以来自任意资源类型；资源触发的自动方法按 N22 对应入口。",
+    "document": "reference/rules.md"
+  },
+  "N25": {
+    "level": 3,
+    "required": false,
+    "obligation": "应该",
+    "description": "中间过程再拆分时，用 `_` 或 `.` 把新名称接在原过程名后，放在同一层。",
+    "document": "reference/rules.md"
+  },
+  "N26": {
+    "level": 3,
+    "required": false,
+    "obligation": "应该",
+    "description": "每个字段的方法不超过 12 个。",
+    "document": "reference/rules.md"
+  },
+  "N27": {
+    "level": 3,
+    "required": false,
+    "obligation": "应该",
+    "description": "向 tick 或初始化标签登记入口时，只登记根目录的 `<module>:__tick__` 或 `<module>:__load__`，再由它调用各类的自动方法。初始化方式按 C10 选择。",
+    "document": "reference/rules.md"
+  },
+  "N28": {
+    "level": null,
+    "required": true,
+    "obligation": "必须",
+    "description": "所有资源的命名、调用和引用范围只按命名空间 ID 判定，统一遵循函数规则；资源类型目录不参与判定。入口与中间过程可以分属不同资源类型。",
+    "document": "reference/rules.md"
+  },
+  "N29": {
+    "level": null,
+    "required": false,
+    "obligation": "可以",
+    "description": "带引用的文件进行穷举时，不受目录嵌套层数限制；公开、私有和中间过程的引用范围保持不变。",
+    "document": "reference/rules.md"
+  },
+  "N30": {
+    "level": null,
+    "required": true,
+    "obligation": "不得",
+    "description": "资源标签的 ID 路径超过三层。层数按 `/` 计算，命名空间和 `tags/类型/` 不计入。",
+    "document": "reference/rules.md"
+  },
+  "N31": {
+    "level": null,
+    "required": false,
+    "obligation": "应该",
+    "description": "同一个类尽量只设一个 tick 入口，通常使用 `__tick__` 或 `__etick__`；其他周期在这个入口中判断，多条命令可以拆成中间过程。",
+    "document": "reference/rules.md"
+  },
+  "N32": {
+    "level": null,
+    "required": true,
+    "obligation": "必须",
+    "description": "函数标签形式的封装接口按去掉 `#` 后的同名公开方法判断调用范围；这个公开方法可以不存在。",
+    "document": "reference/rules.md"
+  },
+  "N33": {
+    "level": null,
+    "required": true,
+    "obligation": "必须",
+    "description": "自动方法兼作私有入口时，在类文档中说明；同类方法调用后按私有方法规则保留临时值。未说明时，调用后临时值失效。",
+    "document": "reference/rules.md"
+  },
+  "N34": {
+    "level": null,
+    "required": true,
+    "obligation": "必须",
+    "description": "由根目录的 tick 或 load 方法分发的对应自动方法，名称也带前后双下划线。",
+    "document": "reference/rules.md"
+  },
+  "N35": {
+    "level": null,
+    "required": false,
+    "obligation": "应该",
+    "description": "进度按事件命名，谓词按条件命名，物品修饰器按操作命名，战利品表、配方和结构模板按产物或用途命名。",
+    "document": "reference/rules.md"
+  },
+  "N36": {
+    "level": null,
+    "required": true,
+    "obligation": "必须",
+    "description": "属性修饰符 ID 按资源命名，写成 `<module>:<class>/<name>`；通过命令、物品组件等方式添加时，命名规则相同。",
+    "document": "reference/rules.md"
+  },
+  "N37": {
+    "level": null,
+    "required": false,
+    "obligation": "应该",
+    "description": "临时实体 tag 一般命名为 `<module>.init`。",
+    "document": "reference/rules.md"
+  },
+  "S1": {
+    "level": 2,
+    "required": true,
+    "obligation": "必须",
+    "description": "storage 写成 `<module>:<角色> <class>.<项>`，完整字段名包含继承部分。",
+    "document": "reference/rules.md"
+  },
+  "S2": {
+    "level": null,
+    "required": false,
+    "obligation": "应该",
+    "description": "同一数据采用不同存储形式时，保留模块、字段和数据项的全名。",
+    "document": "reference/rules.md"
+  },
+  "S3": {
+    "level": null,
+    "required": false,
+    "obligation": "应该",
+    "description": "字段的接口数据由该字段的方法管理，其他字段通过接口方法使用。",
+    "document": "reference/rules.md"
+  },
+  "S4": {
+    "level": 2,
+    "required": true,
+    "obligation": "必须",
+    "description": "storage 接口的输入输出放在 `<module>:io <class>`；分数接口用 `score <class>.<项> <module>`。",
+    "document": "reference/rules.md"
+  },
+  "S5": {
+    "level": null,
+    "required": true,
+    "obligation": "必须",
+    "description": "同一字段下，一个名称只表示属性或继承类型中的一种。",
+    "document": "reference/rules.md"
+  },
+  "S6": {
+    "level": null,
+    "required": false,
+    "obligation": "应该",
+    "description": "对象的部分数据用属性表示，更具体的类型用继承表示。",
+    "document": "reference/rules.md"
+  },
+  "S7": {
+    "level": 2,
+    "required": false,
+    "obligation": "应该",
+    "description": "优先使用内置角色 `io`、`temp`、`data`、`ins`、`stat`；其他角色用 `special` 声明；字段名不与角色同名。",
+    "document": "reference/rules.md"
+  },
+  "S8": {
+    "level": null,
+    "required": false,
+    "obligation": "应该",
+    "description": "跨 tick 的动态数据放在 `data`。",
+    "document": "reference/rules.md"
+  },
+  "S9": {
+    "level": null,
+    "required": false,
+    "obligation": "不应",
+    "description": "随意修改 `stat` 中的模板和常量。",
+    "document": "reference/rules.md"
+  },
+  "S10": {
+    "level": null,
+    "required": false,
+    "obligation": "应该",
+    "description": "同一数据换位置保存时含义保持一致；类型、单位或倍率不同时写明换算规则。",
+    "document": "reference/rules.md"
+  },
+  "S11": {
+    "level": null,
+    "required": false,
+    "obligation": "应该",
+    "description": "NBT 路径冲突时，把数据放到不同子路径（如 `value`、`default`），自定名称写进布局说明。",
+    "document": "reference/rules.md"
+  },
+  "S12": {
+    "level": null,
+    "required": false,
+    "obligation": "应该",
+    "description": "没有实际冲突时用短路径，不预先增加 `value`、`default`。",
+    "document": "reference/rules.md"
+  },
+  "S13": {
+    "level": 3,
+    "required": false,
+    "obligation": "应该",
+    "description": "自定义 NBT 按层级嵌套，不用平铺键。",
+    "document": "reference/rules.md"
+  },
+  "S14": {
+    "level": null,
+    "required": false,
+    "obligation": "应该",
+    "description": "多实体对象中，乘客的 tag 用根实体字段的继承名称。",
+    "document": "reference/rules.md"
+  },
+  "S15": {
+    "level": null,
+    "required": false,
+    "obligation": "应该",
+    "description": "前置类工具包除了接口承诺的操作，不改变玩家的普通实体、方块和物品；工作实体、寄存器方块、常加载区块写明范围和清理责任。",
+    "document": "reference/rules.md"
+  },
+  "S16": {
+    "level": 2,
+    "required": false,
+    "obligation": "应该",
+    "description": "回调期间可读的数据放在提供它们的字段的 `<module>:io <class>` 或假玩家接口位置，并说明含义和有效期。",
+    "document": "reference/rules.md"
+  },
+  "S17": {
+    "level": null,
+    "required": true,
+    "obligation": "必须",
+    "description": "封装接口的默认输入模板保存在 `<module>:stat` 中。",
+    "document": "reference/rules.md"
+  },
+  "S18": {
+    "level": null,
+    "required": false,
+    "obligation": "可以",
+    "description": "storage 接口使用同一个键接收输入并返回输出；在头文档中说明输出会覆盖哪些输入。",
+    "document": "reference/rules.md"
+  },
+  "S19": {
+    "level": null,
+    "required": true,
+    "obligation": "必须",
+    "description": "`<module>:ins <class>` 保存 compound 列表。每次调用先在末尾追加一项，返回时恢复所需数据并移除本次调用的项；中途退出时也要清理。",
+    "document": "reference/rules.md"
+  },
+  "S20": {
+    "level": null,
+    "required": true,
+    "obligation": "必须",
+    "description": "`ins` 的单次调用项可以保存本次调用的数据；调用栈和静态数据仍分别保存在模块的 `ins`、`stat` 中，不嵌入调用项。",
+    "document": "reference/rules.md"
+  },
+  "S21": {
+    "level": null,
+    "required": false,
+    "obligation": "应该",
+    "description": "需要修改 `stat` 中的数据时，先复制到 `data` 或 `temp`，再修改副本。",
+    "document": "reference/rules.md"
+  },
+  "S22": {
+    "level": null,
+    "required": true,
+    "obligation": "必须",
+    "description": "实体分数的记分板名写成 `<module>.<class>.<项>`；保存字段自身的值时，写成 `<module>.<class>`。",
+    "document": "reference/rules.md"
+  },
+  "S23": {
+    "level": null,
+    "required": false,
+    "obligation": "应该",
+    "description": "队伍名写成 `<module>.<class>.<名称>`，分组较少时可以省略类名；bossbar ID 写成 `<module>:<class>/<名称>`。",
+    "document": "reference/rules.md"
+  },
+  "S24": {
+    "level": null,
+    "required": true,
+    "obligation": "必须",
+    "description": "模块记分板中的数字常量按只读数据使用。",
+    "document": "reference/rules.md"
+  },
+  "S25": {
+    "level": null,
+    "required": false,
+    "obligation": "应该",
+    "description": "多实体对象由根字段的 `__del__` 删除整组对象；子字段的 `__del__` 只删除对应部分。",
+    "document": "reference/rules.md"
+  },
+  "V1": {
+    "level": null,
+    "required": false,
+    "obligation": "应该",
+    "description": "字段 `xx` 的接口变量 `yy` 命名为 `xx.yy`；字段自身的值直接用字段名。",
+    "document": "reference/rules.md"
+  },
+  "V2": {
+    "level": 2,
+    "required": true,
+    "obligation": "必须",
+    "description": "类内变量写成 `<class>.__<name>`，只供本字段的方法及其中间过程直接使用；子类通过父类方法使用。",
+    "document": "reference/rules.md"
+  },
+  "V3": {
+    "level": null,
+    "required": true,
+    "obligation": "必须",
+    "description": "跨 tick 保存的后台假玩家分数写成 `<class>.__<name>__`；没有字段归属的写成 `__<name>__`。只约束假玩家分数。",
+    "document": "reference/rules.md"
+  },
+  "V4": {
+    "level": 1,
+    "required": true,
+    "obligation": "必须",
+    "description": "`#` 开头且不是数字常量的假名是临时变量，不得用于跨方法共享值。",
+    "document": "reference/rules.md"
+  },
+  "V5": {
+    "level": 2,
+    "required": true,
+    "obligation": "必须",
+    "description": "一个模块的假玩家变量和常量放在与命名空间同名的记分板上；`frank.txt` 声明的 `const`、`trigger`、`extern` 除外。",
+    "document": "reference/rules.md"
+  },
+  "V6": {
+    "level": 2,
+    "required": true,
+    "obligation": "必须",
+    "description": "在模块同名记分板上，数字常量的假名就是它的数值，可带 `#`。",
+    "document": "reference/rules.md"
+  },
+  "V7": {
+    "level": 1,
+    "required": true,
+    "obligation": "必须",
+    "description": "调用其他方法后，调用前的 `#a` 类临时分数和 `<module>:temp <class>` 中的数据失效；同类私有方法和本方法的中间过程除外；`##a` 调用任意函数后失效。读取数值提供器不使临时变量失效。",
+    "document": "reference/rules.md"
+  },
+  "V8": {
+    "level": null,
+    "required": true,
+    "obligation": "必须",
+    "description": "跨方法输入用接口变量传递；不把调用者的 `#a`、`##a` 当作输入。",
+    "document": "reference/rules.md"
+  },
+  "V9": {
+    "level": null,
+    "required": false,
+    "obligation": "应该",
+    "description": "方法之间优先通过接口文档写明的数据传值。",
+    "document": "reference/rules.md"
+  },
+  "V10": {
+    "level": null,
+    "required": false,
+    "obligation": "应该",
+    "description": "递归或嵌套调用复用同一组变量时，用 `<module>:ins <class>` 列表分别保存每次调用的数据。",
+    "document": "reference/rules.md"
+  },
+  "V11": {
+    "level": null,
+    "required": false,
+    "obligation": "不应",
+    "description": "私有方法意外改写接口变量或长期数据；约定内的修改写进说明或 `@side_effect`。",
+    "document": "reference/rules.md"
+  },
+  "V12": {
+    "level": null,
+    "required": true,
+    "obligation": "必须",
+    "description": "同类私有方法返回前，保留调用者仍需使用的 `#` 临时分数和 `temp` 数据；发生改写时，先保存原值，返回前恢复。内部调用其他普通方法时，也要保留这些值。",
+    "document": "reference/rules.md"
+  },
+  "V13": {
+    "level": null,
+    "required": false,
+    "obligation": "不应",
+    "description": "私有方法调用普通方法。",
+    "document": "reference/rules.md"
+  },
+  "V14": {
+    "level": null,
+    "required": true,
+    "obligation": "必须",
+    "description": "除已标记为跨 tick 保存的变量外，后台假玩家的临时变量、强制临时变量、接口变量、类内变量和通用变量均不可跨 tick 使用。跨 tick 变量和常量保留；前台数据按用途保存。",
+    "document": "reference/rules.md"
+  },
+  "V15": {
+    "level": null,
+    "required": true,
+    "obligation": "必须",
+    "description": "回调变量按普通方法的输入使用，默认只读；只有提供回调的方法在接口说明中允许时，回调才可以修改它。",
+    "document": "reference/rules.md"
+  },
+  "V16": {
+    "level": null,
+    "required": true,
+    "obligation": "必须",
+    "description": "回调命令结束后，回调变量默认失效，不得继续读取；提供回调的方法同时将其定义为输出时，按输出约定使用。",
+    "document": "reference/rules.md"
+  },
+  "V17": {
+    "level": null,
+    "required": false,
+    "obligation": "应该",
+    "description": "私有方法的临时计算优先使用 `##` 变量，减少对调用者 `#` 临时变量的修改。",
+    "document": "reference/rules.md"
+  },
+  "V18": {
+    "level": null,
+    "required": false,
+    "obligation": "应该",
+    "description": "私有方法的副作用在头文档中写清楚，包括内部调用产生的改动。",
+    "document": "reference/rules.md"
+  },
+  "V19": {
+    "level": null,
+    "required": true,
+    "obligation": "不得",
+    "description": "继续读取已失效的临时值；重新赋值或从保存位置恢复后，才可以读取。",
+    "document": "reference/rules.md"
+  },
+  "V20": {
+    "level": null,
+    "required": true,
+    "obligation": "必须",
+    "description": "临时实体 tag 不得跨方法使用，须在本次方法结束前，由添加它的方法或其中间过程移除；附魔、进度按同一资源对应的自动方法及其中间过程判断归属。",
+    "document": "reference/rules.md"
+  },
+  "D1": {
+    "level": null,
+    "required": true,
+    "obligation": "必须",
+    "description": "作为接口供人调用的函数要有头文档。",
+    "document": "reference/rules.md"
+  },
+  "D2": {
+    "level": 1,
+    "required": true,
+    "obligation": "必须",
+    "description": "头文档以 `#> ` 开头，后面的函数名可省略。",
+    "document": "reference/rules.md"
+  },
+  "D3": {
+    "level": 1,
+    "required": true,
+    "obligation": "必须",
+    "description": "头文档每行以 `#` 开头，文档内空行写成单独的 `#`；真正的空行或命令行结束头文档。",
+    "document": "reference/rules.md"
+  },
+  "D4": {
+    "level": 2,
+    "required": true,
+    "obligation": "必须",
+    "description": "每个标签下有内容，只有空格或 `#` 不算。",
+    "document": "reference/rules.md"
+  },
+  "D5": {
+    "level": null,
+    "required": false,
+    "obligation": "应该",
+    "description": "文档写到够用即可。",
+    "document": "reference/rules.md"
+  },
+  "D6": {
+    "level": 1,
+    "required": true,
+    "obligation": "必须",
+    "description": "`@usage` 填写可直接运行的 mcfunction 命令。",
+    "document": "reference/rules.md"
+  },
+  "D7": {
+    "level": null,
+    "required": true,
+    "obligation": "必须",
+    "description": "输入默认只读；会修改输入时在文档中说明。",
+    "document": "reference/rules.md"
+  },
+  "D8": {
+    "level": null,
+    "required": false,
+    "obligation": "应该",
+    "description": "对外接口按需说明数据结构、执行条件、返回结果和重要副作用。",
+    "document": "reference/rules.md"
+  },
+  "D9": {
+    "level": null,
+    "required": false,
+    "obligation": "应该",
+    "description": "`@input`、`@output`、`@limitation` 中的伪代码优先用 frank。",
+    "document": "reference/rules.md"
+  },
+  "D10": {
+    "level": null,
+    "required": true,
+    "obligation": "必须",
+    "description": "数据位置在 `@input`、`@limitation` 中读调用前的值，在 `@output`、`@side_effect` 中读调用后的值。名称保留定义时的值，先定义后使用，同一片段中只定义一次。",
+    "document": "reference/rules.md"
+  },
+  "D11": {
+    "level": 3,
+    "required": false,
+    "obligation": "应该",
+    "description": "返回值用 `return(...)` 写在 `@output` 中。",
+    "document": "reference/rules.md"
+  },
+  "D12": {
+    "level": 2,
+    "required": true,
+    "obligation": "必须",
+    "description": "写了 `return(int)`、`return(bool)` 的函数，所有正常出口都返回对应类型的值。",
+    "document": "reference/rules.md"
+  },
+  "D13": {
+    "level": 3,
+    "required": true,
+    "obligation": "必须",
+    "description": "宏参数写在 `@input` 中，形如 `macro(a, b)`，参数名用小写蛇形。",
+    "document": "reference/rules.md"
+  },
+  "D14": {
+    "level": 3,
+    "required": true,
+    "obligation": "必须",
+    "description": "函数内部用宏拼出命令时，在 `@output` 或 `@side_effect` 中用 frank 写明宏影响的范围。",
+    "document": "reference/rules.md"
+  },
+  "D15": {
+    "level": 3,
+    "required": true,
+    "obligation": "必须",
+    "description": "接口要求或改变回调的执行上下文时，在 `@side_effect` 中用 `context(...)` 写明。",
+    "document": "reference/rules.md"
+  },
+  "D16": {
+    "level": 3,
+    "required": false,
+    "obligation": "应该",
+    "description": "必填宏参数直接传入，可选参数放进 `with`。",
+    "document": "reference/rules.md"
+  },
+  "D17": {
+    "level": null,
+    "required": false,
+    "obligation": "可以",
+    "description": "省略头文档正文，或按需选用、调整文档标签的顺序，也可以添加自定义标签；写出的标签仍须符合 D4。",
+    "document": "reference/rules.md"
+  },
+  "D18": {
+    "level": null,
+    "required": false,
+    "obligation": "应该",
+    "description": "头文档在 `#` 后首级缩进 3 个空格，每深一级增加 4 个空格。",
+    "document": "reference/rules.md"
+  },
+  "D19": {
+    "level": null,
+    "required": true,
+    "obligation": "不得",
+    "description": "对声明为 `return(void)` 的接口，用 `execute store result` 读取返回值。",
+    "document": "reference/rules.md"
+  },
+  "D20": {
+    "level": null,
+    "required": true,
+    "obligation": "必须",
+    "description": "布尔返回约定用 `return 1` 表示成立，用 `return fail` 表示不成立；调用方用成败标志读取。整数接口失败时用 `return fail`，调用方同时读取成败标志以区分失败和正常返回 `0`。",
+    "document": "reference/rules.md"
+  },
+  "F1": {
+    "level": null,
+    "required": true,
+    "obligation": "必须",
+    "description": "`frank.txt` 放在包根目录，每行写一条声明；以 `#` 开头的行作为注释。",
+    "document": "reference/rules.md"
+  },
+  "F2": {
+    "level": null,
+    "required": true,
+    "obligation": "必须",
+    "description": "`import` 导入完整配置；当前文件的设置优先于导入值，多份导入的同项设置以后写的为准，接口规则合并。",
+    "document": "reference/rules.md"
+  },
+  "F3": {
+    "level": null,
+    "required": true,
+    "obligation": "必须",
+    "description": "`import` 和 `api use` 的文件路径相对写下指令的文件；配置和接口规则文件使用 `.txt`，匹配到的文件按相对路径升序处理。",
+    "document": "reference/rules.md"
+  },
+  "F4": {
+    "level": null,
+    "required": true,
+    "obligation": "必须",
+    "description": "路径中的 `*` 只匹配单层名称，`**` 匹配零层或多层目录；中间的 `re(...)` 只筛选直接子目录的名称，末尾的 `re(...)` 递归查找文件并匹配文件名。",
+    "document": "reference/rules.md"
+  },
+  "F5": {
+    "level": null,
+    "required": true,
+    "obligation": "必须",
+    "description": "`re(...)` 使用 JavaScript 正则语法，对声明指定的名称作完整匹配；正则内部的分组、空格和 `#` 作为正则内容读取。",
+    "document": "reference/rules.md"
+  },
+  "F6": {
+    "level": null,
+    "required": false,
+    "obligation": "可以",
+    "description": "用 `api use` 引入内置 `tag`、`api`、`underscore` 方案或 `.txt` 接口规则文件；文件中沿用资源接口声明格式。",
+    "document": "reference/rules.md"
+  },
+  "F7": {
+    "level": null,
+    "required": true,
+    "obligation": "必须",
+    "description": "整段 `api use re(...)` 匹配封装入口所在文件夹，不读取规则文件；匹配路径从 `data/<命名空间>/` 下开始，以 `/` 结尾，不包含命名空间和文件名。",
+    "document": "reference/rules.md"
+  },
+  "F8": {
+    "level": null,
+    "required": true,
+    "obligation": "必须",
+    "description": "封装接口识别只处理 `.mcfunction` 和 `.json` 文件，事件标签仍按事件处理。",
+    "document": "reference/rules.md"
+  },
+  "F9": {
+    "level": null,
+    "required": true,
+    "obligation": "必须",
+    "description": "补充接口声明先写资源类型目录名，再写资源 ID；标签类型写成 `tags/<类型>`，ID 不加 `#`。这些声明用于接口识别，公开接口仍在包文档中说明。",
+    "document": "reference/rules.md"
+  },
+  "F10": {
+    "level": null,
+    "required": true,
+    "obligation": "必须",
+    "description": "`level` 取 `0`、`1`、`2` 或 `3`，默认是 `2`；0 级对违反“必须／不得”或偏离“应该／不应”的情况仅提供建议，1–3 级逐级增加检查要求。调用工具时可以用命令参数覆盖。",
+    "document": "reference/rules.md"
+  },
+  "F11": {
+    "level": null,
+    "required": true,
+    "obligation": "必须",
+    "description": "`forceload` 声明使用区块整数坐标；`world_entity` 和 `forceload` 只登记世界资源，实际创建和加载由数据包完成。",
+    "document": "reference/rules.md"
+  },
+  "F12": {
+    "level": null,
+    "required": false,
+    "obligation": "可以",
+    "description": "用 `temp_tag <名称>` 或 `temp_tag re(<正则>)` 声明临时实体 tag，匹配完整 tag 名；移除 tag 的命令由数据包编写。",
+    "document": "reference/rules.md"
+  },
+  "E1": {
+    "level": null,
+    "required": true,
+    "obligation": "必须",
+    "description": "自动识别按完整逻辑行解析，括号内的多行作为一个整体；解析失败时保留为说明，记录未参与检查，疑似表达式笔误时提示位置。",
+    "document": "reference/rules.md"
+  },
+  "E2": {
+    "level": null,
+    "required": true,
+    "obligation": "必须",
+    "description": "明确要求按表达式检查时，解析失败报告表达式错误；解析成功后的名称或类型错误也按表达式错误报告。",
+    "document": "reference/rules.md"
+  },
+  "E3": {
+    "level": null,
+    "required": true,
+    "obligation": "必须",
+    "description": "`and`、`or`、`not` 只接受布尔条件；同一片段中分行书写的多个布尔条件表示全部成立。名称定义和单独列出的数据位置不算布尔条件。",
+    "document": "reference/rules.md"
+  },
+  "E4": {
+    "level": null,
+    "required": true,
+    "obligation": "必须",
+    "description": "`int`、`real` 按精确数学值计算和比较；Python、NumPy 类型使用各自的精度和运算规则。无名称冲突时，NumPy 类型可省略 `np.`。",
+    "document": "reference/rules.md"
+  },
+  "E5": {
+    "level": null,
+    "required": true,
+    "obligation": "必须",
+    "description": "`minecraft_int` 每一步按目标版本的记分板整数机制计算，包括除法、取模、取整、溢出和失败；其他 `minecraft_*` 按对应游戏操作处理。",
+    "document": "reference/rules.md"
+  },
+  "E6": {
+    "level": null,
+    "required": true,
+    "obligation": "必须",
+    "description": "`minecraft_*` 声明核对实际 NBT 标签类型，不进行类型转换；省略类型按 `any` 处理，已知类型不支持的运算仍报告错误。",
+    "document": "reference/rules.md"
+  },
+  "E7": {
+    "level": null,
+    "required": true,
+    "obligation": "必须",
+    "description": "自定义类型名在同一环境中唯一，不覆盖内置类型及其别名；检查函数接收一个值并返回 Python `bool`，定义、调用或返回类型错误时报告检查函数错误。",
+    "document": "reference/rules.md"
+  },
+  "E8": {
+    "level": null,
+    "required": true,
+    "obligation": "必须",
+    "description": "缺少状态、规则、依赖或工具支持时，报告未检查并说明原因；缺失值不能当作 `0`，未知条件不能当作成立或不成立。",
+    "document": "reference/rules.md"
+  },
+  "E9": {
+    "level": null,
+    "required": true,
+    "obligation": "必须",
+    "description": "未知条件参与运算时，`and` 有不成立项就不成立，`or` 有成立项就成立，`not` 保留未知；整条条件仍未知时报告未检查。已能确定的语法和类型错误仍要报告。",
+    "document": "reference/rules.md"
+  },
+  "E10": {
+    "level": null,
+    "required": true,
+    "obligation": "必须",
+    "description": "分别报告表达式是否有效和条件是否成立；诊断写明标签（如有）、行列、问题和原因，部分完成时列出未检查的内容。",
+    "document": "reference/rules.md"
+  }
+}

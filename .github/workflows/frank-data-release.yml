@@ -1,0 +1,85 @@
+name: Frank data release (maintainer only)
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Successful full candidate workflow run ID
+        required: true
+        type: string
+      revision:
+        description: Independent data revision (tag data-REVISION)
+        required: true
+        type: string
+      index_sha256:
+        description: Reviewed exact candidate index SHA-256
+        required: true
+        type: string
+      approval_file:
+        description: Repository-relative JSON review record (empty means artifact-only)
+        default: ''
+        type: string
+      publish:
+        description: Create a GitHub Release after matching review and validation
+        default: false
+        type: boolean
+permissions:
+  contents: read
+  actions: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    outputs:
+      publish_allowed: ${{ steps.plan.outputs.publish_allowed }}
+      tag: ${{ steps.plan.outputs.tag }}
+      prerelease: ${{ steps.plan.outputs.prerelease }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.run_id }}
+          name: frank-version-data-candidate
+          path: candidate
+      - run: npm ci && npm run compile
+        working-directory: projects/frankenstein-lint
+      - id: plan
+        env:
+          REVISION: ${{ inputs.revision }}
+          EXPECTED_INDEX: ${{ inputs.index_sha256 }}
+          APPROVAL_FILE: ${{ inputs.approval_file }}
+          REQUEST_PUBLISH: ${{ inputs.publish }}
+        run: |
+          node projects/frankenstein-lint/dist/frank.cjs data import candidate/frank-version-data.tar.gz --data-dir validated
+          args=()
+          if [ -n "$APPROVAL_FILE" ]; then args+=(--approval "$APPROVAL_FILE"); fi
+          node projects/frankenstein-lint/dist/frank.cjs data release-plan --data-dir validated --output candidate/frank-version-data.tar.gz --revision "$REVISION" --expected-index "$EXPECTED_INDEX" "${args[@]}" > release-plan.json
+          node --input-type=module -e 'import {readFileSync,appendFileSync} from "node:fs";const p=JSON.parse(readFileSync("release-plan.json"));if(process.env.REQUEST_PUBLISH === "true" && !p.publishAllowed) throw Error("Publication requires an exact reviewed candidate");appendFileSync(process.env.GITHUB_OUTPUT,`publish_allowed=${p.publishAllowed}\ntag=${p.tag}\nprerelease=${p.prerelease}\n`);'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frank-data-reviewed-release
+          path: |
+            candidate/frank-version-data.tar.gz
+            release-plan.json
+  publish:
+    needs: validate
+    if: ${{ inputs.publish && needs.validate.outputs.publish_allowed == 'true' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: frank-data-reviewed-release
+          path: release
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          DATA_TAG: ${{ needs.validate.outputs.tag }}
+          PRERELEASE: ${{ needs.validate.outputs.prerelease }}
+        run: |
+          args=()
+          if [ "$PRERELEASE" = true ]; then args+=(--prerelease); fi
+          gh release create "$DATA_TAG" release/candidate/frank-version-data.tar.gz release/release-plan.json --title "$DATA_TAG" --notes-file release/release-plan.json "${args[@]}"

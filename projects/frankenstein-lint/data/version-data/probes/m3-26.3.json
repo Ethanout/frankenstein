@@ -1,0 +1,381 @@
+{
+  "formatVersion": 1,
+  "target": "26.3",
+  "kind": "bootstrap-codec-no-world",
+  "source": "tools/version-data/M3CodecProbe.java",
+  "sourceSha256": "07f6511068772c73a34cb958fdf40447e8adad94119aab64583fb752815a0429",
+  "serverSha256": "a362163eec5d1612d520772bc16e5b39c09e3b234fdc045f56bf544284ee8ae6",
+  "samples": [
+    {
+      "subject": "CUSTOM_DATA",
+      "input": "{}",
+      "accepted": true
+    },
+    {
+      "subject": "CUSTOM_DATA",
+      "input": "[]",
+      "accepted": false,
+      "error": "Failed to parse either. First: Not a compound tag: []; Second: Not a string: []"
+    },
+    {
+      "subject": "CUSTOM_DATA",
+      "input": "\"{demo:1}\"",
+      "accepted": true
+    },
+    {
+      "subject": "CUSTOM_DATA",
+      "input": "-1",
+      "accepted": false,
+      "error": "Failed to parse either. First: Not a compound tag: -1b; Second: Not a string: -1"
+    },
+    {
+      "subject": "CUSTOM_DATA",
+      "input": "0",
+      "accepted": false,
+      "error": "Failed to parse either. First: Not a compound tag: 0b; Second: Not a string: 0"
+    },
+    {
+      "subject": "CUSTOM_DATA",
+      "input": "1",
+      "accepted": false,
+      "error": "Failed to parse either. First: Not a compound tag: 1b; Second: Not a string: 1"
+    },
+    {
+      "subject": "CUSTOM_DATA",
+      "input": "99",
+      "accepted": false,
+      "error": "Failed to parse either. First: Not a compound tag: 99b; Second: Not a string: 99"
+    },
+    {
+      "subject": "CUSTOM_DATA",
+      "input": "100",
+      "accepted": false,
+      "error": "Failed to parse either. First: Not a compound tag: 100b; Second: Not a string: 100"
+    },
+    {
+      "subject": "CUSTOM_DATA",
+      "input": "1.5",
+      "accepted": false,
+      "error": "Failed to parse either. First: Not a compound tag: 1.5f; Second: Not a string: 1.5"
+    },
+    {
+      "subject": "CUSTOM_DATA",
+      "input": "true",
+      "accepted": false,
+      "error": "Failed to parse either. First: Not a compound tag: 1b; Second: Not a string: true"
+    },
+    {
+      "subject": "DAMAGE",
+      "input": "{}",
+      "accepted": false,
+      "error": "Not a number: {}"
+    },
+    {
+      "subject": "DAMAGE",
+      "input": "[]",
+      "accepted": false,
+      "error": "Not a number: []"
+    },
+    {
+      "subject": "DAMAGE",
+      "input": "\"{demo:1}\"",
+      "accepted": false,
+      "error": "Not a number: \"{demo:1}\""
+    },
+    {
+      "subject": "DAMAGE",
+      "input": "-1",
+      "accepted": false,
+      "error": "Value must be non-negative: -1"
+    },
+    {
+      "subject": "DAMAGE",
+      "input": "0",
+      "accepted": true
+    },
+    {
+      "subject": "DAMAGE",
+      "input": "1",
+      "accepted": true
+    },
+    {
+      "subject": "DAMAGE",
+      "input": "99",
+      "accepted": true
+    },
+    {
+      "subject": "DAMAGE",
+      "input": "100",
+      "accepted": true
+    },
+    {
+      "subject": "DAMAGE",
+      "input": "1.5",
+      "accepted": true
+    },
+    {
+      "subject": "DAMAGE",
+      "input": "true",
+      "accepted": false,
+      "error": "Not a number: true"
+    },
+    {
+      "subject": "MAX_DAMAGE",
+      "input": "{}",
+      "accepted": false,
+      "error": "Not a number: {}"
+    },
+    {
+      "subject": "MAX_DAMAGE",
+      "input": "[]",
+      "accepted": false,
+      "error": "Not a number: []"
+    },
+    {
+      "subject": "MAX_DAMAGE",
+      "input": "\"{demo:1}\"",
+      "accepted": false,
+      "error": "Not a number: \"{demo:1}\""
+    },
+    {
+      "subject": "MAX_DAMAGE",
+      "input": "-1",
+      "accepted": false,
+      "error": "Value must be positive: -1"
+    },
+    {
+      "subject": "MAX_DAMAGE",
+      "input": "0",
+      "accepted": false,
+      "error": "Value must be positive: 0"
+    },
+    {
+      "subject": "MAX_DAMAGE",
+      "input": "1",
+      "accepted": true
+    },
+    {
+      "subject": "MAX_DAMAGE",
+      "input": "99",
+      "accepted": true
+    },
+    {
+      "subject": "MAX_DAMAGE",
+      "input": "100",
+      "accepted": true
+    },
+    {
+      "subject": "MAX_DAMAGE",
+      "input": "1.5",
+      "accepted": true
+    },
+    {
+      "subject": "MAX_DAMAGE",
+      "input": "true",
+      "accepted": false,
+      "error": "Not a number: true"
+    },
+    {
+      "subject": "MAX_STACK_SIZE",
+      "input": "{}",
+      "accepted": false,
+      "error": "Not a number: {}"
+    },
+    {
+      "subject": "MAX_STACK_SIZE",
+      "input": "[]",
+      "accepted": false,
+      "error": "Not a number: []"
+    },
+    {
+      "subject": "MAX_STACK_SIZE",
+      "input": "\"{demo:1}\"",
+      "accepted": false,
+      "error": "Not a number: \"{demo:1}\""
+    },
+    {
+      "subject": "MAX_STACK_SIZE",
+      "input": "-1",
+      "accepted": false,
+      "error": "Value must be within range [1;99]: -1"
+    },
+    {
+      "subject": "MAX_STACK_SIZE",
+      "input": "0",
+      "accepted": false,
+      "error": "Value must be within range [1;99]: 0"
+    },
+    {
+      "subject": "MAX_STACK_SIZE",
+      "input": "1",
+      "accepted": true
+    },
+    {
+      "subject": "MAX_STACK_SIZE",
+      "input": "99",
+      "accepted": true
+    },
+    {
+      "subject": "MAX_STACK_SIZE",
+      "input": "100",
+      "accepted": false,
+      "error": "Value must be within range [1;99]: 100"
+    },
+    {
+      "subject": "MAX_STACK_SIZE",
+      "input": "1.5",
+      "accepted": true
+    },
+    {
+      "subject": "MAX_STACK_SIZE",
+      "input": "true",
+      "accepted": false,
+      "error": "Not a number: true"
+    },
+    {
+      "subject": "REPAIR_COST",
+      "input": "{}",
+      "accepted": false,
+      "error": "Not a number: {}"
+    },
+    {
+      "subject": "REPAIR_COST",
+      "input": "[]",
+      "accepted": false,
+      "error": "Not a number: []"
+    },
+    {
+      "subject": "REPAIR_COST",
+      "input": "\"{demo:1}\"",
+      "accepted": false,
+      "error": "Not a number: \"{demo:1}\""
+    },
+    {
+      "subject": "REPAIR_COST",
+      "input": "-1",
+      "accepted": false,
+      "error": "Value must be non-negative: -1"
+    },
+    {
+      "subject": "REPAIR_COST",
+      "input": "0",
+      "accepted": true
+    },
+    {
+      "subject": "REPAIR_COST",
+      "input": "1",
+      "accepted": true
+    },
+    {
+      "subject": "REPAIR_COST",
+      "input": "99",
+      "accepted": true
+    },
+    {
+      "subject": "REPAIR_COST",
+      "input": "100",
+      "accepted": true
+    },
+    {
+      "subject": "REPAIR_COST",
+      "input": "1.5",
+      "accepted": true
+    },
+    {
+      "subject": "REPAIR_COST",
+      "input": "true",
+      "accepted": false,
+      "error": "Not a number: true"
+    },
+    {
+      "subject": "overlays",
+      "input": "{\"entries\":[{\"directory\":\"new\",\"min_format\":[94,1],\"max_format\":94}]}",
+      "accepted": true
+    },
+    {
+      "subject": "overlays",
+      "input": "{\"entries\":[{\"directory\":\"new\",\"formats\":121}]}",
+      "accepted": false,
+      "error": "Overlay \"new\" declares support for version newer than 81, but is missing mandatory fields min_format and max_format"
+    },
+    {
+      "subject": "overlays",
+      "input": "{\"entries\":[{\"directory\":\".\",\"min_format\":121,\"max_format\":121}]}",
+      "accepted": true
+    },
+    {
+      "subject": "overlays",
+      "input": "{\"entries\":[{\"directory\":\"new\",\"min_format\":121}]}",
+      "accepted": false,
+      "error": "Overlay \"new\" missing field, must declare both min_format and max_format"
+    },
+    {
+      "subject": "format-bottom",
+      "input": "94",
+      "accepted": true
+    },
+    {
+      "subject": "format-top",
+      "input": "94",
+      "accepted": true
+    },
+    {
+      "subject": "format-bottom",
+      "input": "[94]",
+      "accepted": true
+    },
+    {
+      "subject": "format-top",
+      "input": "[94]",
+      "accepted": true
+    },
+    {
+      "subject": "format-bottom",
+      "input": "[94,1]",
+      "accepted": true
+    },
+    {
+      "subject": "format-top",
+      "input": "[94,1]",
+      "accepted": true
+    },
+    {
+      "subject": "format-bottom",
+      "input": "-1",
+      "accepted": false,
+      "error": "Failed to parse either. First: Not a json array: -1; Second: Value must be non-negative: -1"
+    },
+    {
+      "subject": "format-top",
+      "input": "-1",
+      "accepted": false,
+      "error": "Failed to parse either. First: Not a json array: -1; Second: Value must be non-negative: -1"
+    },
+    {
+      "subject": "format-bottom",
+      "input": "[94,-1]",
+      "accepted": false,
+      "error": "Value must be non-negative: -1"
+    },
+    {
+      "subject": "format-top",
+      "input": "[94,-1]",
+      "accepted": false,
+      "error": "Value must be non-negative: -1"
+    },
+    {
+      "subject": "format-bottom",
+      "input": "[94,1,2]",
+      "accepted": true
+    },
+    {
+      "subject": "format-top",
+      "input": "[94,1,2]",
+      "accepted": true
+    }
+  ],
+  "limitations": [
+    "Finite samples do not establish a complete schema or constraints in other versions.",
+    "JsonOps numeric coercion is distinct from NbtOps."
+  ]
+}

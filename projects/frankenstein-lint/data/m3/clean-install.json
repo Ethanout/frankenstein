@@ -1,0 +1,25 @@
+{
+  "node": "v22.18.0",
+  "platform": "win32",
+  "sourceDependenciesCopied": false,
+  "generatedDistCopied": false,
+  "commands": [
+    "npm ci --offline",
+    "npm test",
+    "npm run test:versions"
+  ],
+  "realBeetEnabled": true,
+  "passed": true,
+  "core": {
+    "tests": 180,
+    "pass": 180,
+    "fail": 0,
+    "skipped": 0
+  },
+  "versions": {
+    "tests": 20,
+    "pass": 20,
+    "fail": 0,
+    "skipped": 0
+  }
+}

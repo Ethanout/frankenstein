@@ -1,0 +1,106 @@
+{
+  "resource.selectTarget": {
+    "en": "Select an exact Minecraft version before validating resource fields.",
+    "zh-cn": "请选择精确的 Minecraft 版本，再验证资源字段。"
+  },
+  "resource.lookupIncomplete": {
+    "en": "Resource lookup is incomplete: {type} {id}",
+    "zh-cn": "资源查找尚不完整：{type} {id}"
+  },
+  "resource.tagIncomplete": {
+    "en": "Tag expansion is incomplete: {missing}",
+    "zh-cn": "标签展开尚不完整：{missing}"
+  },
+  "resource.renameId": {
+    "en": "Use a full namespace:path ID without empty or relative path components.",
+    "zh-cn": "请使用完整的 namespace:path ID，路径不得包含空段或相对路径段。"
+  },
+  "resource.renameContext": {
+    "en": "Complete the dependency snapshot and loading order before renaming.",
+    "zh-cn": "重命名前必须补全依赖快照和加载顺序。"
+  },
+  "resource.renameDynamic": {
+    "en": "Dynamic source files prevent a complete safe rename.",
+    "zh-cn": "存在动态源码，无法确认重命名覆盖全部引用。"
+  },
+  "resource.renameBinary": {
+    "en": "Binary or generated sources prevent a complete safe rename.",
+    "zh-cn": "存在二进制或生成资源，无法确认重命名覆盖全部引用。"
+  },
+  "resource.renameUnchecked": {
+    "en": "Dynamic, invalid or structurally unchecked sources prevent a complete safe rename.",
+    "zh-cn": "存在动态、无效或结构未检查的源码，无法安全重命名。"
+  },
+  "resource.renameMissing": {
+    "en": "No resource at this position.",
+    "zh-cn": "当前位置没有资源。"
+  },
+  "resource.renameDefinition": {
+    "en": "Rename requires exactly one editable source definition.",
+    "zh-cn": "重命名需要唯一且可编辑的资源定义。"
+  },
+  "resource.renameCollision": {
+    "en": "The target resource ID already exists.",
+    "zh-cn": "目标资源 ID 已存在。"
+  },
+  "resource.renameReference": {
+    "en": "A reference is read-only, generated or resolves to another definition.",
+    "zh-cn": "存在只读、生成的引用，或引用解析到了其他定义。"
+  },
+  "resource.renamePath": {
+    "en": "Source path cannot be mapped uniquely.",
+    "zh-cn": "无法唯一映射源文件路径。"
+  },
+  "resource.renameFile": {
+    "en": "The target file already exists.",
+    "zh-cn": "目标文件已存在。"
+  },
+  "resource.renameIncomplete": {
+    "en": "Resource rename is incomplete.",
+    "zh-cn": "资源重命名尚不完整。"
+  },
+  "resource.renameChanged": {
+    "en": "A resource source changed during rename. Retry the rename.",
+    "zh-cn": "重命名期间资源源码已变化，请重试。"
+  },
+  "resource.fieldsPartial": {
+    "en": "Field suggestions are partial; unverified constraints and missing project context remain unchecked.",
+    "zh-cn": "字段候选尚不完整；未验证的约束和缺失的项目上下文仍未检查。"
+  },
+  "editor.selectTarget": {
+    "en": "Select the target Minecraft version.",
+    "zh-cn": "请选择目标 Minecraft 版本。"
+  },
+  "editor.sourceAmbiguous": {
+    "en": "This position has no unique logical command source.",
+    "zh-cn": "当前位置没有唯一的逻辑命令来源。"
+  },
+  "editor.discontinuousEdit": {
+    "en": "The replacement crosses a discontinuous source mapping; no unsafe edit was returned.",
+    "zh-cn": "替换范围跨越不连续的源码映射，未返回不安全的编辑。"
+  },
+  "editor.catalogMissing": {
+    "en": "Missing catalog for this exact version: {catalog}.",
+    "zh-cn": "缺少当前精确版本的目录：{catalog}。"
+  },
+  "editor.usage": {
+    "en": "Usage path: {path}",
+    "zh-cn": "用法路径：{path}"
+  },
+  "editor.command": {
+    "en": "command",
+    "zh-cn": "命令"
+  },
+  "editor.projectTags": {
+    "en": "Project tag candidates require the resource service.",
+    "zh-cn": "项目标签候选由资源服务提供。"
+  },
+  "data.localUnresolved": {
+    "en": "Unresolved local structure description: {name}",
+    "zh-cn": "无法解析本地结构描述：{name}"
+  },
+  "data.codecConstraint": {
+    "en": "Unchecked Codec constraint: {detail}",
+    "zh-cn": "尚未验证的 Codec 约束：{detail}"
+  }
+}

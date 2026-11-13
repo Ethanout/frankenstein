@@ -1,0 +1,23 @@
+{
+  "command.viewGeneratedResource": "Frankenstein: View generated resource (read-only)",
+  "extension.description": "Frankenstein standards and frank documentation support for Minecraft data packs.",
+  "command.useMcfunctionMode": "Frankenstein: Switch to MCFunction (frank)",
+  "command.useBoltMode": "Frankenstein: Switch to Bolt (frank)",
+  "command.buildProject": "Frankenstein: Build with project Beet (executes project code)",
+  "command.selectMinecraftVersion": "Frankenstein: Select target Minecraft version",
+  "command.checkFile": "Frankenstein: Check current file",
+  "command.checkWorkspace": "Frankenstein: Check workspace",
+  "command.setCheckLevel": "Frankenstein: Change check level",
+  "command.generateFunctionDoc": "Frankenstein: Generate function header",
+  "configuration.checkLevel": "Check strictness. Explicit editor settings override frank.txt; otherwise use its level declaration.",
+  "configuration.enabled": "Enable Frankenstein diagnostics.",
+  "configuration.locale": "Interface and diagnostic language. auto uses the editor language; frank.project.json may select the project diagnostic language.",
+  "configuration.minecraftVersion": "Exact Minecraft Java release, such as 1.21.4 or 26.3. Without a target, command checks report unchecked. Load the exact built-in official VersionBundle offline, without substituting another version.",
+  "configuration.debounceMs": "Milliseconds to wait after editing before incremental analysis.",
+  "configuration.exclude": "Additional scan-exclusion glob. Static Beet configuration determines output paths; build and dist names do not imply generated output.",
+  "configuration.maxFiles": "Maximum files per scan. Exceeding it stops the scan without publishing an incomplete cross-file index.",
+  "configuration.beetEnabled": "Read Beet configuration data without running Python. Dynamic configuration remains unchecked until an explicit build.",
+  "configuration.allowProjectCode": "Permit explicit Beet builds in trusted workspaces. Builds execute project plugins and may write configured output. Editing and saving never trigger a build.",
+  "configuration.beetPythonPath": "Python interpreter for optional Beet integration. When empty, use the selected Python extension environment, project .venv or PATH. Supports ${workspaceFolder}; the Python extension is optional.",
+  "configuration.style": "Enable project standards through a frankenstein import in frank.txt by default, or enable them explicitly."
+}

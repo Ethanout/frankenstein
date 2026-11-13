@@ -4,9 +4,12 @@
 src/**
 test/**
 scripts/**
+tools/**
+dist/tools/**
 dist/test/**
 dist/src/**
 dist/host-tests.cjs
+dist/build-inputs.json
 dist/**/*.map
 dist/*.vsix
 node_modules/**/test/**
@@ -17,3 +20,9 @@ tsconfig.json
 project.json
 package-lock.json
 .gitignore
+data/**
+dist/data/**
+docs/**
+logs/**
+examples/**
+licenses/spyglass-MIT.txt

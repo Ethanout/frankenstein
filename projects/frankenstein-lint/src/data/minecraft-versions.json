@@ -1,0 +1,11 @@
+{
+  "supportedRanges": [
+    { "since": "1.20.5", "through": "1.21.11" },
+    { "since": "26.1", "through": "26.3" }
+  ],
+  "introduced": {
+    "itemComponents": "1.20.5",
+    "yearBasedVersion": "26.1",
+    "commandNumberProviders": "26.3"
+  }
+}

@@ -1,0 +1,8 @@
+#> demo:counter/step
+# @input
+#   int previous = score(counter.value demo)
+# @output
+#   score(counter.value demo) >= previous
+
+for index in range(3):
+    scoreboard players add counter.value demo 1

@@ -1,0 +1,68 @@
+{
+  "name": "MCFunction (frank)",
+  "scopeName": "source.frank-mcfunction",
+  "patterns": [
+    {
+      "name": "comment.line.number-sign.mcfunction",
+      "match": "^\\s*#.*$"
+    },
+    {
+      "name": "keyword.control.mcfunction",
+      "match": "^\\s*\\$?(?:advancement|attribute|ban|ban-ip|banlist|bossbar|clear|clone|compute|damage|data|datapack|debug|defaultgamemode|deop|dialog|difficulty|effect|enchant|execute|experience|fetchprofile|fill|fillbiome|forceload|function|gamemode|gamerule|give|help|item|jfr|kick|kill|list|locate|loot|me|msg|op|pardon|pardon-ip|particle|perf|place|playsound|posteffect|publish|random|recipe|reload|return|ride|rotate|save-all|save-off|save-on|say|schedule|scoreboard|seed|setblock|setidletimeout|setworldspawn|spawnpoint|spectate|spreadplayers|stop|stopsound|stopwatch|summon|swing|tag|team|teammsg|teleport|tell|tellraw|test|tick|time|title|tm|tp|transfer|trigger|unpublish|version|w|waypoint|weather|whitelist|worldborder|xp)(?=\\s|$)"
+    },
+    {
+      "name": "variable.other.macro.mcfunction",
+      "match": "\\$\\([a-zA-Z0-9_]+\\)"
+    },
+    {
+      "name": "string.quoted.double.mcfunction",
+      "begin": "\"",
+      "end": "\"",
+      "patterns": [
+        {
+          "name": "constant.character.escape.mcfunction",
+          "match": "\\\\."
+        },
+        {
+          "name": "variable.other.macro.mcfunction",
+          "match": "\\$\\([a-zA-Z0-9_]+\\)"
+        }
+      ]
+    },
+    {
+      "name": "string.quoted.single.mcfunction",
+      "begin": "'",
+      "end": "'",
+      "patterns": [
+        {
+          "name": "constant.character.escape.mcfunction",
+          "match": "\\\\."
+        },
+        {
+          "name": "variable.other.macro.mcfunction",
+          "match": "\\$\\([a-zA-Z0-9_]+\\)"
+        }
+      ]
+    },
+    {
+      "name": "variable.other.selector.mcfunction",
+      "match": "@[paresn]\\b"
+    },
+    {
+      "name": "entity.name.type.resource.mcfunction",
+      "match": "#?(?=[a-z0-9_./:\\-]*:)[a-z0-9_./:\\-]+"
+    },
+    {
+      "name": "constant.numeric.mcfunction",
+      "match": "(?<![\\w.])[-+]?(?:0[xX][0-9a-fA-F_]+|0[bB][01_]+|(?:[0-9][0-9_]*(?:\\.[0-9_]*)?|\\.[0-9_]+)(?:[eE][-+]?[0-9_]+)?)[uU]?[bBsSiIlLfFdD]?(?![\\w.])"
+    },
+    {
+      "name": "punctuation.section.mcfunction",
+      "match": "[{}\\[\\](),=:]"
+    },
+    {
+      "name": "punctuation.separator.continuation.mcfunction",
+      "match": "\\\\\\s*$"
+    }
+  ]
+}

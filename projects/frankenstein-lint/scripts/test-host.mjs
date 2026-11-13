@@ -1,12 +1,15 @@
 import { runTests } from '@vscode/test-electron';
 import { fileURLToPath } from 'node:url';
-import { mkdir } from 'node:fs/promises';
+import { mkdir, mkdtemp } from 'node:fs/promises';
 import path from 'node:path';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-const fixture = path.join(root, '.local', 'host-fixture');
-await mkdir(fixture, { recursive: true });
-const launchArgs = [fixture, '--user-data-dir', path.join(root, '.local', 'host-profile'),
+const local = path.join(root, '.local');
+await mkdir(local, { recursive: true });
+// Separate runs must not restore dirty editors, workspace settings, or queued file events.
+const fixture = await mkdtemp(path.join(local, 'host-fixture-'));
+const profile = await mkdtemp(path.join(local, 'host-profile-'));
+const launchArgs = [fixture, '--user-data-dir', profile,
   '--disable-workspace-trust', '--skip-welcome', '--skip-release-notes', '--disable-updates'];
 const extensions = process.env.VSCODE_EXTENSIONS_DIR ?? path.join(root, '.local', 'host-extensions-empty');
 await mkdir(extensions, { recursive: true });

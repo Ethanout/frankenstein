@@ -1,7 +1,7 @@
 {
   "name": "frankenstein-lint",
   "displayName": "Frankenstein Lint",
-  "description": "Minecraft 数据包的 Frankenstein 规范检查和 frank 文档表达式支持。",
+  "description": "%extension.description%",
   "version": "0.1.1",
   "publisher": "frankenstein-tools",
   "license": "MIT",
@@ -22,15 +22,23 @@
     "frank"
   ],
   "main": "./dist/extension.cjs",
+  "bin": {
+    "frank": "./dist/frank.cjs"
+  },
   "activationEvents": [
+    "onLanguage:frank-mcfunction",
     "onLanguage:mcfunction",
     "onLanguage:markdown",
     "onLanguage:frank",
     "onLanguage:bolt",
+    "onLanguage:frank-bolt",
+    "onLanguage:python",
     "workspaceContains:**/*.mcfunction",
     "workspaceContains:**/*.bolt",
     "workspaceContains:**/frank.txt",
-    "workspaceContains:**/api.txt",
+    "workspaceContains:**/pack.mcmeta",
+    "workspaceContains:**/frank.project.json",
+    "workspaceContains:**/data/**/*.json",
     "workspaceContains:**/beet.json",
     "workspaceContains:**/beet.toml",
     "workspaceContains:**/beet.yml",
@@ -45,6 +53,26 @@
   "contributes": {
     "languages": [
       {
+        "id": "frank-bolt",
+        "extensions": [
+          ".bolt"
+        ],
+        "aliases": [
+          "Bolt (frank)"
+        ],
+        "configuration": "./language-configuration.json"
+      },
+      {
+        "id": "frank-mcfunction",
+        "extensions": [
+          ".mcfunction"
+        ],
+        "aliases": [
+          "MCFunction (frank)"
+        ],
+        "configuration": "./language-configuration.json"
+      },
+      {
         "id": "frank",
         "extensions": [
           ".frank"
@@ -57,27 +85,67 @@
     ],
     "grammars": [
       {
+        "language": "frank-bolt",
+        "scopeName": "source.frank-bolt",
+        "path": "./syntaxes/bolt.tmLanguage.json"
+      },
+      {
+        "language": "frank-mcfunction",
+        "scopeName": "source.frank-mcfunction",
+        "path": "./syntaxes/mcfunction.tmLanguage.json"
+      },
+      {
         "language": "frank",
         "scopeName": "source.frank",
         "path": "./syntaxes/frank.tmLanguage.json"
       }
     ],
+    "semanticTokenScopes": [
+      {
+        "language": "frank-mcfunction",
+        "scopes": {
+          "macro": [
+            "variable.other.macro.mcfunction"
+          ]
+        }
+      }
+    ],
     "commands": [
       {
+        "command": "frankenstein.viewGeneratedResource",
+        "title": "%command.viewGeneratedResource%"
+      },
+      {
+        "command": "frankenstein.useBoltMode",
+        "title": "%command.useBoltMode%"
+      },
+      {
+        "command": "frankenstein.buildProject",
+        "title": "%command.buildProject%"
+      },
+      {
+        "command": "frankenstein.useMcfunctionMode",
+        "title": "%command.useMcfunctionMode%"
+      },
+      {
+        "command": "frankenstein.selectMinecraftVersion",
+        "title": "%command.selectMinecraftVersion%"
+      },
+      {
         "command": "frankenstein.checkFile",
-        "title": "Frankenstein: 检查当前文件"
+        "title": "%command.checkFile%"
       },
       {
         "command": "frankenstein.checkWorkspace",
-        "title": "Frankenstein: 检查整个工作区"
+        "title": "%command.checkWorkspace%"
       },
       {
         "command": "frankenstein.setCheckLevel",
-        "title": "Frankenstein: 切换检查等级"
+        "title": "%command.setCheckLevel%"
       },
       {
         "command": "frankenstein.generateFunctionDoc",
-        "title": "Frankenstein: 生成函数头文档"
+        "title": "%command.generateFunctionDoc%"
       }
     ],
     "configuration": {
@@ -86,19 +154,37 @@
         "frankenstein.checkLevel": {
           "type": "number",
           "enum": [
+            0,
             1,
             2,
             3
           ],
           "default": 2,
           "scope": "resource",
-          "description": "检查严格度。显式编辑器设置优先于 frank.txt；未设置时采用文件中的 level。"
+          "description": "%configuration.checkLevel%"
         },
         "frankenstein.enabled": {
           "type": "boolean",
           "default": true,
           "scope": "resource",
-          "description": "启用 Frankenstein 诊断。"
+          "description": "%configuration.enabled%"
+        },
+        "frankenstein.locale": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "zh-cn",
+            "en"
+          ],
+          "default": "auto",
+          "scope": "resource",
+          "description": "%configuration.locale%"
+        },
+        "frankenstein.minecraftVersion": {
+          "type": "string",
+          "default": "",
+          "scope": "resource",
+          "description": "%configuration.minecraftVersion%"
         },
         "frankenstein.debounceMs": {
           "type": "integer",
@@ -106,30 +192,36 @@
           "maximum": 5000,
           "default": 250,
           "scope": "resource",
-          "description": "编辑后等待多少毫秒开始增量检查。"
+          "description": "%configuration.debounceMs%"
         },
         "frankenstein.exclude": {
           "type": "string",
           "default": "**/{node_modules,.git,.venv,venv,__pycache__,.beet_cache,archive,.archive,.local,.download,.jar_extract,.snapshot,.vscode-test}/**",
-          "description": "额外的工作区扫描排除 glob。Beet 输出目录自动从 beet.json/toml/yml/yaml 或 pyproject.toml 的 tool.beet 读取；不按 build 或 dist 目录名推断。"
+          "description": "%configuration.exclude%"
         },
         "frankenstein.maxFiles": {
           "type": "integer",
           "minimum": 100,
           "maximum": 100000,
           "default": 20000,
-          "description": "单次扫描的文件上限。超过上限时停止扫描并提示，避免发布不完整的跨文件诊断。"
+          "description": "%configuration.maxFiles%"
         },
         "frankenstein.beetEnabled": {
           "type": "boolean",
           "default": true,
-          "description": "检测到 Beet 项目时，使用项目 Python 环境中的 Beet 读取配置。缺少可选环境时保留 frank 检查；设为 false 完全关闭该适配。"
+          "description": "%configuration.beetEnabled%"
+        },
+        "frankenstein.allowProjectCode": {
+          "type": "boolean",
+          "default": false,
+          "scope": "resource",
+          "description": "%configuration.allowProjectCode%"
         },
         "frankenstein.beetPythonPath": {
           "type": "string",
           "default": "",
           "scope": "resource",
-          "description": "可选 Beet 适配的 Python 解释器。留空时使用 Python 扩展所选环境、项目 .venv 或 PATH 中的 python。支持 ${workspaceFolder}；无需安装 Python 扩展。"
+          "description": "%configuration.beetPythonPath%"
         },
         "frankenstein.style": {
           "type": "string",
@@ -139,32 +231,47 @@
           ],
           "default": "fromConfig",
           "scope": "resource",
-          "description": "默认只在 frank.txt 声明 style frankenstein 时启用项目规范；可显式启用。"
+          "description": "%configuration.style%"
         }
       }
     }
   },
   "scripts": {
-    "compile": "tsc -p . && node scripts/build.mjs",
+    "compile": "node scripts/clean-generated.mjs && tsc -p . && node scripts/build.mjs",
+    "sync:rules": "node scripts/sync-rule-catalog.mjs",
+    "sync:coverage": "node scripts/rule-coverage.mjs",
     "test": "npm run compile && node --test dist/test/*.test.js",
+    "test:versions": "npm run compile && node --test dist/test/commandVersions.live.js dist/test/dialectVersions.live.js",
+    "test:legacy": "npm run compile && node --test dist/tools/spyglass/history.test.js",
     "test:host": "npm run compile && esbuild test/integration/host.ts --bundle --platform=node --format=cjs --external:vscode --outfile=dist/host-tests.cjs && node scripts/test-host.mjs",
     "package": "vsce package --no-dependencies --allow-missing-repository --no-rewrite-relative-links --out dist/frankenstein-lint.vsix",
+    "verify:package": "node scripts/verify-package.mjs",
     "vscode:prepublish": "npm run compile"
   },
   "dependencies": {
+    "@lezer/python": "1.1.19",
+    "@vscode/python-extension": "1.0.6",
+    "ajv": "8.20.0",
+    "lossless-json": "4.3.0",
+    "minimatch": "11.0.1",
+    "smol-toml": "1.9.1",
+    "yaml": "2.9.1"
+  },
+  "devDependencies": {
     "@spyglassmc/core": "0.4.57",
+    "@spyglassmc/java-edition": "0.3.70",
     "@spyglassmc/mcdoc": "0.3.61",
     "@spyglassmc/mcfunction": "0.2.60",
     "@spyglassmc/nbt": "0.3.63",
-    "@vscode/python-extension": "1.0.6",
-    "vscode-languageserver-textdocument": "^1.0.12"
-  },
-  "devDependencies": {
     "@types/node": "^22.0.0",
     "@types/vscode": "~1.90.0",
     "@vscode/test-electron": "^2.5.2",
     "@vscode/vsce": "^3.6.0",
     "esbuild": "^0.25.0",
-    "typescript": "^5.9.0"
+    "typescript": "^5.9.0",
+    "vscode-languageserver-textdocument": "^1.0.12",
+    "vscode-oniguruma": "2.0.1",
+    "vscode-textmate": "9.3.2",
+    "yauzl": "3.4.0"
   }
 }

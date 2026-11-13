@@ -1,0 +1,8 @@
+{
+  "id": "frank_m4_project",
+  "minecraft": "1.21.11",
+  "output": "out",
+  "require": ["bolt"],
+  "data_pack": {"load": ["src"]},
+  "pipeline": ["generator", "mecha"]
+}

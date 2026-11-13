@@ -1,0 +1,210 @@
+{
+  "schema.legacyHover": { "en": "Legacy hover payload conversion requires text interpretation and registry context.", "zh-cn": "旧版悬停载荷转换需要解释文本并使用注册表上下文。" },
+  "schema.entityPayload": { "en": "Entity payload fields depend on the selected entity type and its runtime data loader.", "zh-cn": "实体载荷字段取决于所选实体类型及其运行时数据加载器。" },
+  "schema.textSize": { "en": "Text component size limits require flattened-value semantic validation.", "zh-cn": "文本组件长度限制需要对展开后的值进行语义校验。" },
+  "schema.passthrough": { "en": "Pass-through data has no declared field constraints; nested resource semantics depend on its consumer.", "zh-cn": "透传数据不声明字段约束；内部资源语义取决于使用它的类型。" },
+  "schema.contextRetrieval": { "en": "Context retrieval Codec requires registry or DynamicOps context and declares no input fields.", "zh-cn": "上下文读取 Codec 需要注册表或 DynamicOps 上下文，不声明输入字段。" },
+  "schema.unitDefault": { "en": "Unit Codec supplies a default value without validating input fields.", "zh-cn": "Unit Codec 提供默认值，不校验输入字段。" },
+  "schema.dispatchedKeys": { "en": "Dispatched map keys outside built-in registries require a registry context.", "zh-cn": "分派映射中不属于内置注册表的键需要注册表上下文。" },
+  "schema.dispatchedContext": { "en": "Dispatched map lookup and value constraints depend on the target registry context.", "zh-cn": "分派映射的查找和值约束取决于目标注册表上下文。" },
+  "schema.holderContext": { "en": "Holder set tag lookup and registry context require semantic validation.", "zh-cn": "Holder 集合的标签查找及注册表上下文需要语义校验。" },
+  "schema.exclusiveAlternatives": { "en": "Exclusive alternatives require semantic validation when both branches accept the input.", "zh-cn": "互斥候选在两个分支均接受输入时需要语义校验。" },
+  "schema.discardedOptional": { "en": "Invalid optional input is discarded by the official Codec; its resulting default remains unchecked.", "zh-cn": "官方 Codec 会丢弃无效的可选输入；所用默认值仍未检查。" },
+  "schema.componentContext": { "en": "Component persistence, defaults and contextual constraints require semantic validation.", "zh-cn": "组件持久化、默认值和上下文约束需要语义校验。" },
+  "schema.textElements": {
+    "en": "Text component element constraints require a versioned Codec.",
+    "zh-cn": "文本组件元素的约束需要对应版本的 Codec。"
+  },
+  "schema.textVariants": {
+    "en": "Text component variants and event constraints are not fully verified.",
+    "zh-cn": "文本组件分支和事件约束尚未完整验证。"
+  },
+  "schema.criteria": {
+    "en": "Criterion names, trigger dispatch and conditions require a versioned trigger description.",
+    "zh-cn": "进度判据名称、触发器分支和条件需要对应版本的描述。"
+  },
+  "schema.recipe": {
+    "en": "Recipe fields depend on the target recipe serializer.",
+    "zh-cn": "配方字段取决于目标版本的配方序列化器。"
+  },
+  "schema.constant": {
+    "en": "Constant fields require official evidence for this exact version.",
+    "zh-cn": "常量字段需要当前精确版本的官方证据。"
+  },
+  "schema.damage": {
+    "en": "Damage scaling and effects depend on version-specific enums.",
+    "zh-cn": "伤害缩放和效果取决于版本枚举。"
+  },
+  "schema.inlineDimension": {
+    "en": "Inline dimension type structure is not verified.",
+    "zh-cn": "内联维度类型结构尚未验证。"
+  },
+  "schema.generator": {
+    "en": "Chunk generator dispatch and registry constraints are not fully verified.",
+    "zh-cn": "区块生成器分支和注册表约束尚未完整验证。"
+  },
+  "schema.dimension": {
+    "en": "Dimension type required fields and vertical bounds differ by version.",
+    "zh-cn": "维度类型的必需字段和高度边界随版本变化。"
+  },
+  "schema.enchantment": {
+    "en": "Enchantment costs, slots and required fields differ by version.",
+    "zh-cn": "附魔消耗、槽位和必需字段随版本变化。"
+  },
+  "schema.enchantmentEffects": {
+    "en": "Enchantment effect component structures require a versioned Codec.",
+    "zh-cn": "附魔效果组件结构需要对应版本的 Codec。"
+  },
+  "schema.structure": {
+    "en": "Structure loading defaults, palette indices, data fixing and entity/block-entity payloads require versioned semantic validation.",
+    "zh-cn": "结构加载默认值、调色板索引、数据修复、实体及方块实体数据需要对应版本的语义校验。"
+  },
+  "schema.blockStates": {
+    "en": "Block state property names and values depend on the selected block and target version.",
+    "zh-cn": "方块状态属性名和值取决于所选方块及目标版本。"
+  },
+  "schema.blockEntity": {
+    "en": "Block entity NBT depends on the selected palette entry and data version.",
+    "zh-cn": "方块实体 NBT 取决于所选调色板项和数据版本。"
+  },
+  "schema.entity": {
+    "en": "Entity NBT and nested resources depend on the entity type and data version.",
+    "zh-cn": "实体 NBT 和嵌套资源取决于实体类型及数据版本。"
+  },
+  "schema.banner": {
+    "en": "Exact-version banner pattern Codec constraints require verification.",
+    "zh-cn": "旗帜图案 Codec 约束需要按精确版本验证。"
+  },
+  "schema.pack": {
+    "en": "Pack format and overlay compatibility require exact target format metadata.",
+    "zh-cn": "数据包格式和覆盖层兼容性需要精确目标格式元数据。"
+  },
+  "schema.packInterval": {
+    "en": "Pack format intervals are version-dependent.",
+    "zh-cn": "数据包格式区间随版本变化。"
+  },
+  "schema.packBounds": {
+    "en": "Pack format bounds are version-dependent.",
+    "zh-cn": "数据包格式边界随版本变化。"
+  },
+  "schema.overlay": {
+    "en": "Overlay applicability requires the target data pack format.",
+    "zh-cn": "覆盖层是否启用取决于目标数据包格式。"
+  },
+  "schema.lower": {
+    "en": "Inclusive exact-version lower bound.",
+    "zh-cn": "精确版本下界，包含端点。"
+  },
+  "schema.upper": {
+    "en": "Inclusive exact-version upper bound.",
+    "zh-cn": "精确版本上界，包含端点。"
+  },
+  "schema.numberProvider": {
+    "en": "Number provider variants and required context keys remain unchecked.",
+    "zh-cn": "数值提供器分支和必需的上下文键尚未检查。"
+  },
+  "schema.dispatchContext": {
+    "en": "Discriminator branches, permitted context keys and registry-dependent values are not fully verified.",
+    "zh-cn": "分派分支、允许的上下文键和注册表相关值尚未完整验证。"
+  },
+  "schema.loot": {
+    "en": "Loot context compatibility and defaults require semantic validation.",
+    "zh-cn": "战利品上下文兼容性和默认值需要语义校验。"
+  },
+  "schema.customData": {
+    "en": "The custom_data string must decode to a compound SNBT value.",
+    "zh-cn": "custom_data 字符串必须能解析为 compound SNBT 值。"
+  },
+  "schema.numericComponent": {
+    "en": "Numeric component bounds and NBT coercion require exact-version Codec evidence.",
+    "zh-cn": "数值组件边界和 NBT 转换需要精确版本的 Codec 证据。"
+  },
+  "schema.stack": {
+    "en": "Stack size bounds and NBT coercion require exact-version Codec evidence.",
+    "zh-cn": "堆叠数量边界和 NBT 转换需要精确版本的 Codec 证据。"
+  },
+  "schema.jsonText": {
+    "en": "Embedded JSON text component constraints require exact-version validation.",
+    "zh-cn": "内嵌 JSON 文本组件约束需要精确版本校验。"
+  },
+  "schema.lore": {
+    "en": "Lore text component constraints require exact-version validation.",
+    "zh-cn": "物品描述文本组件约束需要精确版本校验。"
+  },
+  "schema.asset": {
+    "en": "Asset identifiers require resource-pack visibility; unknown fields remain unchecked.",
+    "zh-cn": "资源标识符需要资源包可见性；未知字段仍未检查。"
+  },
+  "schema.textVersion": {
+    "en": "Text component variants require exact-version validation.",
+    "zh-cn": "文本组件分支需要精确版本校验。"
+  },
+  "schema.textElementVersion": {
+    "en": "Text component elements require exact-version validation.",
+    "zh-cn": "文本组件元素需要精确版本校验。"
+  },
+  "schema.metadata": {
+    "en": "Codec metadata describes input composition only; opaque validators, DynamicOps coercion, dispatch branches and contextual constraints remain unchecked.",
+    "zh-cn": "Codec 元数据仅描述输入组合；不透明校验器、DynamicOps 转换、分派分支和上下文约束仍未检查。"
+  },
+  "schema.numericCoercion": {
+    "en": "Numeric narrowing and DynamicOps coercion require semantic validation.",
+    "zh-cn": "数值窄化和 DynamicOps 转换需要语义校验。"
+  },
+  "schema.mapKeys": {
+    "en": "Map key coercion and duplicate decoded keys require semantic validation.",
+    "zh-cn": "映射键转换和转换后的重复键需要语义校验。"
+  },
+  "schema.optional": {
+    "en": "Optional field may discard invalid input; hard validation is conservative.",
+    "zh-cn": "可选字段可能忽略无效输入；确定性诊断采用保守判断。"
+  },
+  "schema.composite": {
+    "en": "Composite discriminator keys require a dedicated adapter.",
+    "zh-cn": "复合分派键需要专用适配器。"
+  },
+  "schema.dispatch": {
+    "en": "Discriminator defaults, validators and context-dependent constraints require semantic validation.",
+    "zh-cn": "分派默认值、校验器及依赖上下文的约束需要语义校验。"
+  },
+  "schema.extractionLimit": {
+    "en": "Official Codec extraction exceeds its bounded traversal.",
+    "zh-cn": "官方 Codec 提取超出遍历预算。"
+  },
+  "schema.unavailable": {
+    "en": "Official Codec is unavailable.",
+    "zh-cn": "无法取得官方 Codec。"
+  },
+  "schema.observed": {
+    "en": "Observed official field name; its Codec constraints have not been verified.",
+    "zh-cn": "仅从官方数据取得字段名，其 Codec 约束尚未验证。"
+  },
+  "schema.compositionLimit": {
+    "en": "Schema composition exceeds its bounded traversal; reviewed constraints only.",
+    "zh-cn": "结构组合超出遍历预算，仅使用已审核的约束。"
+  },
+  "schema.mapping": {
+    "en": "Opaque Codec mapping or validation in {class} requires semantic validation.",
+    "zh-cn": "{class} 中的不透明 Codec 映射或校验需要语义校验。"
+  },
+  "schema.adapter": {
+    "en": "No declarative adapter for official Codec {class}.",
+    "zh-cn": "官方 Codec {class} 尚无声明式适配器。"
+  },
+  "schema.adapterFailure": {
+    "en": "Official Codec adapter is unavailable for {class} ({failure}).",
+    "zh-cn": "官方 Codec {class} 的适配器不可用（{failure}）。"
+  },
+  "schema.resourceMissing": {
+    "en": "No verified field description for resource type {type} in {version}.",
+    "zh-cn": "资源类型 {type} 在 {version} 中尚无已验证字段描述。"
+  },
+  "schema.componentMissing": {
+    "en": "No verified component value description for {id} in {version}.",
+    "zh-cn": "组件 {id} 在 {version} 中尚无已验证值结构描述。"
+  },
+  "schema.join": {
+    "en": "{first} {second}",
+    "zh-cn": "{first} {second}"
+  }
+}

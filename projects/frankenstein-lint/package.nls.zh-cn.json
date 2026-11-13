@@ -1,0 +1,23 @@
+{
+  "command.viewGeneratedResource": "Frankenstein: 查看生成资源（只读）",
+  "extension.description": "Minecraft 数据包的 Frankenstein 规范检查和 frank 文档表达式支持。",
+  "command.useMcfunctionMode": "Frankenstein: 切换到 MCFunction (frank)",
+  "command.useBoltMode": "Frankenstein: 切换到 Bolt (frank)",
+  "command.buildProject": "Frankenstein: 使用项目 Beet 构建（执行项目代码）",
+  "command.selectMinecraftVersion": "Frankenstein: 选择目标 Minecraft 版本",
+  "command.checkFile": "Frankenstein: 检查当前文件",
+  "command.checkWorkspace": "Frankenstein: 检查整个工作区",
+  "command.setCheckLevel": "Frankenstein: 切换检查等级",
+  "command.generateFunctionDoc": "Frankenstein: 生成函数头文档",
+  "configuration.checkLevel": "检查严格度。显式编辑器设置优先于 frank.txt；未设置时采用文件中的 level。",
+  "configuration.enabled": "启用 Frankenstein 诊断。",
+  "configuration.locale": "界面和诊断语言。auto 使用编辑器语言；项目可在 frank.project.json 中指定诊断语言。",
+  "configuration.minecraftVersion": "目标 Minecraft Java 正式版本，例如 1.21.4 或 26.3。留空时命令相关检查报告未检查。从内置官方 VersionBundle 加载精确版本，不联网下载命令树，也不改用其他版本。",
+  "configuration.debounceMs": "编辑后等待多少毫秒开始增量检查。",
+  "configuration.exclude": "额外的工作区扫描排除 glob。通过静态 Beet 配置取得输出目录；不按 build 或 dist 目录名推断。",
+  "configuration.maxFiles": "单次扫描的文件上限。超过上限时停止扫描并提示，避免发布不完整的跨文件诊断。",
+  "configuration.beetEnabled": "静态读取 Beet 配置数据，不运行 Python。动态配置在主动构建前保留未检查状态。",
+  "configuration.allowProjectCode": "允许在可信工作区中主动请求 Beet 构建。构建会执行项目插件并可写入配置的输出目录；编辑和保存不会触发构建。",
+  "configuration.beetPythonPath": "可选 Beet 适配的 Python 解释器。留空时使用 Python 扩展所选环境、项目 .venv 或 PATH 中的 python。支持 ${workspaceFolder}；无需安装 Python 扩展。",
+  "configuration.style": "默认只在 frank.txt 导入 frankenstein 配置时启用项目规范；可显式启用。"
+}

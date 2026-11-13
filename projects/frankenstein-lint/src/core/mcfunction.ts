@@ -1,19 +1,34 @@
 import { type FileInput, type Identity, identity } from './model.js';
-import { commandSegments, type Word, words } from './text.js';
+import { type Word, words } from './text.js';
 import { functionDoc, type FunctionDoc } from '../frank/documents.js';
-import { macroParameters } from '../upstream/spyglass.js';
+import type { ParserBackend } from '../model/backend.js';
+import { grammarKey, type CommandGrammar, type CommandModel, type CoverageGap } from '../model/commands.js';
+import { commandEffects, supportsEffects } from './commandEffects.js';
+import type { Finding } from './model.js';
+import { commandFragments, type LogicalCommand } from '../parser/fragments.js';
+import { trimFunctionEnd } from '../parser/lexical.js';
+import { LineIndex } from '../model/source.js';
+import type { Span } from './model.js';
+import { msg } from '../model/messages.js';
+import { messageFields, type MessageValue } from '../model/text.js';
 
-export interface ScoreUse { name: string; objective: string; write: boolean; read: boolean; value?: string; token: Word; definite: boolean; beforeCall: boolean }
-export interface StorageUse { id: string; path?: string; token: Word }
+export interface ScoreUse { name: string; objective: string; write: boolean; read: boolean; value?: string; token: Word; definite: boolean }
+export interface StorageUse { id: string; path?: string; token: Word; read: boolean; write: boolean; definite: boolean }
+export interface ResourceUse { type: string; token: Word }
+export type CommandEvent = { kind: 'score'; use: ScoreUse } | { kind: 'storage'; use: StorageUse }
+  | { kind: 'call'; token: Word; deferred: boolean } | { kind: 'unknown'; reason: string };
 export interface CommandFacts {
   tokens: Word[];
   calls: Word[];
+  references: ResourceUse[];
   scores: ScoreUse[];
   storages: StorageUse[];
   tags: Word[];
   objectives: Word[];
   namedResources: Word[];
   macros: string[];
+  events: CommandEvent[];
+  unchecked: string[];
   returnValue?: Word;
 }
 export interface ParsedFunction {
@@ -21,87 +36,105 @@ export interface ParsedFunction {
   resource?: Identity;
   lines: string[];
   facts: Map<number, CommandFacts>;
+  commands: Map<number, CommandModel>;
+  fragments: Map<number, LogicalCommand>;
   doc: FunctionDoc;
-  cache: Map<string, CommandFacts>;
+  cache: Map<string, CachedLine>;
+  syntaxFindings: Finding[];
+  grammarIdentity?: string;
+}
+interface CachedLine { facts: CommandFacts; findings: Finding[]; command?: CommandModel }
+
+function uncheckedFinding(value: MessageValue, text: string, code: CoverageGap['code'], line = 0): Finding {
+  const fields = messageFields(value);
+  return { line, start: 0, end: text.length, code: 'MC_UNCHECKED', severity: 'information', ...fields,
+    coverage: { code, stage: code === 'UNKNOWN_EFFECT' ? 'effects' : 'syntax', affects: ['score', 'storage', 'calls', 'resources'], reason: fields.message, reasonData: fields.messageData } };
 }
 
-export function parseFunction(file: FileInput, previous?: ParsedFunction): { value: ParsedFunction; parsedLines: number } {
-  const lines = file.text.split(/\r?\n/);
+function parseLine(text: string, grammar: CommandGrammar | undefined, parser: ParserBackend): CachedLine {
+  let facts: CommandFacts = { tokens: words(text), calls: [], references: [], scores: [], storages: [],
+    tags: [], objectives: [], namedResources: [], macros: parser.macroParameters(text).names, events: [], unchecked: [] };
+  if (!grammar) {
+    facts.events.push({ kind: 'unknown', reason: '缺少目标版本的命令数据。' });
+    return { facts, findings: [] };
+  }
+  try {
+    const command = parser.parseCommand(text, grammar);
+    if (command.complete && command.command && supportsEffects(grammar.version)) {
+      facts = { ...commandEffects(text, command.command, grammar.effects), macros: facts.macros };
+    }
+    const findings: Finding[] = command.findings.map(f => ({ code: f.code, message: f.message, messageData: f.messageData, severity: f.severity,
+      line: 0, start: f.range.start, end: f.range.end,
+      fix: f.fix ? { title: f.fix.title, titleData: f.fix.titleData, text: f.fix.text, span: { line: 0, start: f.fix.range.start, end: f.fix.range.end } } : undefined }));
+    for (const gap of command.schemaGaps ?? []) {
+      findings.push({ line: 0, start: gap.start, end: gap.end, code: 'MC_UNCHECKED', severity: 'information', message: gap.reason, messageData: gap.reasonData,
+        coverage: { code: 'SCHEMA_UNCHECKED', stage: 'schema', affects: ['resources'], reason: gap.reason, reasonData: gap.reasonData } });
+    }
+    if (!command.complete && !command.unchecked) { facts.unchecked.push('命令解析不完整，状态效果未知。'); }
+    if (command.complete && !supportsEffects(grammar.version)) { facts.unchecked.push('目标版本的命令状态效果尚未建模。'); }
+    for (const message of [...facts.unchecked, ...(command.unchecked ? [command.unchecked] : [])]) {
+      facts.events.push({ kind: 'unknown', reason: message });
+      const code = message === command.unchecked ? command.coverageCode ?? 'PARSE_ERROR' : command.complete ? 'UNKNOWN_EFFECT' : 'PARSE_ERROR';
+      const descriptor = message === command.unchecked ? command.uncheckedData : message === '命令解析不完整，状态效果未知。' ? msg('parser.effectsIncomplete')
+        : message === '目标版本的命令状态效果尚未建模。' ? msg('parser.effectsVersion') : undefined;
+      findings.push(uncheckedFinding(descriptor ?? message, text, code));
+    }
+    return { facts, findings, command: command.command };
+  } catch (error) {
+    facts.events.push({ kind: 'unknown', reason: '命令解析失败，状态效果未知。' });
+    return { facts, findings: [uncheckedFinding(msg('parser.failed', { detail: error instanceof Error ? error.message : String(error) }), text, 'PARSE_ERROR')] };
+  }
+}
+
+export function parseFunction(file: FileInput, previous: ParsedFunction | undefined, grammar: CommandGrammar | undefined, parser: ParserBackend): { value: ParsedFunction; parsedLines: number } {
+  const lines = file.text.split(/\r\n|\r|\n/);
   const facts = new Map<number, CommandFacts>();
-  const cache = new Map<string, CommandFacts>();
+  const commands = new Map<number, CommandModel>();
+  const cache = new Map<string, CachedLine>();
   let parsedLines = 0;
-  let continued = false;
-  for (const [line, text] of lines.entries()) {
+  const fragments = new Map<number, LogicalCommand>();
+  const syntaxFindings: Finding[] = [];
+  for (const fragment of commandFragments(file)) {
     // Bolt 的 Python 字符串、缩进和动态资源交给 Aegis，不推测原版命令事实。
     if (file.syntax === 'bolt' || file.uri.endsWith('.bolt')) { break; }
-    // 续行由 Spyglass 检查；不从物理行的片段猜测调用或数据访问。
-    const isContinuation = text.trimEnd().endsWith('\\');
-    if (continued || isContinuation) { continued = isContinuation; continue; }
-    if (!text.trim() || text.trimStart().startsWith('#')) { continue; }
-    let parsed = previous?.cache.get(text);
-    if (!parsed) { parsed = commandFacts(text); parsedLines++; }
-    cache.set(text, parsed);
-    facts.set(line, parsed);
+    const { line, text } = fragment;
+    fragments.set(line, fragment);
+    if (fragment.kind !== 'command') { continue; }
+    // Cache keys include the target command-tree revision. Version changes invalidate facts.
+    const cacheKey = parser.revision + '\0' + grammarKey(grammar) + '\0' + fragment.unfinishedContinuation + '\0' + text;
+    let parsed = cache.get(cacheKey) ?? previous?.cache.get(cacheKey);
+    if (!parsed) {
+      parsed = parseLine(trimFunctionEnd(text), grammar, parser); parsedLines++;
+      if (fragment.unfinishedContinuation) {
+        const reason = '续行标记后缺少下一物理行，命令及效果未检查。';
+        parsed = { facts: { ...parsed.facts, calls: [], references: [], scores: [], storages: [], tags: [], objectives: [], namedResources: [],
+          events: [{ kind: 'unknown', reason }], unchecked: [reason] }, findings: [uncheckedFinding(msg('parser.continuation'), text, 'CONTINUATION')],
+          command: parsed.command ? { ...parsed.command, complete: false,
+            syntax: parsed.command.syntax ? { ...parsed.command.syntax, status: 'incomplete' } : undefined } : undefined };
+      }
+    }
+    syntaxFindings.push(...parsed.findings.map(finding => ({ ...finding, ...fragmentSpan(file, fragment, finding.start, finding.end),
+      fix: finding.fix && fragment.map.editable({ start: finding.fix.span.start, end: finding.fix.span.end })
+        ? { ...finding.fix, span: fragmentSpan(file, fragment, finding.fix.span.start, finding.fix.span.end) } : undefined })));
+    cache.set(cacheKey, parsed);
+    facts.set(line, parsed.facts);
+    if (parsed.command) { commands.set(line, parsed.command); }
   }
   const resource = file.syntax === 'bolt' ? undefined : identity(file.uri);
   // 文档后面的空行也影响 D3，故头文档按文件重取；命令事实仍逐行复用。
-  const doc = functionDoc(lines, resource);
-  return { value: { file, resource, lines, facts, doc, cache }, parsedLines };
+  const doc = functionDoc(lines, resource, false, parser);
+  return { value: { file, resource, lines, facts, commands, fragments, doc, cache, syntaxFindings, grammarIdentity: grammarKey(grammar) }, parsedLines };
 }
 
-function commandFacts(text: string): CommandFacts {
-  const tokens = words(text);
-  const result: CommandFacts = { tokens, calls: [], scores: [], storages: [], tags: [], objectives: [], namedResources: [], macros: macroParameters(text).names };
-  for (const segment of commandSegments(tokens)) {
-    const command = segment[0]!.value.replace(/^\$/, '');
-    const get = (i: number): string => segment[i]?.value ?? '';
-    const score = (i: number, write: boolean, read: boolean, value?: string): void => {
-      if (!segment[i] || !segment[i + 1]) { return; }
-      result.scores.push({ name: get(i), objective: get(i + 1), write, read, value, token: segment[i]!,
-        definite: segment[0] === tokens[0] && command !== 'execute', beforeCall: command === 'execute' && read });
-    };
-    if (command === 'function' && segment[1]) { result.calls.push(segment[1]); }
-    if (command === 'schedule' && get(1) === 'function' && segment[2]) { result.calls.push(segment[2]); }
-    if (command === 'execute') {
-      for (let i = 1; i < segment.length; i++) {
-        if (get(i) === 'function' && ['if', 'unless'].includes(get(i - 1)) && segment[i + 1]) { result.calls.push(segment[i + 1]!); }
-        if (get(i) === 'score' && ['if', 'unless'].includes(get(i - 1))) {
-          score(i + 1, false, true);
-          if (get(i + 3) !== 'matches') { score(i + 4, false, true); }
-        }
-        if (get(i) === 'score' && ['result', 'success'].includes(get(i - 1))) { score(i + 1, true, false); }
-        if (get(i) === 'storage' && ['data', 'result', 'success'].includes(get(i - 1)) && segment[i + 1]) {
-          result.storages.push({ id: get(i + 1), path: get(i + 2), token: segment[i + 1]! });
-        }
-        if (get(i) === 'run') { break; }
-      }
-    }
-    if (command === 'scoreboard' && get(1) === 'players') {
-      const action = get(2);
-      if (['set', 'add', 'remove', 'reset', 'enable', 'operation', 'get'].includes(action)) {
-        score(3, action !== 'get', !['set', 'reset', 'enable'].includes(action), action === 'set' ? get(5) : undefined);
-        if (action === 'operation') { score(6, get(5) === '><', true); }
-      }
-    }
-    if (command === 'scoreboard' && get(1) === 'objectives' && get(2) === 'add' && segment[3]) { result.objectives.push(segment[3]); }
-    if (command === 'tag' && get(2) === 'add' && segment[3]) { result.tags.push(segment[3]); }
-    if (command === 'team' && get(1) === 'add' && segment[2]) { result.namedResources.push(segment[2]); }
-    if (command === 'bossbar' && get(1) === 'add' && segment[2]) { result.namedResources.push(segment[2]); }
-    if (command === 'return' && segment[1] && get(1) !== 'run') { result.returnValue = segment[1]; }
-    if (command === 'data' && ['get', 'remove', 'merge', 'modify'].includes(get(1))) {
-      if (get(2) === 'storage' && segment[3]) { result.storages.push({ id: get(3), path: get(1) === 'merge' ? undefined : get(4), token: segment[3] }); }
-      // 只识别 data modify 的 source 子句，SNBT/JSON 参数整体不拆开。
-      const from = segment.findIndex(x => x.value === 'from');
-      if (from >= 0 && get(from + 1) === 'storage' && segment[from + 2]) {
-        result.storages.push({ id: get(from + 2), path: get(from + 3), token: segment[from + 2]! });
-      }
-    }
-    if (command === 'function') {
-      const withIndex = segment.findIndex(x => x.value === 'with');
-      if (withIndex >= 0 && get(withIndex + 1) === 'storage' && segment[withIndex + 2]) {
-        result.storages.push({ id: get(withIndex + 2), path: get(withIndex + 3), token: segment[withIndex + 2]! });
-      }
-    }
-  }
-  return result;
+function fragmentSpan(file: FileInput, fragment: LogicalCommand, start: number, end: number): Span {
+  const locations = fragment.map.locations({ start, end });
+  const index = new LineIndex(file.text);
+  const from = index.position(locations[0]?.range.start ?? fragment.range.start);
+  const to = index.position(locations.at(-1)?.range.end ?? fragment.range.end);
+  return { line: from.line, start: from.character, end: to.character, endLine: to.line === from.line ? undefined : to.line };
+}
+
+export function commandSpan(parsed: ParsedFunction, line: number, start: number, end: number): Span {
+  const fragment = parsed.fragments.get(line);
+  return fragment ? fragmentSpan(parsed.file, fragment, start, end) : { line, start, end };
 }

@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL, fileURLToPath } from 'node:url';
-import { Analyzer } from '../src/rules/analyzer.js';
+import { Analyzer } from './fixtures/services.js';
 import type { FileInput } from '../src/core/model.js';
+import { grammar } from './fixtures/grammar.js';
 
 test('随扩展交付的示例包通过本插件诊断', async () => {
   const root = fileURLToPath(new URL('../../examples/datapack/', import.meta.url));
@@ -17,6 +18,8 @@ test('随扩展交付的示例包通过本插件诊断', async () => {
     }
   };
   await walk(root);
-  const result = new Analyzer().analyze({ id: 1, files, deleted: [], settings: { [pathToFileURL(root).toString().replace(/\/$/, '')]: { enabled: true, forceStyle: false } } });
-  assert.deepEqual(result.reports.flatMap(x => x.findings), []);
+  const result = new Analyzer().analyze({ id: 1, files, deleted: [], settings: { [pathToFileURL(root).toString().replace(/\/$/, '')]: { enabled: true, forceStyle: false, grammar } } });
+  const findings = result.reports.flatMap(x => x.findings);
+  assert.deepEqual(findings.filter(x => x.code !== 'MC_UNCHECKED'), []);
+  assert(findings.filter(x => x.code === 'MC_UNCHECKED').every(x => x.message === '此命令的状态效果尚未建模。' || x.coverage?.code === 'SCHEMA_UNCHECKED'));
 });

@@ -1,0 +1,22 @@
+{
+ "doc.marker":{"en":"The header must begin with #> followed by a space.","zh-cn":"头文档必须以 #> 后跟一个空格开头。"},
+ "doc.path":{"en":"The header path must match the current file: {0}.","zh-cn":"头文档路径与当前文件不符，应为 {0}。"},
+ "doc.emptyTag":{"en":"@{0} has no content; add a description or remove the tag.","zh-cn":"@{0} 缺少内容；请补充说明或删除标签。"},
+ "doc.blank":{"en":"A blank line ends the header; later tags are outside it. Separate sections with #.","zh-cn":"真正的空行结束了头文档，后续标签不属于头文档。请用 # 分隔。"},
+ "doc.slash":{"en":"Commands in mcfunction cannot start with /. Full example-command validation is not connected yet.","zh-cn":"mcfunction 中的命令不能以 / 开头。完整示例命令语法尚未接入检查。"},
+ "doc.fence":{"en":"The frank code fence is missing its closing marker.","zh-cn":"frank 代码围栏缺少结束标记。"},
+ "doc.fixMarker":{"en":"Normalize the header marker","zh-cn":"规范头文档标记"},
+ "doc.fixPath":{"en":"Synchronize the documented function path","zh-cn":"同步文档中的函数路径"},
+ "doc.fixBlank":{"en":"Replace blank header separators with #","zh-cn":"将文档分隔空行改为 #"},
+ "doc.fixSlash":{"en":"Remove the leading /","zh-cn":"删除命令前的 /"},
+ "doc.input":{"en":"Data read before the call.","zh-cn":"调用前读取的数据。"},
+ "doc.output":{"en":"Results created or modified by the call.","zh-cn":"调用后产生或修改的结果。"},
+ "doc.side_effect":{"en":"Other observable state changes after the call.","zh-cn":"调用后可观察的其他状态变化。"},
+ "doc.limitation":{"en":"Conditions required before the call.","zh-cn":"调用前必须满足的条件。"},
+ "doc.context":{"en":"Execution context contract.","zh-cn":"执行上下文约定。"},
+ "doc.usage":{"en":"mcfunction call examples.","zh-cn":"mcfunction 调用示例。"},
+ "doc.deprecated":{"en":"Deprecation, replacement interface and removal version.","zh-cn":"弃用说明、替代接口和删除版本。"},
+ "doc.custom":{"en":"Custom tag; preserve the source. The project defines evaluation timing.","zh-cn":"自定义标签，保留原文；取值时机由项目约定。"},
+ "doc.tagHover":{"en":"frank @{tag}: {description}","zh-cn":"frank @{tag}：{description}"},
+ "doc.expressionHover":{"en":"@{tag}: {description}\n\n{expression}","zh-cn":"@{tag}：{description}\n\n{expression}"}
+}

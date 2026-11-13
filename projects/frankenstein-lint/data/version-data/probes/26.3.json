@@ -1,0 +1,54 @@
+{
+  "formatVersion": 1,
+  "target": "26.3",
+  "serverSha1": "33680f5f2ac32864d6d7cf5e56a705fdb3e05f4c",
+  "probeSha256": "8cdc13b753b1c01a0ff2418b180e1ab9396bfafe5d4626cbb6de62150a152bad",
+  "samples": [
+    {
+      "subject": "minecraft:custom_data",
+      "input": "{\"demo\":{\"value\":1}}",
+      "expected": true,
+      "accepted": true
+    },
+    {
+      "subject": "minecraft:custom_data",
+      "input": "[]",
+      "expected": false,
+      "accepted": false,
+      "error": "Failed to parse either. First: Not a compound tag: []; Second: Not a string: []"
+    },
+    {
+      "subject": "loot_table",
+      "input": "{\"type\":\"minecraft:generic\",\"pools\":[]}",
+      "expected": true,
+      "accepted": true
+    },
+    {
+      "subject": "loot_table",
+      "input": "[]",
+      "expected": false,
+      "accepted": false,
+      "error": "Not a JSON object: []"
+    },
+    {
+      "subject": "loot_table:unknown_context",
+      "input": "{\"type\":\"minecraft:not_a_context\",\"pools\":[]}",
+      "expected": true,
+      "accepted": true
+    },
+    {
+      "subject": "density_function",
+      "input": "{\"type\":\"minecraft:constant\",\"value\":0.5}",
+      "expected": true,
+      "accepted": true
+    },
+    {
+      "subject": "density_function",
+      "input": "{\"type\":\"minecraft:not_a_density_type\"}",
+      "expected": false,
+      "accepted": false,
+      "error": "Failed to parse either. First: Not a number: {\"type\":\"minecraft:not_a_density_type\"}; Second: Unknown registry key in ResourceKey[minecraft:root / minecraft:worldgen/density_function_type]: minecraft:not_a_density_type"
+    }
+  ],
+  "conclusion": "All selected examples match observed Codec behavior; no complete schema inferred."
+}

@@ -1,0 +1,1351 @@
+{
+  "formatVersion": 1,
+  "bridgeSha256": "dd0ea14d11273d97e0b3bc705186c4fac3eda8882c8c33f3bfe78b1135b502a6",
+  "sourceMapSha256": "520e7daa7572e872e31a7166ab9d3bd69442509f42b43d6085c633551fd27416",
+  "results": [
+    {
+      "environment": {
+        "protocol": 1,
+        "python": "3.14.8",
+        "packages": {
+          "beet": "0.121.2",
+          "mecha": "0.107.0",
+          "bolt": "0.53.0",
+          "bolt-expressions": "0.19.2"
+        }
+      },
+      "files": [
+        {
+          "path": "pack.mcmeta",
+          "text": "{\n  \"pack\": {\n    \"min_format\": [\n      94,\n      1\n    ],\n    \"max_format\": [\n      94,\n      1\n    ],\n    \"description\": \"\"\n  }\n}\n",
+          "mappings": []
+        },
+        {
+          "path": "data/demo/function/main.mcfunction",
+          "text": "execute as @s run say library\nsay 3\nsay 中文😀\n",
+          "mappings": [
+            {
+              "generated": {
+                "start": 0,
+                "end": 8
+              },
+              "precision": "approximate",
+              "sources": [
+                {
+                  "uri": "fixture:/src/data/demo/function/main.mcfunction",
+                  "range": {
+                    "start": 48,
+                    "end": 74
+                  }
+                },
+                {
+                  "uri": "fixture:/src/data/demo/function/main.mcfunction",
+                  "range": {
+                    "start": 56,
+                    "end": 74
+                  }
+                },
+                {
+                  "uri": "fixture:/src/data/demo/function/main.mcfunction",
+                  "range": {
+                    "start": 59,
+                    "end": 61
+                  }
+                },
+                {
+                  "uri": "fixture:/src/data/demo/function/main.mcfunction",
+                  "range": {
+                    "start": 68,
+                    "end": 74
+                  }
+                },
+                {
+                  "uri": "fixture:/src/data/demo/module/library.bolt",
+                  "range": {
+                    "start": 16,
+                    "end": 27
+                  }
+                }
+              ]
+            },
+            {
+              "generated": {
+                "start": 8,
+                "end": 11
+              },
+              "precision": "approximate",
+              "sources": [
+                {
+                  "uri": "fixture:/src/data/demo/function/main.mcfunction",
+                  "range": {
+                    "start": 56,
+                    "end": 74
+                  }
+                },
+                {
+                  "uri": "fixture:/src/data/demo/function/main.mcfunction",
+                  "range": {
+                    "start": 59,
+                    "end": 61
+                  }
+                },
+                {
+                  "uri": "fixture:/src/data/demo/function/main.mcfunction",
+                  "range": {
+                    "start": 68,
+                    "end": 74
+                  }
+                },
+                {
+                  "uri": "fixture:/src/data/demo/module/library.bolt",
+                  "range": {
+                    "start": 16,
+                    "end": 27
+                  }
+                }
+              ]
+            },
+            {
+              "generated": {
+                "start": 11,
+                "end": 13
+              },
+              "precision": "exact",
+              "sources": [
+                {
+                  "uri": "fixture:/src/data/demo/function/main.mcfunction",
+                  "range": {
+                    "start": 59,
+                    "end": 61
+                  }
+                }
+              ]
+            },
+            {
+              "generated": {
+                "start": 13,
+                "end": 18
+              },
+              "precision": "approximate",
+              "sources": [
+                {
+                  "uri": "fixture:/src/data/demo/function/main.mcfunction",
+                  "range": {
+                    "start": 56,
+                    "end": 74
+                  }
+                },
+                {
+                  "uri": "fixture:/src/data/demo/function/main.mcfunction",
+                  "range": {
+                    "start": 59,
+                    "end": 61
+                  }
+                },
+                {
+                  "uri": "fixture:/src/data/demo/function/main.mcfunction",
+                  "range": {
+                    "start": 68,
+                    "end": 74
+                  }
+                },
+                {
+                  "uri": "fixture:/src/data/demo/module/library.bolt",
+                  "range": {
+                    "start": 16,
+                    "end": 27
+                  }
+                }
+              ]
+            },
+            {
+              "generated": {
+                "start": 18,
+                "end": 22
+              },
+              "precision": "exact",
+              "sources": [
+                {
+                  "uri": "fixture:/src/data/demo/module/library.bolt",
+                  "range": {
+                    "start": 16,
+                    "end": 20
+                  }
+                }
+              ]
+            },
+            {
+              "generated": {
+                "start": 22,
+                "end": 29
+              },
+              "precision": "exact",
+              "sources": [
+                {
+                  "uri": "fixture:/src/data/demo/module/library.bolt",
+                  "range": {
+                    "start": 20,
+                    "end": 27
+                  }
+                }
+              ]
+            },
+            {
+              "generated": {
+                "start": 30,
+                "end": 35
+              },
+              "precision": "approximate",
+              "sources": [
+                {
+                  "uri": "fixture:/src/data/demo/module/library.bolt",
+                  "range": {
+                    "start": 79,
+                    "end": 88
+                  }
+                },
+                {
+                  "uri": "fixture:/src/data/demo/function/main.mcfunction",
+                  "range": {
+                    "start": 78,
+                    "end": 85
+                  }
+                }
+              ]
+            },
+            {
+              "generated": {
+                "start": 36,
+                "end": 40
+              },
+              "precision": "exact",
+              "sources": [
+                {
+                  "uri": "fixture:/src/data/demo/function/main.mcfunction",
+                  "range": {
+                    "start": 87,
+                    "end": 91
+                  }
+                }
+              ]
+            },
+            {
+              "generated": {
+                "start": 40,
+                "end": 44
+              },
+              "precision": "exact",
+              "sources": [
+                {
+                  "uri": "fixture:/src/data/demo/function/main.mcfunction",
+                  "range": {
+                    "start": 91,
+                    "end": 95
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "path": "data/demo/function/python.mcfunction",
+          "text": "say generated first\nsay generated second\nsay appended\n",
+          "mappings": [
+            {
+              "generated": {
+                "start": 0,
+                "end": 4
+              },
+              "precision": "approximate",
+              "sources": [
+                {
+                  "uri": "fixture:/generator.py",
+                  "range": {
+                    "start": 223,
+                    "end": 294
+                  }
+                },
+                {
+                  "uri": "fixture:/generator.py",
+                  "range": {
+                    "start": 320,
+                    "end": 382
+                  }
+                },
+                {
+                  "uri": "fixture:/generator.py",
+                  "range": {
+                    "start": 383,
+                    "end": 419
+                  }
+                }
+              ]
+            },
+            {
+              "generated": {
+                "start": 4,
+                "end": 19
+              },
+              "precision": "approximate",
+              "sources": [
+                {
+                  "uri": "fixture:/generator.py",
+                  "range": {
+                    "start": 223,
+                    "end": 294
+                  }
+                },
+                {
+                  "uri": "fixture:/generator.py",
+                  "range": {
+                    "start": 320,
+                    "end": 382
+                  }
+                },
+                {
+                  "uri": "fixture:/generator.py",
+                  "range": {
+                    "start": 383,
+                    "end": 419
+                  }
+                }
+              ]
+            },
+            {
+              "generated": {
+                "start": 20,
+                "end": 24
+              },
+              "precision": "approximate",
+              "sources": [
+                {
+                  "uri": "fixture:/generator.py",
+                  "range": {
+                    "start": 223,
+                    "end": 294
+                  }
+                },
+                {
+                  "uri": "fixture:/generator.py",
+                  "range": {
+                    "start": 320,
+                    "end": 382
+                  }
+                },
+                {
+                  "uri": "fixture:/generator.py",
+                  "range": {
+                    "start": 383,
+                    "end": 419
+                  }
+                }
+              ]
+            },
+            {
+              "generated": {
+                "start": 24,
+                "end": 40
+              },
+              "precision": "approximate",
+              "sources": [
+                {
+                  "uri": "fixture:/generator.py",
+                  "range": {
+                    "start": 223,
+                    "end": 294
+                  }
+                },
+                {
+                  "uri": "fixture:/generator.py",
+                  "range": {
+                    "start": 320,
+                    "end": 382
+                  }
+                },
+                {
+                  "uri": "fixture:/generator.py",
+                  "range": {
+                    "start": 383,
+                    "end": 419
+                  }
+                }
+              ]
+            },
+            {
+              "generated": {
+                "start": 41,
+                "end": 45
+              },
+              "precision": "approximate",
+              "sources": [
+                {
+                  "uri": "fixture:/generator.py",
+                  "range": {
+                    "start": 223,
+                    "end": 294
+                  }
+                },
+                {
+                  "uri": "fixture:/generator.py",
+                  "range": {
+                    "start": 320,
+                    "end": 382
+                  }
+                },
+                {
+                  "uri": "fixture:/generator.py",
+                  "range": {
+                    "start": 383,
+                    "end": 419
+                  }
+                }
+              ]
+            },
+            {
+              "generated": {
+                "start": 45,
+                "end": 53
+              },
+              "precision": "approximate",
+              "sources": [
+                {
+                  "uri": "fixture:/generator.py",
+                  "range": {
+                    "start": 223,
+                    "end": 294
+                  }
+                },
+                {
+                  "uri": "fixture:/generator.py",
+                  "range": {
+                    "start": 320,
+                    "end": 382
+                  }
+                },
+                {
+                  "uri": "fixture:/generator.py",
+                  "range": {
+                    "start": 383,
+                    "end": 419
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "pass": true,
+      "checks": [
+        "static analysis does not execute project code",
+        "multi-file imports",
+        "declarative macros",
+        "nested execute lowering",
+        "Python custom container and wrapper",
+        "Python append",
+        "AST provenance",
+        "exact UTF-16 and CRLF",
+        "multi-source navigation",
+        "ambiguous edit refusal",
+        "cached rebuild provenance",
+        "plugin failure and recovery"
+      ],
+      "repeatMappedSegments": 15
+    },
+    {
+      "environment": {
+        "protocol": 1,
+        "python": "3.14.8",
+        "packages": {
+          "beet": "0.121.2",
+          "mecha": "0.107.0",
+          "bolt": "0.52.0",
+          "bolt-expressions": null
+        }
+      },
+      "files": [
+        {
+          "path": "pack.mcmeta",
+          "text": "{\n  \"pack\": {\n    \"min_format\": [\n      94,\n      1\n    ],\n    \"max_format\": [\n      94,\n      1\n    ],\n    \"description\": \"\"\n  }\n}\n",
+          "mappings": []
+        },
+        {
+          "path": "data/demo/function/main.mcfunction",
+          "text": "execute as @s run say library\nsay 3\nsay 中文😀\n",
+          "mappings": [
+            {
+              "generated": {
+                "start": 0,
+                "end": 8
+              },
+              "precision": "approximate",
+              "sources": [
+                {
+                  "uri": "fixture:/src/data/demo/function/main.mcfunction",
+                  "range": {
+                    "start": 48,
+                    "end": 74
+                  }
+                },
+                {
+                  "uri": "fixture:/src/data/demo/function/main.mcfunction",
+                  "range": {
+                    "start": 56,
+                    "end": 74
+                  }
+                },
+                {
+                  "uri": "fixture:/src/data/demo/function/main.mcfunction",
+                  "range": {
+                    "start": 59,
+                    "end": 61
+                  }
+                },
+                {
+                  "uri": "fixture:/src/data/demo/function/main.mcfunction",
+                  "range": {
+                    "start": 68,
+                    "end": 74
+                  }
+                },
+                {
+                  "uri": "fixture:/src/data/demo/module/library.bolt",
+                  "range": {
+                    "start": 16,
+                    "end": 27
+                  }
+                }
+              ]
+            },
+            {
+              "generated": {
+                "start": 8,
+                "end": 11
+              },
+              "precision": "approximate",
+              "sources": [
+                {
+                  "uri": "fixture:/src/data/demo/function/main.mcfunction",
+                  "range": {
+                    "start": 56,
+                    "end": 74
+                  }
+                },
+                {
+                  "uri": "fixture:/src/data/demo/function/main.mcfunction",
+                  "range": {
+                    "start": 59,
+                    "end": 61
+                  }
+                },
+                {
+                  "uri": "fixture:/src/data/demo/function/main.mcfunction",
+                  "range": {
+                    "start": 68,
+                    "end": 74
+                  }
+                },
+                {
+                  "uri": "fixture:/src/data/demo/module/library.bolt",
+                  "range": {
+                    "start": 16,
+                    "end": 27
+                  }
+                }
+              ]
+            },
+            {
+              "generated": {
+                "start": 11,
+                "end": 13
+              },
+              "precision": "exact",
+              "sources": [
+                {
+                  "uri": "fixture:/src/data/demo/function/main.mcfunction",
+                  "range": {
+                    "start": 59,
+                    "end": 61
+                  }
+                }
+              ]
+            },
+            {
+              "generated": {
+                "start": 13,
+                "end": 18
+              },
+              "precision": "approximate",
+              "sources": [
+                {
+                  "uri": "fixture:/src/data/demo/function/main.mcfunction",
+                  "range": {
+                    "start": 56,
+                    "end": 74
+                  }
+                },
+                {
+                  "uri": "fixture:/src/data/demo/function/main.mcfunction",
+                  "range": {
+                    "start": 59,
+                    "end": 61
+                  }
+                },
+                {
+                  "uri": "fixture:/src/data/demo/function/main.mcfunction",
+                  "range": {
+                    "start": 68,
+                    "end": 74
+                  }
+                },
+                {
+                  "uri": "fixture:/src/data/demo/module/library.bolt",
+                  "range": {
+                    "start": 16,
+                    "end": 27
+                  }
+                }
+              ]
+            },
+            {
+              "generated": {
+                "start": 18,
+                "end": 22
+              },
+              "precision": "exact",
+              "sources": [
+                {
+                  "uri": "fixture:/src/data/demo/module/library.bolt",
+                  "range": {
+                    "start": 16,
+                    "end": 20
+                  }
+                }
+              ]
+            },
+            {
+              "generated": {
+                "start": 22,
+                "end": 29
+              },
+              "precision": "exact",
+              "sources": [
+                {
+                  "uri": "fixture:/src/data/demo/module/library.bolt",
+                  "range": {
+                    "start": 20,
+                    "end": 27
+                  }
+                }
+              ]
+            },
+            {
+              "generated": {
+                "start": 30,
+                "end": 35
+              },
+              "precision": "approximate",
+              "sources": [
+                {
+                  "uri": "fixture:/src/data/demo/module/library.bolt",
+                  "range": {
+                    "start": 79,
+                    "end": 88
+                  }
+                },
+                {
+                  "uri": "fixture:/src/data/demo/function/main.mcfunction",
+                  "range": {
+                    "start": 78,
+                    "end": 85
+                  }
+                }
+              ]
+            },
+            {
+              "generated": {
+                "start": 36,
+                "end": 40
+              },
+              "precision": "exact",
+              "sources": [
+                {
+                  "uri": "fixture:/src/data/demo/function/main.mcfunction",
+                  "range": {
+                    "start": 87,
+                    "end": 91
+                  }
+                }
+              ]
+            },
+            {
+              "generated": {
+                "start": 40,
+                "end": 44
+              },
+              "precision": "exact",
+              "sources": [
+                {
+                  "uri": "fixture:/src/data/demo/function/main.mcfunction",
+                  "range": {
+                    "start": 91,
+                    "end": 95
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "path": "data/demo/function/python.mcfunction",
+          "text": "say generated first\nsay generated second\nsay appended\n",
+          "mappings": [
+            {
+              "generated": {
+                "start": 0,
+                "end": 4
+              },
+              "precision": "approximate",
+              "sources": [
+                {
+                  "uri": "fixture:/generator.py",
+                  "range": {
+                    "start": 223,
+                    "end": 294
+                  }
+                },
+                {
+                  "uri": "fixture:/generator.py",
+                  "range": {
+                    "start": 320,
+                    "end": 382
+                  }
+                },
+                {
+                  "uri": "fixture:/generator.py",
+                  "range": {
+                    "start": 383,
+                    "end": 419
+                  }
+                }
+              ]
+            },
+            {
+              "generated": {
+                "start": 4,
+                "end": 19
+              },
+              "precision": "approximate",
+              "sources": [
+                {
+                  "uri": "fixture:/generator.py",
+                  "range": {
+                    "start": 223,
+                    "end": 294
+                  }
+                },
+                {
+                  "uri": "fixture:/generator.py",
+                  "range": {
+                    "start": 320,
+                    "end": 382
+                  }
+                },
+                {
+                  "uri": "fixture:/generator.py",
+                  "range": {
+                    "start": 383,
+                    "end": 419
+                  }
+                }
+              ]
+            },
+            {
+              "generated": {
+                "start": 20,
+                "end": 24
+              },
+              "precision": "approximate",
+              "sources": [
+                {
+                  "uri": "fixture:/generator.py",
+                  "range": {
+                    "start": 223,
+                    "end": 294
+                  }
+                },
+                {
+                  "uri": "fixture:/generator.py",
+                  "range": {
+                    "start": 320,
+                    "end": 382
+                  }
+                },
+                {
+                  "uri": "fixture:/generator.py",
+                  "range": {
+                    "start": 383,
+                    "end": 419
+                  }
+                }
+              ]
+            },
+            {
+              "generated": {
+                "start": 24,
+                "end": 40
+              },
+              "precision": "approximate",
+              "sources": [
+                {
+                  "uri": "fixture:/generator.py",
+                  "range": {
+                    "start": 223,
+                    "end": 294
+                  }
+                },
+                {
+                  "uri": "fixture:/generator.py",
+                  "range": {
+                    "start": 320,
+                    "end": 382
+                  }
+                },
+                {
+                  "uri": "fixture:/generator.py",
+                  "range": {
+                    "start": 383,
+                    "end": 419
+                  }
+                }
+              ]
+            },
+            {
+              "generated": {
+                "start": 41,
+                "end": 45
+              },
+              "precision": "approximate",
+              "sources": [
+                {
+                  "uri": "fixture:/generator.py",
+                  "range": {
+                    "start": 223,
+                    "end": 294
+                  }
+                },
+                {
+                  "uri": "fixture:/generator.py",
+                  "range": {
+                    "start": 320,
+                    "end": 382
+                  }
+                },
+                {
+                  "uri": "fixture:/generator.py",
+                  "range": {
+                    "start": 383,
+                    "end": 419
+                  }
+                }
+              ]
+            },
+            {
+              "generated": {
+                "start": 45,
+                "end": 53
+              },
+              "precision": "approximate",
+              "sources": [
+                {
+                  "uri": "fixture:/generator.py",
+                  "range": {
+                    "start": 223,
+                    "end": 294
+                  }
+                },
+                {
+                  "uri": "fixture:/generator.py",
+                  "range": {
+                    "start": 320,
+                    "end": 382
+                  }
+                },
+                {
+                  "uri": "fixture:/generator.py",
+                  "range": {
+                    "start": 383,
+                    "end": 419
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "pass": true,
+      "checks": [
+        "static analysis does not execute project code",
+        "multi-file imports",
+        "declarative macros",
+        "nested execute lowering",
+        "Python custom container and wrapper",
+        "Python append",
+        "AST provenance",
+        "exact UTF-16 and CRLF",
+        "multi-source navigation",
+        "ambiguous edit refusal",
+        "cached rebuild provenance",
+        "plugin failure and recovery"
+      ],
+      "repeatMappedSegments": 15
+    },
+    {
+      "environment": {
+        "protocol": 1,
+        "python": "3.14.8",
+        "packages": {
+          "beet": "0.121.2",
+          "mecha": "0.105.0",
+          "bolt": "0.51.0",
+          "bolt-expressions": null
+        }
+      },
+      "files": [
+        {
+          "path": "pack.mcmeta",
+          "text": "{\n  \"pack\": {\n    \"min_format\": [\n      94,\n      1\n    ],\n    \"max_format\": [\n      94,\n      1\n    ],\n    \"description\": \"\"\n  }\n}\n",
+          "mappings": []
+        },
+        {
+          "path": "data/demo/function/main.mcfunction",
+          "text": "execute as @s run say library\nsay 3\nsay 中文😀\n",
+          "mappings": [
+            {
+              "generated": {
+                "start": 0,
+                "end": 8
+              },
+              "precision": "approximate",
+              "sources": [
+                {
+                  "uri": "fixture:/src/data/demo/function/main.mcfunction",
+                  "range": {
+                    "start": 48,
+                    "end": 74
+                  }
+                },
+                {
+                  "uri": "fixture:/src/data/demo/function/main.mcfunction",
+                  "range": {
+                    "start": 56,
+                    "end": 74
+                  }
+                },
+                {
+                  "uri": "fixture:/src/data/demo/function/main.mcfunction",
+                  "range": {
+                    "start": 59,
+                    "end": 61
+                  }
+                },
+                {
+                  "uri": "fixture:/src/data/demo/function/main.mcfunction",
+                  "range": {
+                    "start": 68,
+                    "end": 74
+                  }
+                },
+                {
+                  "uri": "fixture:/src/data/demo/module/library.bolt",
+                  "range": {
+                    "start": 16,
+                    "end": 27
+                  }
+                }
+              ]
+            },
+            {
+              "generated": {
+                "start": 8,
+                "end": 11
+              },
+              "precision": "approximate",
+              "sources": [
+                {
+                  "uri": "fixture:/src/data/demo/function/main.mcfunction",
+                  "range": {
+                    "start": 56,
+                    "end": 74
+                  }
+                },
+                {
+                  "uri": "fixture:/src/data/demo/function/main.mcfunction",
+                  "range": {
+                    "start": 59,
+                    "end": 61
+                  }
+                },
+                {
+                  "uri": "fixture:/src/data/demo/function/main.mcfunction",
+                  "range": {
+                    "start": 68,
+                    "end": 74
+                  }
+                },
+                {
+                  "uri": "fixture:/src/data/demo/module/library.bolt",
+                  "range": {
+                    "start": 16,
+                    "end": 27
+                  }
+                }
+              ]
+            },
+            {
+              "generated": {
+                "start": 11,
+                "end": 13
+              },
+              "precision": "exact",
+              "sources": [
+                {
+                  "uri": "fixture:/src/data/demo/function/main.mcfunction",
+                  "range": {
+                    "start": 59,
+                    "end": 61
+                  }
+                }
+              ]
+            },
+            {
+              "generated": {
+                "start": 13,
+                "end": 18
+              },
+              "precision": "approximate",
+              "sources": [
+                {
+                  "uri": "fixture:/src/data/demo/function/main.mcfunction",
+                  "range": {
+                    "start": 56,
+                    "end": 74
+                  }
+                },
+                {
+                  "uri": "fixture:/src/data/demo/function/main.mcfunction",
+                  "range": {
+                    "start": 59,
+                    "end": 61
+                  }
+                },
+                {
+                  "uri": "fixture:/src/data/demo/function/main.mcfunction",
+                  "range": {
+                    "start": 68,
+                    "end": 74
+                  }
+                },
+                {
+                  "uri": "fixture:/src/data/demo/module/library.bolt",
+                  "range": {
+                    "start": 16,
+                    "end": 27
+                  }
+                }
+              ]
+            },
+            {
+              "generated": {
+                "start": 18,
+                "end": 22
+              },
+              "precision": "exact",
+              "sources": [
+                {
+                  "uri": "fixture:/src/data/demo/module/library.bolt",
+                  "range": {
+                    "start": 16,
+                    "end": 20
+                  }
+                }
+              ]
+            },
+            {
+              "generated": {
+                "start": 22,
+                "end": 29
+              },
+              "precision": "exact",
+              "sources": [
+                {
+                  "uri": "fixture:/src/data/demo/module/library.bolt",
+                  "range": {
+                    "start": 20,
+                    "end": 27
+                  }
+                }
+              ]
+            },
+            {
+              "generated": {
+                "start": 30,
+                "end": 35
+              },
+              "precision": "approximate",
+              "sources": [
+                {
+                  "uri": "fixture:/src/data/demo/module/library.bolt",
+                  "range": {
+                    "start": 79,
+                    "end": 88
+                  }
+                },
+                {
+                  "uri": "fixture:/src/data/demo/function/main.mcfunction",
+                  "range": {
+                    "start": 78,
+                    "end": 85
+                  }
+                }
+              ]
+            },
+            {
+              "generated": {
+                "start": 36,
+                "end": 40
+              },
+              "precision": "exact",
+              "sources": [
+                {
+                  "uri": "fixture:/src/data/demo/function/main.mcfunction",
+                  "range": {
+                    "start": 87,
+                    "end": 91
+                  }
+                }
+              ]
+            },
+            {
+              "generated": {
+                "start": 40,
+                "end": 44
+              },
+              "precision": "exact",
+              "sources": [
+                {
+                  "uri": "fixture:/src/data/demo/function/main.mcfunction",
+                  "range": {
+                    "start": 91,
+                    "end": 95
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "path": "data/demo/function/python.mcfunction",
+          "text": "say generated first\nsay generated second\nsay appended\n",
+          "mappings": [
+            {
+              "generated": {
+                "start": 0,
+                "end": 4
+              },
+              "precision": "approximate",
+              "sources": [
+                {
+                  "uri": "fixture:/generator.py",
+                  "range": {
+                    "start": 223,
+                    "end": 294
+                  }
+                },
+                {
+                  "uri": "fixture:/generator.py",
+                  "range": {
+                    "start": 320,
+                    "end": 382
+                  }
+                },
+                {
+                  "uri": "fixture:/generator.py",
+                  "range": {
+                    "start": 383,
+                    "end": 419
+                  }
+                }
+              ]
+            },
+            {
+              "generated": {
+                "start": 4,
+                "end": 19
+              },
+              "precision": "approximate",
+              "sources": [
+                {
+                  "uri": "fixture:/generator.py",
+                  "range": {
+                    "start": 223,
+                    "end": 294
+                  }
+                },
+                {
+                  "uri": "fixture:/generator.py",
+                  "range": {
+                    "start": 320,
+                    "end": 382
+                  }
+                },
+                {
+                  "uri": "fixture:/generator.py",
+                  "range": {
+                    "start": 383,
+                    "end": 419
+                  }
+                }
+              ]
+            },
+            {
+              "generated": {
+                "start": 20,
+                "end": 24
+              },
+              "precision": "approximate",
+              "sources": [
+                {
+                  "uri": "fixture:/generator.py",
+                  "range": {
+                    "start": 223,
+                    "end": 294
+                  }
+                },
+                {
+                  "uri": "fixture:/generator.py",
+                  "range": {
+                    "start": 320,
+                    "end": 382
+                  }
+                },
+                {
+                  "uri": "fixture:/generator.py",
+                  "range": {
+                    "start": 383,
+                    "end": 419
+                  }
+                }
+              ]
+            },
+            {
+              "generated": {
+                "start": 24,
+                "end": 40
+              },
+              "precision": "approximate",
+              "sources": [
+                {
+                  "uri": "fixture:/generator.py",
+                  "range": {
+                    "start": 223,
+                    "end": 294
+                  }
+                },
+                {
+                  "uri": "fixture:/generator.py",
+                  "range": {
+                    "start": 320,
+                    "end": 382
+                  }
+                },
+                {
+                  "uri": "fixture:/generator.py",
+                  "range": {
+                    "start": 383,
+                    "end": 419
+                  }
+                }
+              ]
+            },
+            {
+              "generated": {
+                "start": 41,
+                "end": 45
+              },
+              "precision": "approximate",
+              "sources": [
+                {
+                  "uri": "fixture:/generator.py",
+                  "range": {
+                    "start": 223,
+                    "end": 294
+                  }
+                },
+                {
+                  "uri": "fixture:/generator.py",
+                  "range": {
+                    "start": 320,
+                    "end": 382
+                  }
+                },
+                {
+                  "uri": "fixture:/generator.py",
+                  "range": {
+                    "start": 383,
+                    "end": 419
+                  }
+                }
+              ]
+            },
+            {
+              "generated": {
+                "start": 45,
+                "end": 53
+              },
+              "precision": "approximate",
+              "sources": [
+                {
+                  "uri": "fixture:/generator.py",
+                  "range": {
+                    "start": 223,
+                    "end": 294
+                  }
+                },
+                {
+                  "uri": "fixture:/generator.py",
+                  "range": {
+                    "start": 320,
+                    "end": 382
+                  }
+                },
+                {
+                  "uri": "fixture:/generator.py",
+                  "range": {
+                    "start": 383,
+                    "end": 419
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "pass": true,
+      "checks": [
+        "static analysis does not execute project code",
+        "multi-file imports",
+        "declarative macros",
+        "nested execute lowering",
+        "Python custom container and wrapper",
+        "Python append",
+        "AST provenance",
+        "exact UTF-16 and CRLF",
+        "multi-source navigation",
+        "ambiguous edit refusal",
+        "cached rebuild provenance",
+        "plugin failure and recovery"
+      ],
+      "repeatMappedSegments": 15
+    }
+  ]
+}

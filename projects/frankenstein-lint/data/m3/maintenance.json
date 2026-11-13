@@ -1,0 +1,16 @@
+{
+  "fixture": "new-data-only-resource-and-opaque-constraint-v1",
+  "target": "26.3",
+  "dataIdentity": "611e09f36f2a3fba06a3c9abcc4030bd8f337e473a8ac0a1a4ff59cc95fce91d",
+  "parserRevision": "owned-m3-1",
+  "modifiedEngineFiles": 0,
+  "checks": [
+    "field-completion",
+    "field-hover",
+    "reference-navigation",
+    "required-field",
+    "explicit-constraint-gap",
+    "unsafe-rename-refusal"
+  ],
+  "elapsedMs": 305.7817
+}

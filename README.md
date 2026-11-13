@@ -7,15 +7,16 @@
 ## 当前内容
 
 - [手部模型项目](projects/hand-models/README.md)：原始参考资源包与 26.2 移植实验。
+- [Frankenstein Lint](projects/frankenstein-lint/README.md)：复用 Spyglass／mcdoc 的 VS Code 数据包规范检查扩展。
 - [历史 pow 实现](archive/pow-implementation-2026-08-27/README.md)：历史实现及研究资料。
 - [项目模板](templates/README.md)：数据包、资源包、着色器、组合项目和网页。
 
 目录职责见 [PROJECT_LAYOUT.md](PROJECT_LAYOUT.md)，
 项目清单约定见 [project-manifest.md](docs/conventions/project-manifest.md)。
-项目开发约定见 [FCP 提案索引](docs/standards/fcp/fcp-0000-index.md)，按 PEP 形式维护；
-待讨论的规则和已确认的决定见 [问题与答复](docs/standards/fcp/questions.md)。
+项目开发约定见[数据包开发规范](docs/standards/README.md)，按记分板、函数、storage 等类型查阅，
+并区分通用协作规范和项目规范。
 
-用于辅助文档编写的 frank 写法见 [frank 文档表达式](docs/standards/frank/quickstart.md)。
+头文档和 `frank.txt` 配置的说明见 [frank](docs/standards/frank/README.md)。
 
 ## 构建入口
 

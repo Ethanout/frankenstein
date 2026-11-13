@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "reviewed": "2026-11-12",
+  "groups": [
+    { "codes": ["C1","C2"], "status": "partial", "mode": "diagnostic", "depends": ["command-captures","resource-index"], "evidence": ["test/analyzer.test.ts"], "limit": "仅直接命令名称及重复函数身份；属性修饰符、任意 SNBT 与公共名称文档未建模。" },
+    { "codes": ["C4","C19"], "status": "partial", "mode": "diagnostic", "depends": ["configuration"], "evidence": ["test/config.test.ts"], "limit": "只检查 world_entity 声明中的 UUID，未发现任意命令内 UUID。" },
+    { "codes": ["C12","C18"], "status": "partial", "mode": "diagnostic", "depends": ["configuration"], "evidence": ["test/configFiles.test.ts","test/analyzer.test.ts"], "limit": "版本格式、声明和识别方案；未验证公开 API 演进及整个项目的一致性。" },
+    { "codes": ["C13"], "status": "partial", "mode": "diagnostic", "depends": ["call-index","documentation"], "evidence": ["test/analyzer.test.ts"], "limit": "直接调用的 deprecated 提示；未证明保留时长。" },
+    { "codes": ["N2","N3","N4","N7","N9","N11","N13","N16","N17","N18","N19","N22","N24","N26","N27"], "status": "partial", "mode": "diagnostic", "depends": ["resource-index","command-captures"], "evidence": ["test/analyzer.test.ts"], "limit": "显式索引和有限引用模式；同名意义、复杂别名、完整回调、跨包标签合并和例外需人工判断。" },
+    { "codes": ["S1","S7","V2","V5","V6"], "status": "partial", "mode": "diagnostic", "depends": ["command-captures","configuration"], "evidence": ["test/analyzer.test.ts","test/commands.test.ts"], "limit": "显式 score/storage 和配置例外；动态路径、任意结构、S7 字段与角色重名尚未全部检查。" },
+    { "codes": ["V4","V7"], "status": "partial", "mode": "diagnostic", "depends": ["program-ir","call-summary"], "evidence": ["test/analyzer.test.ts","test/model.test.ts"], "limit": "有序显式事件和 compound-key 路径；未知效果阻断确定结论。尚无完整分支、别名、恢复值和运行时证明。" },
+    { "codes": ["D2","D3","D4"], "status": "implemented", "mode": "diagnostic", "depends": ["documentation","source-map"], "evidence": ["test/frank.test.ts"], "limit": "已识别头文档的标记、边界和非空标签；不把自然语言转换为契约。" },
+    { "codes": ["D6","D11","D12","D13","D14","D15"], "status": "partial", "mode": "diagnostic", "depends": ["documentation","command-captures"], "evidence": ["test/frank.test.ts","test/analyzer.test.ts"], "limit": "D6 仅前导斜杠；return 字面量和文档存在性；宏声明及有限上下文模式。未证明完整示例或所有出口。" },
+    { "codes": ["C3","C7","C10","N25","S4","S13","S16","D16"], "status": "planned", "mode": "diagnostic", "depends": ["structured-contracts","program-ir"], "evidence": [], "limit": "有自动检测资格，但尚未实现该编号的检查；C7 不能用补充接口清单替代公开文档。" },
+    { "codes": ["F1","F2","F3","F4","F5","F6","F7","F8","F9","F10","F11"], "status": "partial", "mode": "tool", "depends": ["configuration","project-loader"], "evidence": ["test/config.test.ts","test/configFiles.test.ts","test/analyzer.test.ts"], "limit": "作为配置工具行为实现并使用 CFG，不发 F 编号诊断；完整项目与支持格式仍有边界。" },
+    { "codes": ["F12"], "status": "partial", "mode": "tool", "depends": ["configuration","project-loader"], "evidence": ["test/config.test.ts","test/configFiles.test.ts"], "limit": "已解析、导入合并并保留 temp_tag 字面名称与完整匹配正则；尚未接入实体 tag 生命周期分析，不自动移除 tag。" },
+    { "codes": ["E1","E2","E3","E6","E8","E10"], "status": "partial", "mode": "tool", "depends": ["frank-parser","coverage"], "evidence": ["test/frank.test.ts","test/model.test.ts"], "limit": "语法、名称、有限类型与未检查信息；无数学求值、实际 NBT 状态核验或形式化证明。E3 尚未计算多行条件合取。" },
+    { "codes": ["E4","E5","E7","E9"], "status": "planned", "mode": "tool", "depends": ["typed-values","symbolic-engine"], "evidence": [], "limit": "尚未实现精确求值、目标整数机制、自定义类型执行和三值求值。" },
+    { "codes": ["C5","C6","C8","C9","C11","C14","C15","C16","C17","C20","C21","C22","C23","C24","C25","N1","N5","N6","N8","N10","N12","N14","N15","N20","N21","N23","N28","N29","N30","N31","N32","N33","N34","N35","N36","N37","S2","S3","S5","S6","S8","S9","S10","S11","S12","S14","S15","S17","S18","S19","S20","S21","S22","S23","S24","S25","V1","V3","V8","V9","V10","V11","V12","V13","V14","V15","V16","V17","V18","V19","V20","D1","D5","D7","D8","D9","D10","D17","D18","D19","D20"], "status": "manual", "mode": "human", "depends": ["human-review"], "evidence": [], "limit": "规范未授予该编号自动诊断资格；相关约定可参与索引或工具语义，不提升为自动违规。" }
+  ]
+}

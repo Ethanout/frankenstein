@@ -1,0 +1,25 @@
+{
+  "formatVersion": 1,
+  "recipeVersion": 2,
+  "independentExtractionDirectories": true,
+  "results": [
+    {
+      "version": "1.20.5",
+      "first": "4a573434b1d304c089d995add37fe82a5f562b095c017857ee022e80fff4661d",
+      "second": "4a573434b1d304c089d995add37fe82a5f562b095c017857ee022e80fff4661d",
+      "equal": true
+    },
+    {
+      "version": "1.21.11",
+      "first": "eaab43553208a18bad7f26dc45550112b609f30c539406e207d3120c2bfcfdfe",
+      "second": "eaab43553208a18bad7f26dc45550112b609f30c539406e207d3120c2bfcfdfe",
+      "equal": true
+    },
+    {
+      "version": "26.3",
+      "first": "9ba6dede452875b57adca2c97c2b76f7b2b3dfde061c75a7fe8996b7a3d16002",
+      "second": "9ba6dede452875b57adca2c97c2b76f7b2b3dfde061c75a7fe8996b7a3d16002",
+      "equal": true
+    }
+  ]
+}

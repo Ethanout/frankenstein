@@ -1,0 +1,153 @@
+{
+  "dialect.parameterOrder": { "en": "Invalid parameter order or default in this Bolt signature.", "zh-cn": "此 Bolt 签名中的参数顺序或默认值不合法。" },
+  "dialect.parameterMarker": { "en": "Invalid positional or variadic marker in this Bolt signature.", "zh-cn": "此 Bolt 签名中的仅位置标记或可变参数标记不合法。" },
+  "dialect.macroPattern": { "en": "Expected a literal macro match, name=parser with optional JSON properties, or a final (stream) procedural marker.", "zh-cn": "宏匹配需要字面量、名称=解析器及可选的 JSON 属性，或位于末尾的 (stream) 过程宏标记。" },
+  "dialect.decorators": { "en": "Decorator expressions are parsed but never imported or executed by static editing.", "zh-cn": "已解析装饰器表达式；静态编辑不会导入或执行装饰器。" },
+  "dialect.signature": { "en": "Declaration names and parameters are retained; full annotation, default-value and inheritance constraints are not yet validated.", "zh-cn": "已保留声明名称与参数；完整的注解、默认值和继承约束尚未校验。" },
+  "dialect.pythonEffects": { "en": "Python generation is not executed; extracted source commands do not prove generated command effects or execution order.", "zh-cn": "未执行 Python 生成流程；提取的源码命令不能证明生成命令的效果或执行顺序。" },
+  "dialect.nestedBody": { "en": "The nested command body is supplied by the child block.", "zh-cn": "嵌套命令体由子代码块提供。" },
+  "dialect.sourceBudget": {
+    "en": "Source exceeds the 2 MiB analysis budget.",
+    "zh-cn": "源码超出 2 MiB 分析预算。"
+  },
+  "dialect.tokenBudget": {
+    "en": "Bolt token budget exceeded.",
+    "zh-cn": "Bolt 词法标记数量超出分析预算。"
+  },
+  "dialect.expectedExpression": {
+    "en": "Expected an expression.",
+    "zh-cn": "需要表达式。"
+  },
+  "dialect.expressionBoundary": {
+    "en": "Expression contains a comprehension, lambda or exceeds its parser budget.",
+    "zh-cn": "表达式包含尚未建模的推导式或 lambda，或已超出解析预算。"
+  },
+  "dialect.trailingExpression": {
+    "en": "Unexpected trailing expression input.",
+    "zh-cn": "表达式后存在多余内容。"
+  },
+  "dialect.indentation": {
+    "en": "Inconsistent or unexpected indentation.",
+    "zh-cn": "缩进不一致或出现在不允许的位置。"
+  },
+  "dialect.blockColon": {
+    "en": "Expected : at the end of the block header.",
+    "zh-cn": "代码块头部末尾需要冒号。"
+  },
+  "dialect.blockBody": {
+    "en": "Expected an indented body.",
+    "zh-cn": "需要缩进的代码块内容。"
+  },
+  "dialect.nestedCommand": {
+    "en": "Nested command lowering is not yet modeled for this command.",
+    "zh-cn": "尚未建模该命令的嵌套降级规则。"
+  },
+  "dialect.boltHole": {
+    "en": "Bolt interpolation requires a runtime value.",
+    "zh-cn": "Bolt 插值需要构建时的值。"
+  },
+  "dialect.declarationName": {
+    "en": "Expected a declaration name.",
+    "zh-cn": "需要声明名称。"
+  },
+  "dialect.parameters": {
+    "en": "Expected a parenthesized parameter list.",
+    "zh-cn": "需要用圆括号包围的参数列表。"
+  },
+  "dialect.importTarget": {
+    "en": "Expected an import target.",
+    "zh-cn": "需要导入目标。"
+  },
+  "dialect.imports": {
+    "en": "Imported module exports and procedural macros are not executed by static analysis.",
+    "zh-cn": "静态分析不执行导入模块或过程宏。"
+  },
+  "dialect.forHeader": {
+    "en": "Expected for <target> in <expression>.",
+    "zh-cn": "需要 for <目标> in <表达式>。"
+  },
+  "dialect.contextBindings": {
+    "en": "Context managers and exception bindings require additional static semantics.",
+    "zh-cn": "上下文管理器和异常绑定的静态语义尚未建模。"
+  },
+  "dialect.macroName": {
+    "en": "Expected a macro name.",
+    "zh-cn": "需要宏名称。"
+  },
+  "dialect.macroSignature": {
+    "en": "Macro signatures are retained for navigation; custom argument expansion and procedural macros require a build.",
+    "zh-cn": "宏签名可用于导航；自定义参数展开和过程宏需要主动构建。"
+  },
+  "dialect.memo": {
+    "en": "Memo syntax is retained; cache invalidation and generated output require a build.",
+    "zh-cn": "已保留 memo 语法；缓存失效和生成内容需要主动构建。"
+  },
+  "dialect.compilerProfile": {
+    "en": "This construct requires an explicit compiler language profile.",
+    "zh-cn": "该语法需要明确的编译器语言能力描述。"
+  },
+  "dialect.macroInvocation": {
+    "en": "A declared macro invocation requires argument expansion; it is not a vanilla command.",
+    "zh-cn": "已声明的宏调用需要展开参数，不能按原版命令检查。"
+  },
+  "dialect.trailingStatement": {
+    "en": "Unexpected trailing statement input.",
+    "zh-cn": "语句后存在多余内容。"
+  },
+  "dialect.pluginBlock": {
+    "en": "A plugin-defined block requires an explicit dialect capability.",
+    "zh-cn": "插件定义的代码块需要明确的方言能力描述。"
+  },
+  "dialect.unclosedString": {
+    "en": "Unclosed string literal.",
+    "zh-cn": "字符串字面量未闭合。"
+  },
+  "dialect.boltEffects": {
+    "en": "Bolt generation and control flow are not executed; source order is not a proof of generated command effects.",
+    "zh-cn": "未执行 Bolt 生成流程或控制流；源码顺序不能证明生成命令的效果。"
+  },
+  "dialect.selectTarget": {
+    "en": "Select an exact Minecraft target to check embedded commands.",
+    "zh-cn": "请选择确切的 Minecraft 目标版本，以检查嵌入命令。"
+  },
+  "dialect.expressionHole": {
+    "en": "bolt-expressions source conversion requires a runtime value; later command boundaries are unknown.",
+    "zh-cn": "bolt-expressions 的来源转换需要构建时的值；后续命令边界未知。"
+  },
+  "dialect.pythonHole": {
+    "en": "Python interpolation or unsupported string escape.",
+    "zh-cn": "Python 插值或尚不支持的字符串转义。"
+  },
+  "dialect.incompletePythonString": {
+    "en": "Incomplete Python string literal.",
+    "zh-cn": "Python 字符串字面量不完整。"
+  },
+  "dialect.pythonExtraction": {
+    "en": "Static Beet Python extraction covers recognized Function containers; custom wrappers and generated resources require an explicit build.",
+    "zh-cn": "Beet Python 静态提取仅覆盖已识别的 Function 容器；自定义封装和生成资源需要主动构建。"
+  },
+  "dialect.dynamicContainer": {
+    "en": "Function contents are dynamic or use an unsupported container.",
+    "zh-cn": "Function 内容是动态的，或使用尚不支持的容器。"
+  },
+  "dialect.pythonDepth": {
+    "en": "Python scope depth exceeds the analysis budget.",
+    "zh-cn": "Python 作用域深度超出分析预算。"
+  },
+  "dialect.pythonTraversal": {
+    "en": "Python traversal exceeds the analysis budget.",
+    "zh-cn": "Python 语法遍历超出分析预算。"
+  },
+  "dialect.expectedToken": {
+    "en": "Expected {token}.",
+    "zh-cn": "需要 {token}。"
+  },
+  "dialect.unexpectedToken": {
+    "en": "Unexpected token {token}.",
+    "zh-cn": "当前位置不允许出现 {token}。"
+  },
+  "dialect.attributeName": {
+    "en": "Expected an attribute name.",
+    "zh-cn": "需要属性名称。"
+  }
+}

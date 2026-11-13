@@ -1,0 +1,20 @@
+{
+  "formatVersion": 1,
+  "results": [
+    {
+      "version": "1.20.5",
+      "identity": "704a1d3707cb1af46f868b563a1a46c57929b8d4c69929967079686e7b32d01c",
+      "matched": true
+    },
+    {
+      "version": "1.21.11",
+      "identity": "890d0541846da27e0c08801fc7cc74ec7c180674cdc506754397bd22197e800b",
+      "matched": true
+    },
+    {
+      "version": "26.3",
+      "identity": "e1b5eda3f98a386f4471ef596ef828eed525c624929d17b813fb5e6b8d6be0f6",
+      "matched": true
+    }
+  ]
+}

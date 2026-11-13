@@ -7,6 +7,8 @@
 - **检测**：数字表示 1–3 级中的起报等级，`—` 表示人工核对。0 级对违反“必须／不得”或偏离“应该／不应”的情况仅提供建议。等级见[配置文件](../frank/config/README.md#检查等级)。
 - 编号只用于引用和诊断，发布后不再用于另一条规则。
 
+1 级关注基本语法、命名冲突、跨包越界使用和临时值误用；2 级检查项目内的命名、数据布局与调用约定；3 级检查目录组织和更完整的接口文档。起报等级只决定何时报告，不改变条文的要求强度。
+
 ## C · 通用规范
 
 | 编号 | 用语 | 规则 | 检测 | 讲解 |
@@ -14,7 +16,7 @@
 | C1 | 必须 | 自建的记分板、实体 tag、storage、bossbar、队伍、属性修饰符等名称带本包命名空间；自定义 NBT 放在属于本包的键下。公共库不带前缀的公共名称（如 `int`、`res`）须在接口文档中登记，未登记的给出警告。 | 1 | [命名](../general/naming-basics.md) |
 | C2 | 应该 | 名称用小写蛇形，层级之间用点号；资源位置的冒号和斜杠按游戏语法保留。 | 2 | [命名](../general/naming-basics.md) |
 | C3 | 必须 | 写明包占用的常加载区块、固定 UUID、工作实体、工作坐标和修改的游戏规则。 | 2 | [世界资源](../general/runtime.md) |
-| C4 | 应该 | 手写固定 UUID 第三段的首位不为 `4`。 | 2 | [世界资源](../general/runtime.md) |
+| C4 | 应该 | 手写固定 UUID 第三段的首位不为 `4`。 | 3 | [世界资源](../general/runtime.md) |
 | C5 | 必须 | 在包文档中列出公开接口的类型、路径和用途；函数说明直接调用或框架回调，其他资源说明使用条件。 | — | [协作](../general/collaboration.md) |
 | C6 | 必须 | 公开接口说明：执行者和位置要求（没有则写“无要求”）、输入位置及类型、单位或倍率、输出位置、会改写的数据和重要副作用；有回调时说明可读数据的位置和有效期。 | — | [协作](../general/collaboration.md)、[回调变量](../backend/hard/contracts.md#回调中的变量) |
 | C7 | 不得 | 调用其他包未公开的函数、使用其未公开的资源，或读写其接口说明以外的数据。 | 1 | [协作](../general/collaboration.md) |
@@ -22,13 +24,13 @@
 | C9 | 必须 | 临时数据不跨 tick 使用；跨 tick 数据放在自己的命名空间并按约定维护。 | — | [协作](../general/collaboration.md) |
 | C10 | 应该 | 初始化通过 `#minecraft:load` 或 Lantern Load 进入，并能安全重复 `/reload`；采用其他方式时在包文档中写明。 | 2 | [世界资源](../general/runtime.md) |
 | C11 | 必须 | 在包文档中写明支持的 Minecraft 版本和依赖的包。 | — | [协作](../general/collaboration.md) |
-| C12 | 必须 | 包版本写成 `主.次.修订`；使用 `frank.txt` 时，用 `version` 声明。公开接口删除或改变时升主版本，新增接口或可选输入时升次版本，仅修问题时升修订。使用范围为已发布的公开接口，内部函数和 `0.x` 可自行调整。 | 2 | [协作](../general/collaboration.md) |
-| C13 | 应该 | 删除公开接口前先标记弃用，写明替代接口和预计删除版本，至少保留一个次版本；头文档可用 `@deprecated`。 | 2 | [协作](../general/collaboration.md) |
+| C12 | 必须 | 包版本写成 `主.次.修订`；使用 `frank.txt` 时，用 `version` 声明。公开接口删除或改变时升主版本，新增接口或可选输入时升次版本，仅修问题时升修订。使用范围为已发布的公开接口，内部函数和 `0.x` 可自行调整。 | 3 | [协作](../general/collaboration.md) |
+| C13 | 应该 | 删除公开接口前先标记弃用，写明替代接口和预计删除版本，至少保留一个次版本；头文档可用 `@deprecated`。 | 3 | [协作](../general/collaboration.md) |
 | C14 | 应该 | 提供卸载入口，清理本包创建的记分板、storage、常加载区块、实体、队伍和 bossbar，并在包文档中列出该入口；共用世界实体由提供它的库清理。 | — | [协作](../general/collaboration.md)、[队伍和 bossbar](../frontend/team-bossbar.md#有效期与清理) |
 | C15 | 应该 | 包更新后，由包自己迁移存档中的旧数据。 | — | [协作](../general/collaboration.md) |
 | C16 | 应该 | 数据包创建的实体加 `smithed.entity`；不希望其他包修改的实体再加 `smithed.strict`。 | — | [实体 tag](../frontend/entity-tags.md) |
 | C17 | 不得 | 修改其他包带 `smithed.strict` 的实体。 | — | [实体 tag](../frontend/entity-tags.md) |
-| C18 | 必须 | 同一项目使用一致的封装接口识别规则，通过 `frank.txt` 的 `import` 或 `api use` 引入。可选内置方案、规则文件或 `re(...)` 文件夹匹配，具体写法见检查配置。 | 1 | [封装接口检查配置](../frank/config/README.md#封装接口检查配置) |
+| C18 | 必须 | 同一项目使用一致的封装接口识别规则，通过 `frank.txt` 的 `import` 或 `api use` 引入。可选内置方案、规则文件或 `re(...)` 文件夹匹配，具体写法见检查配置。 | 2 | [封装接口检查配置](../frank/config/README.md#封装接口检查配置) |
 | C19 | 应该 | 手写固定 UUID 使用项目自己的前缀，并用 `uuid_prefix` 声明；不同项目用不同前缀。 | 2 | [世界资源](../general/runtime.md) |
 | C20 | 应该 | 玩家看到的文本使用翻译组件，翻译键以命名空间开头；1.19.4+ 写 `fallback`。 | — | [世界资源](../general/runtime.md) |
 | C21 | 应该 | 调试信息只发给带 `<module>.debug` tag 的玩家。 | — | [世界资源](../general/runtime.md) |
@@ -42,32 +44,32 @@
 | 编号 | 用语 | 规则 | 检测 | 讲解 |
 | --- | --- | --- | --- | --- |
 | N1 | 应该 | 含义明确时用简短名称，有歧义时用更完整的名称。 | — | [命名](../general/naming-basics.md) |
-| N2 | 必须 | 字段名的各个组成部分和方法名只用小写字母、数字、下划线；表示继承时，用点号连接字段名各部分。 | 1 | [命名](../general/naming-basics.md) |
+| N2 | 必须 | 字段名的各个组成部分和方法名只用小写字母、数字、下划线；表示继承时，用点号连接字段名各部分。 | 2 | [命名](../general/naming-basics.md) |
 | N3 | 必须 | 本包定义的实体 tag 等于命名空间，或以 `<module>.` 开头；由资源位置构造时把 `:`、`/` 换成 `.`。 | 1 | [实体 tag](../frontend/entity-tags.md) |
 | N4 | 不得 | 路径和命名空间组成的名称，在把 `:`、`/` 换成 `.` 后，不能与含义或归属不同的名称重名。例如，`a:b/c` 与 `a.b:c` 都会变成 `a.b.c`。 | 1 | [字段](../general/fields.md) |
 | N5 | 应该 | 主包命名空间用项目名，附属包用 `<项目>.<包名>`。 | — | [命名](../general/naming-basics.md) |
 | N6 | 应该 | 函数按“字段／方法／中间过程”组织，继承字段用点号连接。 | — | [函数](../backend/hard/functions.md) |
-| N7 | 必须 | 同一个项目统一一种方法入口：同名文件 `class/method.mcfunction`，或空名文件 `class/method/.mcfunction`（调用时保留末尾 `/`）。 | 1 | [函数](../backend/hard/functions.md) |
+| N7 | 必须 | 同一个项目统一一种方法入口：同名文件 `class/method.mcfunction`，或空名文件 `class/method/.mcfunction`（调用时保留末尾 `/`）。 | 3 | [函数](../backend/hard/functions.md) |
 | N8 | 应该 | 中间过程按功能命名。 | — | [函数](../backend/hard/functions.md) |
-| N9 | 不应 | 方法不应使用第四层。若第三层中内部实现几乎相同的重复文件超过三个，且已影响阅读，可以例外。层数只按斜杠计，命名空间和点号不计；生成器和大型模块按规模组织。 | 2 | [函数](../backend/hard/functions.md) |
+| N9 | 不应 | 方法不应使用第四层。若第三层中内部实现几乎相同的重复文件超过三个，且已影响阅读，可以例外。层数只按斜杠计，命名空间和点号不计；生成器和大型模块按规模组织。 | 3 | [函数](../backend/hard/functions.md) |
 | N10 | 应该 | 方法名写明修改的数据，可用 `modify_<target>`、`<source>_to_<target>`；省略时不能产生歧义。 | — | [函数](../backend/hard/functions.md) |
-| N11 | 必须 | 同一字段内，去掉 `__` 标记后同名的方法不得表示不同功能；互为别名时返回值、执行结果和副作用等价。 | 1 | [函数](../backend/hard/functions.md) |
+| N11 | 必须 | 同一字段内，去掉 `__` 标记后同名的方法不得表示不同功能；互为别名时返回值、执行结果和副作用等价。 | 2 | [函数](../backend/hard/functions.md) |
 | N12 | 应该 | 由游戏机制、函数标签或手动入口调用的自动方法写成 `__<name>__`。 | — | [函数](../backend/hard/functions.md) |
-| N13 | 必须 | 中间过程只供所属方法及该方法的其他中间过程调用。 | 1 | [函数](../backend/hard/functions.md) |
+| N13 | 必须 | 中间过程只供所属方法及该方法的其他中间过程调用。 | 2 | [函数](../backend/hard/functions.md) |
 | N14 | 必须 | 私有方法以 `__` 开头，自动方法另按自身规则识别；单个 `_` 不表示私有。 | — | [函数](../backend/hard/functions.md#私有方法) |
 | N15 | 应该 | 多个方法共用的中间过程提取为字段内的私有方法。 | — | [函数](../backend/hard/functions.md) |
 | N16 | 不得 | 在类外调用该类的私有方法；子类可以调用父类的私有方法。 | 2 | [函数](../backend/hard/functions.md#私有方法) |
-| N17 | 应该 | 函数标签形式的封装接口只封装一个公开方法时，与方法使用相同的命名空间和路径；组合多个公开方法时，按整体功能命名。 | 2 | [函数](../backend/hard/functions.md#封装接口) |
+| N17 | 应该 | 函数标签形式的封装接口只封装一个公开方法时，与方法使用相同的命名空间和路径；组合多个公开方法时，按整体功能命名。 | 3 | [函数](../backend/hard/functions.md#封装接口) |
 | N18 | 不得 | 往其他包的封装接口标签中添加函数；只有 `#<module>:<class>/__<name>__` 形式的事件或钩子标签允许外部登记。 | 1 | [函数](../backend/hard/functions.md) |
 | N19 | 应该 | 数据包资源按 `<module>:<class>/<name>` 组织。 | 2 | [资源规则](../backend/hard/README.md#命名与调用范围) |
 | N20 | 必须 | 封装接口校验输入，保证输入符合所调用方法的要求。 | — | [函数](../backend/hard/functions.md#封装接口) |
 | N21 | 应该 | 多个封装接口共用的输入处理提取为私有方法。 | — | [函数](../backend/hard/functions.md) |
 | N22 | 应该 | 资源触发的函数沿用资源的字段名和事件名，以 `__<name>__` 标记；已有双下划线时不重复添加。触发多个函数时，把它们放在对应自动方法的目录中。 | 2 | [带回调的资源](../backend/hard/callbacks.md#被触发的函数) |
 | N23 | 必须 | `__new__`、`__del__`、`__del_all__`、`__set__`、`__clear__` 只用于惯例规定的用途：创建实例、删除 `@s` 实例、删除全部实例、让 `@s` 成为实例、让 `@s` 不再是实例。 | — | [函数](../backend/hard/functions.md) |
-| N24 | 不得 | 出现没有所属入口的中间过程。按命名空间 ID 查找入口，入口可以来自任意资源类型；资源触发的自动方法按 N22 对应入口。 | 1 | [函数](../backend/hard/functions.md#中间过程)、[资源规则](../backend/hard/README.md#命名与调用范围) |
-| N25 | 应该 | 中间过程再拆分时，用 `_` 或 `.` 把新名称接在原过程名后，放在同一层。 | 2 | [函数](../backend/hard/functions.md) |
-| N26 | 应该 | 每个字段的方法不超过 12 个。 | 2 | [函数](../backend/hard/functions.md) |
-| N27 | 应该 | 向 tick 或初始化标签登记入口时，只登记根目录的 `<module>:__tick__` 或 `<module>:__load__`，再由它调用各类的自动方法。初始化方式按 C10 选择。 | 2 | [函数](../backend/hard/functions.md#load-和-tick)、[初始化](../general/runtime.md#初始化) |
+| N24 | 不得 | 出现没有所属入口的中间过程。按命名空间 ID 查找入口，入口可以来自任意资源类型；资源触发的自动方法按 N22 对应入口。 | 2 | [函数](../backend/hard/functions.md#中间过程)、[资源规则](../backend/hard/README.md#命名与调用范围) |
+| N25 | 应该 | 中间过程再拆分时，用 `_` 或 `.` 把新名称接在原过程名后，放在同一层。 | 3 | [函数](../backend/hard/functions.md) |
+| N26 | 应该 | 每个字段的方法不超过 12 个。 | 3 | [函数](../backend/hard/functions.md) |
+| N27 | 应该 | 向 tick 或初始化标签登记入口时，只登记根目录的 `<module>:__tick__` 或 `<module>:__load__`，再由它调用各类的自动方法。初始化方式按 C10 选择。 | 3 | [函数](../backend/hard/functions.md#load-和-tick)、[初始化](../general/runtime.md#初始化) |
 | N28 | 必须 | 所有资源的命名、调用和引用范围只按命名空间 ID 判定，统一遵循函数规则；资源类型目录不参与判定。入口与中间过程可以分属不同资源类型。 | — | [资源规则](../backend/hard/README.md#命名与调用范围) |
 | N29 | 可以 | 带引用的文件进行穷举时，不受目录嵌套层数限制；公开、私有和中间过程的引用范围保持不变。 | — | [穷举文件](../backend/hard/README.md#穷举文件) |
 | N30 | 不得 | 资源标签的 ID 路径超过三层。层数按 `/` 计算，命名空间和 `tags/类型/` 不计入。 | — | [资源标签](../backend/hard/resource-tags.md#文件与使用) |
@@ -83,10 +85,10 @@
 
 | 编号 | 用语 | 规则 | 检测 | 讲解 |
 | --- | --- | --- | --- | --- |
-| S1 | 必须 | storage 写成 `<module>:<角色> <class>.<项>`，完整字段名包含继承部分。 | 1 | [storage](../backend/soft/storage.md) |
+| S1 | 必须 | storage 写成 `<module>:<角色> <class>.<项>`，完整字段名包含继承部分。 | 2 | [storage](../backend/soft/storage.md) |
 | S2 | 应该 | 同一数据采用不同存储形式时，保留模块、字段和数据项的全名。 | — | [字段](../general/fields.md) |
 | S3 | 应该 | 字段的接口数据由该字段的方法管理，其他字段通过接口方法使用。 | — | [字段](../general/fields.md) |
-| S4 | 必须 | storage 接口的输入输出放在 `<module>:io <class>`；分数接口用 `score <class>.<项> <module>`。 | 1 | [storage](../backend/soft/storage.md) |
+| S4 | 必须 | storage 接口的输入输出放在 `<module>:io <class>`；分数接口用 `score <class>.<项> <module>`。 | 2 | [storage](../backend/soft/storage.md) |
 | S5 | 必须 | 同一字段下，一个名称只表示属性或继承类型中的一种。 | — | [字段](../general/fields.md) |
 | S6 | 应该 | 对象的部分数据用属性表示，更具体的类型用继承表示。 | — | [字段](../general/fields.md) |
 | S7 | 应该 | 优先使用内置角色 `io`、`temp`、`data`、`ins`、`stat`；其他角色用 `special` 声明；字段名不与角色同名。 | 2 | [storage](../backend/soft/storage.md) |
@@ -95,7 +97,7 @@
 | S10 | 应该 | 同一数据换位置保存时含义保持一致；类型、单位或倍率不同时写明换算规则。 | — | [字段](../general/fields.md) |
 | S11 | 应该 | NBT 路径冲突时，把数据放到不同子路径（如 `value`、`default`），自定名称写进布局说明。 | — | [storage](../backend/soft/storage.md) |
 | S12 | 应该 | 没有实际冲突时用短路径，不预先增加 `value`、`default`。 | — | [storage](../backend/soft/storage.md) |
-| S13 | 应该 | 自定义 NBT 按层级嵌套，不用平铺键。 | 2 | [NBT](../frontend/nbt.md) |
+| S13 | 应该 | 自定义 NBT 按层级嵌套，不用平铺键。 | 3 | [NBT](../frontend/nbt.md) |
 | S14 | 应该 | 多实体对象中，乘客的 tag 用根实体字段的继承名称。 | — | [实体 tag](../frontend/entity-tags.md) |
 | S15 | 应该 | 前置类工具包除了接口承诺的操作，不改变玩家的普通实体、方块和物品；工作实体、寄存器方块、常加载区块写明范围和清理责任。 | — | [世界资源](../general/runtime.md) |
 | S16 | 应该 | 回调期间可读的数据放在提供它们的字段的 `<module>:io <class>` 或假玩家接口位置，并说明含义和有效期。 | 2 | [回调变量](../backend/hard/contracts.md#回调中的变量) |
@@ -114,11 +116,11 @@
 | 编号 | 用语 | 规则 | 检测 | 讲解 |
 | --- | --- | --- | --- | --- |
 | V1 | 应该 | 字段 `xx` 的接口变量 `yy` 命名为 `xx.yy`；字段自身的值直接用字段名。 | — | [假玩家分数](../backend/soft/scoreboard.md) |
-| V2 | 必须 | 类内变量写成 `<class>.__<name>`，只供本字段的方法及其中间过程直接使用；子类通过父类方法使用。 | 1 | [假玩家分数](../backend/soft/scoreboard.md) |
+| V2 | 必须 | 类内变量写成 `<class>.__<name>`，只供本字段的方法及其中间过程直接使用；子类通过父类方法使用。 | 2 | [假玩家分数](../backend/soft/scoreboard.md) |
 | V3 | 必须 | 跨 tick 保存的后台假玩家分数写成 `<class>.__<name>__`；没有字段归属的写成 `__<name>__`。只约束假玩家分数。 | — | [假玩家分数](../backend/soft/scoreboard.md) |
 | V4 | 必须 | `#` 开头且不是数字常量的假名是临时变量，不得用于跨方法共享值。 | 1 | [假玩家分数](../backend/soft/scoreboard.md) |
-| V5 | 必须 | 一个模块的假玩家变量和常量放在与命名空间同名的记分板上；`frank.txt` 声明的 `const`、`trigger`、`extern` 除外。 | 1 | [假玩家分数](../backend/soft/scoreboard.md) |
-| V6 | 必须 | 在模块同名记分板上，数字常量的假名就是它的数值，可带 `#`。 | 1 | [假玩家分数](../backend/soft/scoreboard.md) |
+| V5 | 必须 | 一个模块的假玩家变量和常量放在与命名空间同名的记分板上；`frank.txt` 声明的 `const`、`trigger`、`extern` 除外。 | 2 | [假玩家分数](../backend/soft/scoreboard.md) |
+| V6 | 必须 | 在模块同名记分板上，数字常量的假名就是它的数值，可带 `#`。 | 2 | [假玩家分数](../backend/soft/scoreboard.md) |
 | V7 | 必须 | 调用其他方法后，调用前的 `#a` 类临时分数和 `<module>:temp <class>` 中的数据失效；同类私有方法和本方法的中间过程除外；`##a` 调用任意函数后失效。读取数值提供器不使临时变量失效。 | 1 | [函数](../backend/hard/functions.md)、[数值提供器](../backend/hard/resources.md#数值提供器number-provider) |
 | V8 | 必须 | 跨方法输入用接口变量传递；不把调用者的 `#a`、`##a` 当作输入。 | — | [函数](../backend/hard/functions.md) |
 | V9 | 应该 | 方法之间优先通过接口文档写明的数据传值。 | — | [函数](../backend/hard/functions.md) |
@@ -141,19 +143,19 @@
 | D1 | 必须 | 作为接口供人调用的函数要有头文档。 | — | [头文档](../frank/header/README.md) |
 | D2 | 必须 | 头文档以 `#> ` 开头，后面的函数名可省略。 | 1 | [头文档](../frank/header/README.md) |
 | D3 | 必须 | 头文档每行以 `#` 开头，文档内空行写成单独的 `#`；真正的空行或命令行结束头文档。 | 1 | [头文档](../frank/header/README.md) |
-| D4 | 必须 | 每个标签下有内容，只有空格或 `#` 不算。 | 1 | [头文档](../frank/header/README.md) |
+| D4 | 必须 | 每个标签下有内容，只有空格或 `#` 不算。 | 2 | [头文档](../frank/header/README.md) |
 | D5 | 应该 | 文档写到够用即可。 | — | [头文档](../frank/header/README.md) |
 | D6 | 必须 | `@usage` 填写可直接运行的 mcfunction 命令。 | 1 | [头文档](../frank/header/README.md) |
 | D7 | 必须 | 输入默认只读；会修改输入时在文档中说明。 | — | [头文档](../frank/header/README.md) |
 | D8 | 应该 | 对外接口按需说明数据结构、执行条件、返回结果和重要副作用。 | — | [头文档](../frank/header/README.md) |
 | D9 | 应该 | `@input`、`@output`、`@limitation` 中的伪代码优先用 frank。 | — | [头文档](../frank/header/README.md) |
 | D10 | 必须 | 数据位置在 `@input`、`@limitation` 中读调用前的值，在 `@output`、`@side_effect` 中读调用后的值。名称保留定义时的值，先定义后使用，同一片段中只定义一次。 | — | [头文档](../frank/header/README.md) |
-| D11 | 应该 | 返回值用 `return(...)` 写在 `@output` 中。 | 2 | [返回值](../backend/hard/contracts.md#返回值) |
+| D11 | 应该 | 返回值用 `return(...)` 写在 `@output` 中。 | 3 | [返回值](../backend/hard/contracts.md#返回值) |
 | D12 | 必须 | 写了 `return(int)`、`return(bool)` 的函数，所有正常出口都返回对应类型的值。 | 2 | [返回值](../backend/hard/contracts.md#返回值) |
-| D13 | 必须 | 宏参数写在 `@input` 中，形如 `macro(a, b)`，参数名用小写蛇形。 | 2 | [宏](../backend/hard/contracts.md#宏) |
-| D14 | 必须 | 函数内部用宏拼出命令时，在 `@output` 或 `@side_effect` 中用 frank 写明宏影响的范围。 | 2 | [宏](../backend/hard/contracts.md#宏) |
+| D13 | 必须 | 宏参数写在 `@input` 中，形如 `macro(a, b)`，参数名用小写蛇形。 | 3 | [宏](../backend/hard/contracts.md#宏) |
+| D14 | 必须 | 函数内部用宏拼出命令时，在 `@output` 或 `@side_effect` 中用 frank 写明宏影响的范围。 | 3 | [宏](../backend/hard/contracts.md#宏) |
 | D15 | 必须 | 接口要求或改变回调的执行上下文时，在 `@side_effect` 中用 `context(...)` 写明。 | 3 | [执行上下文](../backend/hard/contracts.md#执行上下文) |
-| D16 | 应该 | 必填宏参数直接传入，可选参数放进 `with`。 | 2 | [宏](../backend/hard/contracts.md#宏) |
+| D16 | 应该 | 必填宏参数直接传入，可选参数放进 `with`。 | 3 | [宏](../backend/hard/contracts.md#宏) |
 | D17 | 可以 | 省略头文档正文，或按需选用、调整文档标签的顺序，也可以添加自定义标签；写出的标签仍须符合 D4。 | — | [文档标签](../frank/header/README.md#文档标签)、[写多少](../frank/header/README.md#写多少) |
 | D18 | 应该 | 头文档在 `#` 后首级缩进 3 个空格，每深一级增加 4 个空格。 | — | [头文档](../frank/header/README.md#头文档) |
 | D19 | 不得 | 对声明为 `return(void)` 的接口，用 `execute store result` 读取返回值。 | — | [返回值](../backend/hard/contracts.md#返回值) |

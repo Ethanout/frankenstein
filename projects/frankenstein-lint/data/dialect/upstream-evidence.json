@@ -1,0 +1,1473 @@
+{
+  "formatVersion": 1,
+  "purpose": "Controlled historical Bolt language/API fixtures; not target-version certification.",
+  "results": [
+    {
+      "packages": {
+        "beet": "0.121.2",
+        "mecha": "0.107.0",
+        "bolt": "0.53.0"
+      },
+      "target": "1.20",
+      "cases": [
+        {
+          "id": "literal",
+          "source": "say hello\n",
+          "expected": "say hello\n",
+          "parseOnly": false,
+          "rejected": false,
+          "pass": true,
+          "accepted": true,
+          "nodes": 4,
+          "interpolations": [],
+          "output": "say hello\n",
+          "modules": 1,
+          "packages": {
+            "beet": "0.121.2",
+            "mecha": "0.107.0",
+            "bolt": "0.53.0"
+          }
+        },
+        {
+          "id": "loop",
+          "source": "for i in range(3):\n    say hello\n",
+          "expected": "say hello\nsay hello\nsay hello\n",
+          "parseOnly": false,
+          "rejected": false,
+          "pass": true,
+          "accepted": true,
+          "nodes": 10,
+          "interpolations": [],
+          "output": "say hello\nsay hello\nsay hello\n",
+          "modules": 1,
+          "packages": {
+            "beet": "0.121.2",
+            "mecha": "0.107.0",
+            "bolt": "0.53.0"
+          }
+        },
+        {
+          "id": "function",
+          "source": "def greet(name):\n    say name\ngreet(\"hello\")\n",
+          "expected": "say hello\n",
+          "parseOnly": false,
+          "rejected": false,
+          "pass": true,
+          "accepted": true,
+          "nodes": 12,
+          "interpolations": [
+            {
+              "converter": "message",
+              "start": 25,
+              "end": 29
+            }
+          ],
+          "output": "say hello\n",
+          "modules": 1,
+          "packages": {
+            "beet": "0.121.2",
+            "mecha": "0.107.0",
+            "bolt": "0.53.0"
+          }
+        },
+        {
+          "id": "interpolation",
+          "source": "name = \"hello\"\nsay name\n",
+          "expected": "say hello\n",
+          "parseOnly": false,
+          "rejected": false,
+          "pass": true,
+          "accepted": true,
+          "nodes": 8,
+          "interpolations": [
+            {
+              "converter": "message",
+              "start": 19,
+              "end": 23
+            }
+          ],
+          "output": "say hello\n",
+          "modules": 1,
+          "packages": {
+            "beet": "0.121.2",
+            "mecha": "0.107.0",
+            "bolt": "0.53.0"
+          }
+        },
+        {
+          "id": "execute-block",
+          "source": "execute as @s:\n    say hello\n",
+          "parseOnly": true,
+          "rejected": false,
+          "pass": true,
+          "accepted": true,
+          "nodes": 9,
+          "interpolations": [],
+          "modules": 0,
+          "packages": {
+            "beet": "0.121.2",
+            "mecha": "0.107.0",
+            "bolt": "0.53.0"
+          }
+        },
+        {
+          "id": "list",
+          "source": "values = [1, 2]\nfor value in values:\n    say value\n",
+          "expected": "say 1\nsay 2\n",
+          "parseOnly": false,
+          "rejected": false,
+          "pass": true,
+          "accepted": true,
+          "nodes": 14,
+          "interpolations": [
+            {
+              "converter": "message",
+              "start": 45,
+              "end": 50
+            }
+          ],
+          "output": "say 1\nsay 2\n",
+          "modules": 1,
+          "packages": {
+            "beet": "0.121.2",
+            "mecha": "0.107.0",
+            "bolt": "0.53.0"
+          }
+        },
+        {
+          "id": "invalid-expression",
+          "source": "value = (1 + )\n",
+          "parseOnly": false,
+          "rejected": true,
+          "pass": true,
+          "accepted": false,
+          "error": "DiagnosticError: Reported 1 error.\n\nFile \"probe:main\", line 1, column 14: Expected bracket '[', curly '{', docstring, ellipsis, false, identifier or 5 other tokens but got brace ')'.",
+          "packages": {
+            "beet": "0.121.2",
+            "mecha": "0.107.0",
+            "bolt": "0.53.0"
+          }
+        },
+        {
+          "id": "signature-annotations",
+          "source": "def example(a: int, /, b: list[int] = [1, 2], *args: str, **kwargs: int) -> int:\n    return a\n",
+          "parseOnly": true,
+          "rejected": false,
+          "pass": true,
+          "accepted": true,
+          "nodes": 26,
+          "interpolations": [],
+          "modules": 0,
+          "packages": {
+            "beet": "0.121.2",
+            "mecha": "0.107.0",
+            "bolt": "0.53.0"
+          }
+        },
+        {
+          "id": "signature-keyword-only",
+          "source": "def example(a, *, b):\n    pass\n",
+          "parseOnly": true,
+          "rejected": false,
+          "pass": true,
+          "accepted": true,
+          "nodes": 8,
+          "interpolations": [],
+          "modules": 0,
+          "packages": {
+            "beet": "0.121.2",
+            "mecha": "0.107.0",
+            "bolt": "0.53.0"
+          }
+        },
+        {
+          "id": "signature-multiline",
+          "source": "def example(\n    a,\n    b=(1, 2),\n):\n    pass\n",
+          "parseOnly": true,
+          "rejected": false,
+          "pass": true,
+          "accepted": true,
+          "nodes": 10,
+          "interpolations": [],
+          "modules": 0,
+          "packages": {
+            "beet": "0.121.2",
+            "mecha": "0.107.0",
+            "bolt": "0.53.0"
+          }
+        },
+        {
+          "id": "class-bases",
+          "source": "class Example(object, metaclass=type):\n    pass\n",
+          "parseOnly": true,
+          "rejected": false,
+          "pass": true,
+          "accepted": true,
+          "nodes": 9,
+          "interpolations": [],
+          "modules": 0,
+          "packages": {
+            "beet": "0.121.2",
+            "mecha": "0.107.0",
+            "bolt": "0.53.0"
+          }
+        },
+        {
+          "id": "class-empty",
+          "source": "class Example:\n    pass\n",
+          "parseOnly": true,
+          "rejected": false,
+          "pass": true,
+          "accepted": true,
+          "nodes": 5,
+          "interpolations": [],
+          "modules": 0,
+          "packages": {
+            "beet": "0.121.2",
+            "mecha": "0.107.0",
+            "bolt": "0.53.0"
+          }
+        },
+        {
+          "id": "invalid-default-order",
+          "source": "def example(a=1, b):\n    pass\n",
+          "parseOnly": false,
+          "rejected": true,
+          "pass": true,
+          "accepted": false,
+          "error": "DiagnosticError: Reported 1 error.\n\nFile \"probe:main\", line 1, column 18: Argument without default can not appear after arguments with default values.",
+          "packages": {
+            "beet": "0.121.2",
+            "mecha": "0.107.0",
+            "bolt": "0.53.0"
+          }
+        },
+        {
+          "id": "invalid-positional-first",
+          "source": "def example(/, a):\n    pass\n",
+          "parseOnly": false,
+          "rejected": true,
+          "pass": true,
+          "accepted": false,
+          "error": "DiagnosticError: Reported 1 error.\n\nFile \"probe:main\", line 1, column 13: Positional marker can not appear directly at the beginning of the argument list.",
+          "packages": {
+            "beet": "0.121.2",
+            "mecha": "0.107.0",
+            "bolt": "0.53.0"
+          }
+        },
+        {
+          "id": "invalid-positional-repeat",
+          "source": "def example(a, /, /):\n    pass\n",
+          "parseOnly": false,
+          "rejected": true,
+          "pass": true,
+          "accepted": false,
+          "error": "DiagnosticError: Reported 1 error.\n\nFile \"probe:main\", line 1, column 19: Positional marker already present in function signature.",
+          "packages": {
+            "beet": "0.121.2",
+            "mecha": "0.107.0",
+            "bolt": "0.53.0"
+          }
+        },
+        {
+          "id": "invalid-bare-star",
+          "source": "def example(*):\n    pass\n",
+          "parseOnly": false,
+          "rejected": true,
+          "pass": true,
+          "accepted": false,
+          "error": "DiagnosticError: Reported 1 error.\n\nFile \"probe:main\", line 1, column 13: Expected at least one named argument after bare variadic marker.",
+          "packages": {
+            "beet": "0.121.2",
+            "mecha": "0.107.0",
+            "bolt": "0.53.0"
+          }
+        },
+        {
+          "id": "invalid-kwargs-tail",
+          "source": "def example(**kwargs, a):\n    pass\n",
+          "parseOnly": false,
+          "rejected": true,
+          "pass": true,
+          "accepted": false,
+          "error": "DiagnosticError: Reported 1 error.\n\nFile \"probe:main\", line 1, column 23: Variadic keyword arguments should not be followed by anything.",
+          "packages": {
+            "beet": "0.121.2",
+            "mecha": "0.107.0",
+            "bolt": "0.53.0"
+          }
+        },
+        {
+          "id": "invalid-variadic-default",
+          "source": "def example(*args=1):\n    pass\n",
+          "parseOnly": false,
+          "rejected": true,
+          "pass": true,
+          "accepted": false,
+          "error": "DiagnosticError: Reported 1 error.\n\nFile \"probe:main\", line 1, column 18: Expected brace ')' but got equal '='.",
+          "packages": {
+            "beet": "0.121.2",
+            "mecha": "0.107.0",
+            "bolt": "0.53.0"
+          }
+        },
+        {
+          "id": "invalid-class-order",
+          "source": "class Example(metaclass=type, object):\n    pass\n",
+          "parseOnly": false,
+          "rejected": true,
+          "pass": true,
+          "accepted": false,
+          "error": "DiagnosticError: Reported 1 error.\n\nFile \"probe:main\", line 1, column 31: Base class not allowed after keyword argument \"metaclass\".",
+          "packages": {
+            "beet": "0.121.2",
+            "mecha": "0.107.0",
+            "bolt": "0.53.0"
+          }
+        },
+        {
+          "id": "nested-nbt",
+          "source": "value = 3\ndata modify storage demo:state value set value {a: value, b: [value, 2]}\n",
+          "parseOnly": true,
+          "rejected": false,
+          "pass": true,
+          "accepted": true,
+          "nodes": 20,
+          "interpolations": [
+            {
+              "converter": "nbt_path",
+              "start": 41,
+              "end": 46
+            },
+            {
+              "converter": "nbt",
+              "start": 61,
+              "end": 66
+            },
+            {
+              "converter": "nbt",
+              "start": 72,
+              "end": 77
+            }
+          ],
+          "modules": 0,
+          "packages": {
+            "beet": "0.121.2",
+            "mecha": "0.107.0",
+            "bolt": "0.53.0"
+          }
+        },
+        {
+          "id": "nested-json",
+          "source": "value = \"hello\"\ntellraw @a {\"text\": value, \"extra\": [{\"text\": f\"Hi {value}\"}]}\n",
+          "parseOnly": true,
+          "rejected": false,
+          "pass": true,
+          "accepted": true,
+          "nodes": 21,
+          "interpolations": [
+            {
+              "converter": "json",
+              "start": 36,
+              "end": 41
+            },
+            {
+              "converter": "json",
+              "start": 62,
+              "end": 75
+            }
+          ],
+          "modules": 0,
+          "packages": {
+            "beet": "0.121.2",
+            "mecha": "0.107.0",
+            "bolt": "0.53.0"
+          }
+        },
+        {
+          "id": "macro-literal",
+          "source": "macro hello world:\n    say hi\nhello world\n",
+          "expected": "say hi\n",
+          "parseOnly": false,
+          "rejected": false,
+          "pass": true,
+          "accepted": true,
+          "nodes": 10,
+          "interpolations": [],
+          "output": "say hi\n",
+          "modules": 1,
+          "packages": {
+            "beet": "0.121.2",
+            "mecha": "0.107.0",
+            "bolt": "0.53.0"
+          }
+        },
+        {
+          "id": "macro-argument",
+          "source": "macro count value=brigadier:integer{\"min\":0}:\n    say value\ncount 3\n",
+          "expected": "say 3\n",
+          "parseOnly": false,
+          "rejected": false,
+          "pass": true,
+          "accepted": true,
+          "nodes": 16,
+          "interpolations": [
+            {
+              "converter": "message",
+              "start": 54,
+              "end": 59
+            }
+          ],
+          "output": "say 3\n",
+          "modules": 1,
+          "packages": {
+            "beet": "0.121.2",
+            "mecha": "0.107.0",
+            "bolt": "0.53.0"
+          }
+        },
+        {
+          "id": "macro-subcommand",
+          "source": "macro invoke command=subcommand:\n    command\ninvoke say hello\n",
+          "expected": "",
+          "parseOnly": false,
+          "rejected": false,
+          "pass": true,
+          "accepted": true,
+          "nodes": 13,
+          "interpolations": [],
+          "output": "",
+          "modules": 1,
+          "packages": {
+            "beet": "0.121.2",
+            "mecha": "0.107.0",
+            "bolt": "0.53.0"
+          }
+        },
+        {
+          "id": "proc-macro-declaration",
+          "source": "macro example(stream):\n    pass\n",
+          "parseOnly": true,
+          "rejected": false,
+          "pass": true,
+          "accepted": true,
+          "nodes": 15,
+          "interpolations": [],
+          "modules": 0,
+          "packages": {
+            "beet": "0.121.2",
+            "mecha": "0.107.0",
+            "bolt": "0.53.0"
+          }
+        },
+        {
+          "id": "invalid-proc-signature",
+          "source": "macro example(other):\n    pass\n",
+          "parseOnly": false,
+          "rejected": true,
+          "pass": true,
+          "accepted": false,
+          "error": "DiagnosticError: Reported 1 error.\n\nFile \"probe:main\", line 1, column 15: Expected identifier 'stream' but got identifier 'other'.",
+          "packages": {
+            "beet": "0.121.2",
+            "mecha": "0.107.0",
+            "bolt": "0.53.0"
+          }
+        },
+        {
+          "id": "invalid-macro-subcommand-tail",
+          "source": "macro example command=subcommand tail:\n    pass\n",
+          "parseOnly": false,
+          "rejected": true,
+          "pass": true,
+          "accepted": false,
+          "error": "DiagnosticError: Reported 1 error.\n\nFile \"probe:main\", line 1, column 34: Unexpected macro argument after subcommand.",
+          "packages": {
+            "beet": "0.121.2",
+            "mecha": "0.107.0",
+            "bolt": "0.53.0"
+          }
+        }
+      ]
+    },
+    {
+      "packages": {
+        "beet": "0.112.2",
+        "mecha": "0.95.2",
+        "bolt": "0.49.2"
+      },
+      "target": "1.20",
+      "cases": [
+        {
+          "id": "literal",
+          "source": "say hello\n",
+          "expected": "say hello\n",
+          "parseOnly": false,
+          "rejected": false,
+          "pass": true,
+          "accepted": true,
+          "nodes": 4,
+          "interpolations": [],
+          "output": "say hello\n",
+          "modules": 1,
+          "packages": {
+            "beet": "0.112.2",
+            "mecha": "0.95.2",
+            "bolt": "0.49.2"
+          }
+        },
+        {
+          "id": "loop",
+          "source": "for i in range(3):\n    say hello\n",
+          "expected": "say hello\nsay hello\nsay hello\n",
+          "parseOnly": false,
+          "rejected": false,
+          "pass": true,
+          "accepted": true,
+          "nodes": 10,
+          "interpolations": [],
+          "output": "say hello\nsay hello\nsay hello\n",
+          "modules": 1,
+          "packages": {
+            "beet": "0.112.2",
+            "mecha": "0.95.2",
+            "bolt": "0.49.2"
+          }
+        },
+        {
+          "id": "function",
+          "source": "def greet(name):\n    say name\ngreet(\"hello\")\n",
+          "expected": "say hello\n",
+          "parseOnly": false,
+          "rejected": false,
+          "pass": true,
+          "accepted": true,
+          "nodes": 12,
+          "interpolations": [
+            {
+              "converter": "message",
+              "start": 25,
+              "end": 29
+            }
+          ],
+          "output": "say hello\n",
+          "modules": 1,
+          "packages": {
+            "beet": "0.112.2",
+            "mecha": "0.95.2",
+            "bolt": "0.49.2"
+          }
+        },
+        {
+          "id": "interpolation",
+          "source": "name = \"hello\"\nsay name\n",
+          "expected": "say hello\n",
+          "parseOnly": false,
+          "rejected": false,
+          "pass": true,
+          "accepted": true,
+          "nodes": 8,
+          "interpolations": [
+            {
+              "converter": "message",
+              "start": 19,
+              "end": 23
+            }
+          ],
+          "output": "say hello\n",
+          "modules": 1,
+          "packages": {
+            "beet": "0.112.2",
+            "mecha": "0.95.2",
+            "bolt": "0.49.2"
+          }
+        },
+        {
+          "id": "execute-block",
+          "source": "execute as @s:\n    say hello\n",
+          "parseOnly": true,
+          "rejected": false,
+          "pass": true,
+          "accepted": true,
+          "nodes": 9,
+          "interpolations": [],
+          "modules": 0,
+          "packages": {
+            "beet": "0.112.2",
+            "mecha": "0.95.2",
+            "bolt": "0.49.2"
+          }
+        },
+        {
+          "id": "list",
+          "source": "values = [1, 2]\nfor value in values:\n    say value\n",
+          "expected": "say 1\nsay 2\n",
+          "parseOnly": false,
+          "rejected": false,
+          "pass": true,
+          "accepted": true,
+          "nodes": 14,
+          "interpolations": [
+            {
+              "converter": "message",
+              "start": 45,
+              "end": 50
+            }
+          ],
+          "output": "say 1\nsay 2\n",
+          "modules": 1,
+          "packages": {
+            "beet": "0.112.2",
+            "mecha": "0.95.2",
+            "bolt": "0.49.2"
+          }
+        },
+        {
+          "id": "invalid-expression",
+          "source": "value = (1 + )\n",
+          "parseOnly": false,
+          "rejected": true,
+          "pass": true,
+          "accepted": false,
+          "error": "DiagnosticError: Reported 1 error.\n\nFile \"probe:main\", line 1, column 14: Expected bracket '[', curly '{', docstring, ellipsis, false, identifier or 5 other tokens but got brace ')'.",
+          "packages": {
+            "beet": "0.112.2",
+            "mecha": "0.95.2",
+            "bolt": "0.49.2"
+          }
+        },
+        {
+          "id": "signature-annotations",
+          "source": "def example(a: int, /, b: list[int] = [1, 2], *args: str, **kwargs: int) -> int:\n    return a\n",
+          "parseOnly": true,
+          "rejected": false,
+          "pass": true,
+          "accepted": true,
+          "nodes": 21,
+          "interpolations": [],
+          "modules": 0,
+          "packages": {
+            "beet": "0.112.2",
+            "mecha": "0.95.2",
+            "bolt": "0.49.2"
+          }
+        },
+        {
+          "id": "signature-keyword-only",
+          "source": "def example(a, *, b):\n    pass\n",
+          "parseOnly": true,
+          "rejected": false,
+          "pass": true,
+          "accepted": true,
+          "nodes": 8,
+          "interpolations": [],
+          "modules": 0,
+          "packages": {
+            "beet": "0.112.2",
+            "mecha": "0.95.2",
+            "bolt": "0.49.2"
+          }
+        },
+        {
+          "id": "signature-multiline",
+          "source": "def example(\n    a,\n    b=(1, 2),\n):\n    pass\n",
+          "parseOnly": true,
+          "rejected": false,
+          "pass": true,
+          "accepted": true,
+          "nodes": 10,
+          "interpolations": [],
+          "modules": 0,
+          "packages": {
+            "beet": "0.112.2",
+            "mecha": "0.95.2",
+            "bolt": "0.49.2"
+          }
+        },
+        {
+          "id": "class-bases",
+          "source": "class Example(object, metaclass=type):\n    pass\n",
+          "parseOnly": true,
+          "rejected": false,
+          "pass": true,
+          "accepted": true,
+          "nodes": 9,
+          "interpolations": [],
+          "modules": 0,
+          "packages": {
+            "beet": "0.112.2",
+            "mecha": "0.95.2",
+            "bolt": "0.49.2"
+          }
+        },
+        {
+          "id": "class-empty",
+          "source": "class Example:\n    pass\n",
+          "parseOnly": true,
+          "rejected": false,
+          "pass": true,
+          "accepted": true,
+          "nodes": 5,
+          "interpolations": [],
+          "modules": 0,
+          "packages": {
+            "beet": "0.112.2",
+            "mecha": "0.95.2",
+            "bolt": "0.49.2"
+          }
+        },
+        {
+          "id": "invalid-default-order",
+          "source": "def example(a=1, b):\n    pass\n",
+          "parseOnly": false,
+          "rejected": true,
+          "pass": true,
+          "accepted": false,
+          "error": "DiagnosticError: Reported 1 error.\n\nFile \"probe:main\", line 1, column 18: Argument without default can not appear after arguments with default values.",
+          "packages": {
+            "beet": "0.112.2",
+            "mecha": "0.95.2",
+            "bolt": "0.49.2"
+          }
+        },
+        {
+          "id": "invalid-positional-first",
+          "source": "def example(/, a):\n    pass\n",
+          "parseOnly": false,
+          "rejected": true,
+          "pass": true,
+          "accepted": false,
+          "error": "DiagnosticError: Reported 1 error.\n\nFile \"probe:main\", line 1, column 13: Positional marker can not appear directly at the beginning of the argument list.",
+          "packages": {
+            "beet": "0.112.2",
+            "mecha": "0.95.2",
+            "bolt": "0.49.2"
+          }
+        },
+        {
+          "id": "invalid-positional-repeat",
+          "source": "def example(a, /, /):\n    pass\n",
+          "parseOnly": false,
+          "rejected": true,
+          "pass": true,
+          "accepted": false,
+          "error": "DiagnosticError: Reported 1 error.\n\nFile \"probe:main\", line 1, column 19: Positional marker already present in function signature.",
+          "packages": {
+            "beet": "0.112.2",
+            "mecha": "0.95.2",
+            "bolt": "0.49.2"
+          }
+        },
+        {
+          "id": "invalid-bare-star",
+          "source": "def example(*):\n    pass\n",
+          "parseOnly": false,
+          "rejected": true,
+          "pass": true,
+          "accepted": false,
+          "error": "DiagnosticError: Reported 1 error.\n\nFile \"probe:main\", line 1, column 13: Expected at least one named argument after bare variadic marker.",
+          "packages": {
+            "beet": "0.112.2",
+            "mecha": "0.95.2",
+            "bolt": "0.49.2"
+          }
+        },
+        {
+          "id": "invalid-kwargs-tail",
+          "source": "def example(**kwargs, a):\n    pass\n",
+          "parseOnly": false,
+          "rejected": true,
+          "pass": true,
+          "accepted": false,
+          "error": "DiagnosticError: Reported 1 error.\n\nFile \"probe:main\", line 1, column 23: Variadic keyword arguments should not be followed by anything.",
+          "packages": {
+            "beet": "0.112.2",
+            "mecha": "0.95.2",
+            "bolt": "0.49.2"
+          }
+        },
+        {
+          "id": "invalid-variadic-default",
+          "source": "def example(*args=1):\n    pass\n",
+          "parseOnly": false,
+          "rejected": true,
+          "pass": true,
+          "accepted": false,
+          "error": "DiagnosticError: Reported 1 error.\n\nFile \"probe:main\", line 1, column 18: Expected brace ')' but got equal '='.",
+          "packages": {
+            "beet": "0.112.2",
+            "mecha": "0.95.2",
+            "bolt": "0.49.2"
+          }
+        },
+        {
+          "id": "invalid-class-order",
+          "source": "class Example(metaclass=type, object):\n    pass\n",
+          "parseOnly": false,
+          "rejected": true,
+          "pass": true,
+          "accepted": false,
+          "error": "DiagnosticError: Reported 1 error.\n\nFile \"probe:main\", line 1, column 31: Base class not allowed after keyword argument \"metaclass\".",
+          "packages": {
+            "beet": "0.112.2",
+            "mecha": "0.95.2",
+            "bolt": "0.49.2"
+          }
+        },
+        {
+          "id": "nested-nbt",
+          "source": "value = 3\ndata modify storage demo:state value set value {a: value, b: [value, 2]}\n",
+          "parseOnly": true,
+          "rejected": false,
+          "pass": true,
+          "accepted": true,
+          "nodes": 20,
+          "interpolations": [
+            {
+              "converter": "nbt_path",
+              "start": 41,
+              "end": 46
+            },
+            {
+              "converter": "nbt",
+              "start": 61,
+              "end": 66
+            },
+            {
+              "converter": "nbt",
+              "start": 72,
+              "end": 77
+            }
+          ],
+          "modules": 0,
+          "packages": {
+            "beet": "0.112.2",
+            "mecha": "0.95.2",
+            "bolt": "0.49.2"
+          }
+        },
+        {
+          "id": "nested-json",
+          "source": "value = \"hello\"\ntellraw @a {\"text\": value, \"extra\": [{\"text\": f\"Hi {value}\"}]}\n",
+          "parseOnly": true,
+          "rejected": false,
+          "pass": true,
+          "accepted": true,
+          "nodes": 21,
+          "interpolations": [
+            {
+              "converter": "json",
+              "start": 36,
+              "end": 41
+            },
+            {
+              "converter": "json",
+              "start": 62,
+              "end": 75
+            }
+          ],
+          "modules": 0,
+          "packages": {
+            "beet": "0.112.2",
+            "mecha": "0.95.2",
+            "bolt": "0.49.2"
+          }
+        },
+        {
+          "id": "macro-literal",
+          "source": "macro hello world:\n    say hi\nhello world\n",
+          "expected": "say hi\n",
+          "parseOnly": false,
+          "rejected": false,
+          "pass": true,
+          "accepted": true,
+          "nodes": 10,
+          "interpolations": [],
+          "output": "say hi\n",
+          "modules": 1,
+          "packages": {
+            "beet": "0.112.2",
+            "mecha": "0.95.2",
+            "bolt": "0.49.2"
+          }
+        },
+        {
+          "id": "macro-argument",
+          "source": "macro count value=brigadier:integer{\"min\":0}:\n    say value\ncount 3\n",
+          "expected": "say 3\n",
+          "parseOnly": false,
+          "rejected": false,
+          "pass": true,
+          "accepted": true,
+          "nodes": 16,
+          "interpolations": [
+            {
+              "converter": "message",
+              "start": 54,
+              "end": 59
+            }
+          ],
+          "output": "say 3\n",
+          "modules": 1,
+          "packages": {
+            "beet": "0.112.2",
+            "mecha": "0.95.2",
+            "bolt": "0.49.2"
+          }
+        },
+        {
+          "id": "macro-subcommand",
+          "source": "macro invoke command=subcommand:\n    command\ninvoke say hello\n",
+          "expected": "",
+          "parseOnly": false,
+          "rejected": false,
+          "pass": true,
+          "accepted": true,
+          "nodes": 13,
+          "interpolations": [],
+          "output": "",
+          "modules": 1,
+          "packages": {
+            "beet": "0.112.2",
+            "mecha": "0.95.2",
+            "bolt": "0.49.2"
+          }
+        },
+        {
+          "id": "proc-macro-declaration",
+          "source": "macro example(stream):\n    pass\n",
+          "parseOnly": true,
+          "rejected": false,
+          "pass": true,
+          "accepted": true,
+          "nodes": 15,
+          "interpolations": [],
+          "modules": 0,
+          "packages": {
+            "beet": "0.112.2",
+            "mecha": "0.95.2",
+            "bolt": "0.49.2"
+          }
+        },
+        {
+          "id": "invalid-proc-signature",
+          "source": "macro example(other):\n    pass\n",
+          "parseOnly": false,
+          "rejected": true,
+          "pass": true,
+          "accepted": false,
+          "error": "DiagnosticError: Reported 1 error.\n\nFile \"probe:main\", line 1, column 15: Expected identifier 'stream' but got identifier 'other'.",
+          "packages": {
+            "beet": "0.112.2",
+            "mecha": "0.95.2",
+            "bolt": "0.49.2"
+          }
+        },
+        {
+          "id": "invalid-macro-subcommand-tail",
+          "source": "macro example command=subcommand tail:\n    pass\n",
+          "parseOnly": false,
+          "rejected": true,
+          "pass": true,
+          "accepted": false,
+          "error": "DiagnosticError: Reported 1 error.\n\nFile \"probe:main\", line 1, column 34: Unexpected macro argument after subcommand.",
+          "packages": {
+            "beet": "0.112.2",
+            "mecha": "0.95.2",
+            "bolt": "0.49.2"
+          }
+        }
+      ]
+    },
+    {
+      "packages": {
+        "beet": "0.108.0",
+        "mecha": "0.94.0",
+        "bolt": "0.48.0"
+      },
+      "target": "1.20",
+      "cases": [
+        {
+          "id": "literal",
+          "source": "say hello\n",
+          "expected": "say hello\n",
+          "parseOnly": false,
+          "rejected": false,
+          "pass": true,
+          "accepted": true,
+          "nodes": 4,
+          "interpolations": [],
+          "output": "say hello\n",
+          "modules": 1,
+          "packages": {
+            "beet": "0.108.0",
+            "mecha": "0.94.0",
+            "bolt": "0.48.0"
+          }
+        },
+        {
+          "id": "loop",
+          "source": "for i in range(3):\n    say hello\n",
+          "expected": "say hello\nsay hello\nsay hello\n",
+          "parseOnly": false,
+          "rejected": false,
+          "pass": true,
+          "accepted": true,
+          "nodes": 10,
+          "interpolations": [],
+          "output": "say hello\nsay hello\nsay hello\n",
+          "modules": 1,
+          "packages": {
+            "beet": "0.108.0",
+            "mecha": "0.94.0",
+            "bolt": "0.48.0"
+          }
+        },
+        {
+          "id": "function",
+          "source": "def greet(name):\n    say name\ngreet(\"hello\")\n",
+          "expected": "say hello\n",
+          "parseOnly": false,
+          "rejected": false,
+          "pass": true,
+          "accepted": true,
+          "nodes": 12,
+          "interpolations": [
+            {
+              "converter": "message",
+              "start": 25,
+              "end": 29
+            }
+          ],
+          "output": "say hello\n",
+          "modules": 1,
+          "packages": {
+            "beet": "0.108.0",
+            "mecha": "0.94.0",
+            "bolt": "0.48.0"
+          }
+        },
+        {
+          "id": "interpolation",
+          "source": "name = \"hello\"\nsay name\n",
+          "expected": "say hello\n",
+          "parseOnly": false,
+          "rejected": false,
+          "pass": true,
+          "accepted": true,
+          "nodes": 8,
+          "interpolations": [
+            {
+              "converter": "message",
+              "start": 19,
+              "end": 23
+            }
+          ],
+          "output": "say hello\n",
+          "modules": 1,
+          "packages": {
+            "beet": "0.108.0",
+            "mecha": "0.94.0",
+            "bolt": "0.48.0"
+          }
+        },
+        {
+          "id": "execute-block",
+          "source": "execute as @s:\n    say hello\n",
+          "parseOnly": true,
+          "rejected": false,
+          "pass": true,
+          "accepted": true,
+          "nodes": 9,
+          "interpolations": [],
+          "modules": 0,
+          "packages": {
+            "beet": "0.108.0",
+            "mecha": "0.94.0",
+            "bolt": "0.48.0"
+          }
+        },
+        {
+          "id": "list",
+          "source": "values = [1, 2]\nfor value in values:\n    say value\n",
+          "expected": "say 1\nsay 2\n",
+          "parseOnly": false,
+          "rejected": false,
+          "pass": true,
+          "accepted": true,
+          "nodes": 14,
+          "interpolations": [
+            {
+              "converter": "message",
+              "start": 45,
+              "end": 50
+            }
+          ],
+          "output": "say 1\nsay 2\n",
+          "modules": 1,
+          "packages": {
+            "beet": "0.108.0",
+            "mecha": "0.94.0",
+            "bolt": "0.48.0"
+          }
+        },
+        {
+          "id": "invalid-expression",
+          "source": "value = (1 + )\n",
+          "parseOnly": false,
+          "rejected": true,
+          "pass": true,
+          "accepted": false,
+          "error": "DiagnosticError: Reported 1 error.\n\nFile \"probe:main\", line 1, column 14: Expected bracket '[', curly '{', docstring, ellipsis, false, identifier or 5 other tokens but got brace ')'.",
+          "packages": {
+            "beet": "0.108.0",
+            "mecha": "0.94.0",
+            "bolt": "0.48.0"
+          }
+        },
+        {
+          "id": "signature-annotations",
+          "source": "def example(a: int, /, b: list[int] = [1, 2], *args: str, **kwargs: int) -> int:\n    return a\n",
+          "parseOnly": true,
+          "rejected": false,
+          "pass": true,
+          "accepted": true,
+          "nodes": 21,
+          "interpolations": [],
+          "modules": 0,
+          "packages": {
+            "beet": "0.108.0",
+            "mecha": "0.94.0",
+            "bolt": "0.48.0"
+          }
+        },
+        {
+          "id": "signature-keyword-only",
+          "source": "def example(a, *, b):\n    pass\n",
+          "parseOnly": true,
+          "rejected": false,
+          "pass": true,
+          "accepted": true,
+          "nodes": 8,
+          "interpolations": [],
+          "modules": 0,
+          "packages": {
+            "beet": "0.108.0",
+            "mecha": "0.94.0",
+            "bolt": "0.48.0"
+          }
+        },
+        {
+          "id": "signature-multiline",
+          "source": "def example(\n    a,\n    b=(1, 2),\n):\n    pass\n",
+          "parseOnly": true,
+          "rejected": false,
+          "pass": true,
+          "accepted": true,
+          "nodes": 10,
+          "interpolations": [],
+          "modules": 0,
+          "packages": {
+            "beet": "0.108.0",
+            "mecha": "0.94.0",
+            "bolt": "0.48.0"
+          }
+        },
+        {
+          "id": "class-bases",
+          "source": "class Example(object, metaclass=type):\n    pass\n",
+          "parseOnly": true,
+          "rejected": false,
+          "pass": true,
+          "accepted": true,
+          "nodes": 9,
+          "interpolations": [],
+          "modules": 0,
+          "packages": {
+            "beet": "0.108.0",
+            "mecha": "0.94.0",
+            "bolt": "0.48.0"
+          }
+        },
+        {
+          "id": "class-empty",
+          "source": "class Example:\n    pass\n",
+          "parseOnly": true,
+          "rejected": false,
+          "pass": true,
+          "accepted": true,
+          "nodes": 5,
+          "interpolations": [],
+          "modules": 0,
+          "packages": {
+            "beet": "0.108.0",
+            "mecha": "0.94.0",
+            "bolt": "0.48.0"
+          }
+        },
+        {
+          "id": "invalid-default-order",
+          "source": "def example(a=1, b):\n    pass\n",
+          "parseOnly": false,
+          "rejected": true,
+          "pass": true,
+          "accepted": false,
+          "error": "DiagnosticError: Reported 1 error.\n\nFile \"probe:main\", line 1, column 18: Argument without default can not appear after arguments with default values.",
+          "packages": {
+            "beet": "0.108.0",
+            "mecha": "0.94.0",
+            "bolt": "0.48.0"
+          }
+        },
+        {
+          "id": "invalid-positional-first",
+          "source": "def example(/, a):\n    pass\n",
+          "parseOnly": false,
+          "rejected": true,
+          "pass": true,
+          "accepted": false,
+          "error": "DiagnosticError: Reported 1 error.\n\nFile \"probe:main\", line 1, column 13: Positional marker can not appear directly at the beginning of the argument list.",
+          "packages": {
+            "beet": "0.108.0",
+            "mecha": "0.94.0",
+            "bolt": "0.48.0"
+          }
+        },
+        {
+          "id": "invalid-positional-repeat",
+          "source": "def example(a, /, /):\n    pass\n",
+          "parseOnly": false,
+          "rejected": true,
+          "pass": true,
+          "accepted": false,
+          "error": "DiagnosticError: Reported 1 error.\n\nFile \"probe:main\", line 1, column 19: Positional marker already present in function signature.",
+          "packages": {
+            "beet": "0.108.0",
+            "mecha": "0.94.0",
+            "bolt": "0.48.0"
+          }
+        },
+        {
+          "id": "invalid-bare-star",
+          "source": "def example(*):\n    pass\n",
+          "parseOnly": false,
+          "rejected": true,
+          "pass": true,
+          "accepted": false,
+          "error": "DiagnosticError: Reported 1 error.\n\nFile \"probe:main\", line 1, column 13: Expected at least one named argument after bare variadic marker.",
+          "packages": {
+            "beet": "0.108.0",
+            "mecha": "0.94.0",
+            "bolt": "0.48.0"
+          }
+        },
+        {
+          "id": "invalid-kwargs-tail",
+          "source": "def example(**kwargs, a):\n    pass\n",
+          "parseOnly": false,
+          "rejected": true,
+          "pass": true,
+          "accepted": false,
+          "error": "DiagnosticError: Reported 1 error.\n\nFile \"probe:main\", line 1, column 23: Variadic keyword arguments should not be followed by anything.",
+          "packages": {
+            "beet": "0.108.0",
+            "mecha": "0.94.0",
+            "bolt": "0.48.0"
+          }
+        },
+        {
+          "id": "invalid-variadic-default",
+          "source": "def example(*args=1):\n    pass\n",
+          "parseOnly": false,
+          "rejected": true,
+          "pass": true,
+          "accepted": false,
+          "error": "DiagnosticError: Reported 1 error.\n\nFile \"probe:main\", line 1, column 18: Expected brace ')' but got equal '='.",
+          "packages": {
+            "beet": "0.108.0",
+            "mecha": "0.94.0",
+            "bolt": "0.48.0"
+          }
+        },
+        {
+          "id": "invalid-class-order",
+          "source": "class Example(metaclass=type, object):\n    pass\n",
+          "parseOnly": false,
+          "rejected": true,
+          "pass": true,
+          "accepted": false,
+          "error": "DiagnosticError: Reported 1 error.\n\nFile \"probe:main\", line 1, column 31: Base class not allowed after keyword argument \"metaclass\".",
+          "packages": {
+            "beet": "0.108.0",
+            "mecha": "0.94.0",
+            "bolt": "0.48.0"
+          }
+        },
+        {
+          "id": "nested-nbt",
+          "source": "value = 3\ndata modify storage demo:state value set value {a: value, b: [value, 2]}\n",
+          "parseOnly": true,
+          "rejected": false,
+          "pass": true,
+          "accepted": true,
+          "nodes": 20,
+          "interpolations": [
+            {
+              "converter": "nbt_path",
+              "start": 41,
+              "end": 46
+            },
+            {
+              "converter": "nbt",
+              "start": 61,
+              "end": 66
+            },
+            {
+              "converter": "nbt",
+              "start": 72,
+              "end": 77
+            }
+          ],
+          "modules": 0,
+          "packages": {
+            "beet": "0.108.0",
+            "mecha": "0.94.0",
+            "bolt": "0.48.0"
+          }
+        },
+        {
+          "id": "nested-json",
+          "source": "value = \"hello\"\ntellraw @a {\"text\": value, \"extra\": [{\"text\": f\"Hi {value}\"}]}\n",
+          "parseOnly": true,
+          "rejected": false,
+          "pass": true,
+          "accepted": true,
+          "nodes": 21,
+          "interpolations": [
+            {
+              "converter": "json",
+              "start": 36,
+              "end": 41
+            },
+            {
+              "converter": "json",
+              "start": 62,
+              "end": 75
+            }
+          ],
+          "modules": 0,
+          "packages": {
+            "beet": "0.108.0",
+            "mecha": "0.94.0",
+            "bolt": "0.48.0"
+          }
+        },
+        {
+          "id": "macro-literal",
+          "source": "macro hello world:\n    say hi\nhello world\n",
+          "expected": "say hi\n",
+          "parseOnly": false,
+          "rejected": false,
+          "pass": true,
+          "accepted": true,
+          "nodes": 10,
+          "interpolations": [],
+          "output": "say hi\n",
+          "modules": 1,
+          "packages": {
+            "beet": "0.108.0",
+            "mecha": "0.94.0",
+            "bolt": "0.48.0"
+          }
+        },
+        {
+          "id": "macro-argument",
+          "source": "macro count value=brigadier:integer{\"min\":0}:\n    say value\ncount 3\n",
+          "expected": "say 3\n",
+          "parseOnly": false,
+          "rejected": false,
+          "pass": true,
+          "accepted": true,
+          "nodes": 16,
+          "interpolations": [
+            {
+              "converter": "message",
+              "start": 54,
+              "end": 59
+            }
+          ],
+          "output": "say 3\n",
+          "modules": 1,
+          "packages": {
+            "beet": "0.108.0",
+            "mecha": "0.94.0",
+            "bolt": "0.48.0"
+          }
+        },
+        {
+          "id": "macro-subcommand",
+          "source": "macro invoke command=subcommand:\n    command\ninvoke say hello\n",
+          "expected": "",
+          "parseOnly": false,
+          "rejected": false,
+          "pass": true,
+          "accepted": true,
+          "nodes": 13,
+          "interpolations": [],
+          "output": "",
+          "modules": 1,
+          "packages": {
+            "beet": "0.108.0",
+            "mecha": "0.94.0",
+            "bolt": "0.48.0"
+          }
+        },
+        {
+          "id": "proc-macro-declaration",
+          "source": "macro example(stream):\n    pass\n",
+          "parseOnly": true,
+          "rejected": false,
+          "pass": true,
+          "accepted": true,
+          "nodes": 15,
+          "interpolations": [],
+          "modules": 0,
+          "packages": {
+            "beet": "0.108.0",
+            "mecha": "0.94.0",
+            "bolt": "0.48.0"
+          }
+        },
+        {
+          "id": "invalid-proc-signature",
+          "source": "macro example(other):\n    pass\n",
+          "parseOnly": false,
+          "rejected": true,
+          "pass": true,
+          "accepted": false,
+          "error": "DiagnosticError: Reported 1 error.\n\nFile \"probe:main\", line 1, column 15: Expected identifier 'stream' but got identifier 'other'.",
+          "packages": {
+            "beet": "0.108.0",
+            "mecha": "0.94.0",
+            "bolt": "0.48.0"
+          }
+        },
+        {
+          "id": "invalid-macro-subcommand-tail",
+          "source": "macro example command=subcommand tail:\n    pass\n",
+          "parseOnly": false,
+          "rejected": true,
+          "pass": true,
+          "accepted": false,
+          "error": "DiagnosticError: Reported 1 error.\n\nFile \"probe:main\", line 1, column 34: Unexpected macro argument after subcommand.",
+          "packages": {
+            "beet": "0.108.0",
+            "mecha": "0.94.0",
+            "bolt": "0.48.0"
+          }
+        }
+      ]
+    }
+  ]
+}

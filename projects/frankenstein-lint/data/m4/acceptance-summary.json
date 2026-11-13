@@ -1,0 +1,107 @@
+{
+  "formatVersion": 1,
+  "date": "2026-11-13T17:43:45.266Z",
+  "milestone": "M4",
+  "status": "local-accepted",
+  "milestoneComplete": true,
+  "sourceSha256": "1fa09290a3e472d1c9219fe4ae02efbbe69274bcdfd80c6d48d294056de21923",
+  "sourceFileCount": 226,
+  "targetVersions": [
+    "1.20.5",
+    "1.20.6",
+    "1.21",
+    "1.21.1",
+    "1.21.10",
+    "1.21.11",
+    "1.21.2",
+    "1.21.3",
+    "1.21.4",
+    "1.21.5",
+    "1.21.6",
+    "1.21.7",
+    "1.21.8",
+    "1.21.9",
+    "26.1",
+    "26.1.1",
+    "26.1.2",
+    "26.2",
+    "26.3"
+  ],
+  "verification": {
+    "core": {
+      "tests": 221,
+      "pass": 221,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "logSha256": "05a104a646f4e925eb12593ef1d39ef94cce04adb790dd31ed4fb7c06e5cc237"
+    },
+    "versions": {
+      "tests": 40,
+      "pass": 40,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "logSha256": "7300e7f5b675be4d7d8104eac72d7872e4f877eabd48a92934dab35989076395"
+    },
+    "host": {
+      "platform": "win32",
+      "vscode": "1.146.0",
+      "isolated": true,
+      "externalLanguageServices": false,
+      "explicitRealBuild": true,
+      "logSha256": "e43d195bb0e97bf78ed98f1aeb74a5792c84c234575e204c5972f4cc17617d46"
+    },
+    "clean": true,
+    "performance": true,
+    "package": true,
+    "productionSpyglass": false,
+    "compilerEnvironments": 5,
+    "realBuildCases": 8,
+    "unsupportedTargetRejections": 7,
+    "historicalLanguageCases": 81,
+    "multiFileProjectEnvironments": 3,
+    "projectChecks": [
+      "static analysis does not execute project code",
+      "multi-file imports",
+      "Python custom container and wrapper",
+      "AST provenance",
+      "exact UTF-16 and CRLF",
+      "multi-source navigation",
+      "ambiguous edit refusal",
+      "cached rebuild provenance",
+      "plugin failure and recovery"
+    ]
+  },
+  "identities": {
+    "vanillaParser": "owned-m3-1",
+    "bolt": "owned-bolt-4",
+    "beetPython": "owned-beet-python-5",
+    "data": "611e09f36f2a3fba06a3c9abcc4030bd8f337e473a8ac0a1a4ff59cc95fce91d",
+    "vsix": "cfad90e1437ba738823e7fad1e1dcf2df607d12e6fa8af69e39cc3d16e5dd092"
+  },
+  "closedGates": [
+    {
+      "id": "M4-SYNTAX",
+      "evidence": "data/dialect/upstream-evidence.json",
+      "detail": "Declaration signatures, nested structured interpolation and declarative/procedural macro syntax; accepted and rejected upstream fixtures."
+    },
+    {
+      "id": "M4-SOURCEMAP",
+      "evidence": "data/dialect/project-evidence.json",
+      "detail": "AST identity and serializer provenance, exact UTF-16/CRLF ranges, approximate Python wrappers, multi-source navigation and ambiguous edit refusal."
+    },
+    {
+      "id": "M4-PROJECTS",
+      "evidence": "data/dialect/project-evidence.json",
+      "detail": "Three compiler environments with imports, macros, Python containers, static non-execution, cached rebuilds and plugin failure recovery."
+    }
+  ],
+  "remaining": [],
+  "notRun": [
+    "remote GitHub Actions",
+    "macOS and Linux VS Code hosts"
+  ],
+  "publicRelease": false,
+  "dailyEditorInstallation": false
+}

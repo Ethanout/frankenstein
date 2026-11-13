@@ -1,46 +1,29 @@
-/** Worker 协议只包含可结构化克隆的数据，不依赖 VS Code 类型。所有坐标从 0 开始。 */
-export type CheckLevel = 1 | 2 | 3;
-export type Severity = 'error' | 'warning' | 'information';
+/** Internal rule coordinates. Public host reports use model/reports and UTF-16 offsets. */
+import type { CheckLevel, Severity, FileInput, EditorSettings, Identity } from '../model/project.js';
+export type { CheckLevel, Severity, FileInput, EditorSettings, Identity, PackageConfig } from '../model/project.js';
 export interface Span { line: number; start: number; end: number; endLine?: number }
-export interface TextFix { title: string; span: Span; text: string }
+export interface TextFix { title: string; titleData?: import('../model/messages.js').MessageDescriptor; span: Span; text: string }
 export interface Finding extends Span {
+  messageData?: import('../model/messages.js').MessageDescriptor;
   code: string;
   message: string;
   severity: Severity;
   fix?: TextFix;
+  coverage?: Omit<import('../model/commands.js').CoverageGap, 'range'>;
+  related?: { uri: string; span: Span; message: string; messageData?: import('../model/messages.js').MessageDescriptor }[];
 }
-export interface HoverInfo extends Span { text: string }
-export interface FileInput { uri: string; text: string; version: number; syntax?: 'bolt' }
-export interface FileReport { uri: string; version: number; findings: Finding[]; hovers: HoverInfo[] }
-export interface EditorSettings { level?: CheckLevel; forceStyle: boolean; enabled: boolean }
-export interface PackageConfig {
-  level: CheckLevel;
-  style: boolean;
-  apiForm?: 'tag' | 'api' | 'underscore';
-  uuidPrefix?: string;
-  constants: Set<string>;
-  specials: Set<string>;
-  externs: Set<string>;
-  triggers: Set<string>;
-  worldEntities: Map<string, string[]>;
-  forceloads: Set<string>;
-}
-export interface ApiConfig { present: boolean; version?: string; entries: Map<string, number> }
-export interface Identity {
-  id: string;
-  namespace: string;
-  className: string;
-  method: string;
-  parts: string[];
-  packRoot: string;
-  isEntry: boolean;
-}
+export interface HoverInfo extends Span { text: string; textData?: import('../model/messages.js').MessageDescriptor }
+export interface FileReport { uri: string; version: number; findings: Finding[]; hovers: HoverInfo[]; coverage?: (Span & Omit<import('../model/commands.js').CoverageGap, 'range'>)[] }
 export interface AnalyzeRequest {
   id: number;
   reset?: boolean;
   files: FileInput[];
   deleted: string[];
   settings: Record<string, EditorSettings>;
+  locale?: string;
+  /** A command invocation can override the level without changing saved settings. */
+  level?: CheckLevel;
+  targetUri?: string;
 }
 export type AnalyzeResponse = { id: number; reports: FileReport[]; parsedLines: number } | { id: number; error: string };
 
