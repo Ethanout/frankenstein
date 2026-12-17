@@ -81,8 +81,6 @@ def build(request):
     if request.get("allowProjectCode") is not True:
         raise ValueError("Project code execution requires an explicit build request.")
     from beet import Project, ProjectBuilder, locate_config
-    supported = capabilities(request["target"])
-
     root = Path(request["root"]).resolve()
     config = Path(request["config"]).resolve() if request.get("config") else None
     # Isolated mode excludes cwd from sys.path. Explicit builds restore project imports.
@@ -93,6 +91,7 @@ def build(request):
     project = Project(config_path=config)
     if str(project.config.minecraft or "") != request.get("target"):
         raise ValueError("Project must explicitly declare the same Minecraft target as frank.")
+    supported = capabilities(request["target"])
     # -I deliberately excludes the script directory from imports.
     import importlib.util
     spec = importlib.util.spec_from_file_location("frank_beet_sourcemap", Path(__file__).with_name("beet-sourcemap.py"))

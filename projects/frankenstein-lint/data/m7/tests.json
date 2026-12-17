@@ -1,0 +1,59 @@
+{
+  "core": {
+    "tests": 328,
+    "pass": 328,
+    "fail": 0,
+    "skipped": 0,
+    "cancelled": 0,
+    "logSha256": "fbf3dfad15d0c48154bcfd75ee3e48caf4adb747c14dbf2f2675c013fd8ce028"
+  },
+  "versions": {
+    "tests": 40,
+    "pass": 40,
+    "fail": 0,
+    "skipped": 0,
+    "cancelled": 0,
+    "logSha256": "3c5e21560a4aeac713287143d0326a6a5da6298ed250af90fb5051bd6d494906"
+  },
+  "cleanCore": {
+    "tests": 328,
+    "pass": 328,
+    "fail": 0,
+    "skipped": 0,
+    "cancelled": 0,
+    "logSha256": "a093b712852d435e6f01c3ecd3273c96189fbbfbd38eecfde054bffbe96b3fce"
+  },
+  "cleanVersions": {
+    "tests": 40,
+    "pass": 40,
+    "fail": 0,
+    "skipped": 0,
+    "cancelled": 0,
+    "logSha256": "be2ce4bcb82a13082669988eeb743b812f217fea09a3b7605dde7e1fdcc71ea2"
+  },
+  "host": {
+    "platform": "win32",
+    "vscode": "1.146.0",
+    "isolatedSavedWorkspace": true,
+    "externalLanguageServices": false,
+    "automatedThemes": [
+      "dark",
+      "light",
+      "high-contrast-dark",
+      "high-contrast-light"
+    ],
+    "userColorOverrides": true,
+    "semanticToggle": true,
+    "multipleRoots": true,
+    "visualManualReview": false,
+    "logSha256": "cdc3f52f771367a29bb778b3ccce383b099afbc09a38c4cf57e26cd1a4311a1b"
+  },
+  "sarifSchema": {
+    "source": "https://github.com/oasis-tcs/sarif-spec",
+    "revision": "a560296ca8c921f3bdb8d4a8db57ab83dae968a7",
+    "path": "sarif-2.1/schema/sarif-schema-2.1.0.json",
+    "sha256": "c3b4bb2d6093897483348925aaa73af03b3e3f4bd4ca38cef26dcb4212a2682e",
+    "license": "sarif-LICENSE.md",
+    "usage": "Unmodified upstream schema, development-only offline validation; excluded from VSIX."
+  }
+}

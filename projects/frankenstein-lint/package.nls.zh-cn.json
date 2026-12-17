@@ -1,4 +1,9 @@
 {
+  "command.openUsageGuide": "Frankenstein：打开本地使用说明",
+  "command.showCapabilities": "Frankenstein：查看静态检查能力状态",
+  "command.selectBeetEnvironment": "Frankenstein：选择 Beet Python 解释器",
+  "command.proveFunction": "Frankenstein: 证明函数契约",
+  "configuration.proofTimeoutMs": "主动运行契约证明时的总时限，包含求解器初始化，单位毫秒。",
   "command.viewGeneratedResource": "Frankenstein: 查看生成资源（只读）",
   "extension.description": "Minecraft 数据包的 Frankenstein 规范检查和 frank 文档表达式支持。",
   "command.useMcfunctionMode": "Frankenstein: 切换到 MCFunction (frank)",

@@ -1,12 +1,18 @@
 import * as vscode from 'vscode';
 import assert from 'node:assert/strict';
 import { rm } from 'node:fs/promises';
+import { testProduct } from './product.js';
 
 /** Windows watchers can briefly retain a directory handle after the editors close. */
-const removeFixture = (uri: vscode.Uri) => rm(uri.fsPath, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+const removeFixture = (uri: vscode.Uri) => rm(uri.fsPath, { recursive: true, force: true, maxRetries: 15, retryDelay: 100 });
 
 /** 在真实 Extension Host 中运行；每次使用独立的 .local/host-fixture-* 工作区。 */
 export async function run(): Promise<void> {
+  const timeout = setTimeout(() => { console.error('HOST TEST TIMEOUT after 300 seconds'); process.exit(1); }, 300000);
+  try { await runChecks(); } finally { clearTimeout(timeout); }
+}
+
+async function runChecks(): Promise<void> {
   const root = vscode.workspace.workspaceFolders?.[0]?.uri;
   assert(root, '缺少测试工作区');
   const initialSettings = vscode.workspace.getConfiguration('frankenstein', root);
@@ -75,13 +81,109 @@ export async function run(): Promise<void> {
   await vscode.commands.executeCommand('frankenstein.checkWorkspace');
   await testOwnedEditing(root, write);
   await testResourceEditing(root, write);
+  await testLifetimes(root, write);
+  await testContracts(root, write);
+  await testProduct(root, write);
   await testStaticDefault(root, write);
   await testDialectEditing(root, write);
   await testMissingBeet(root, write);
   if (process.env.BEET_TEST_PYTHON) { await testBeet(root, write); }
   if (process.env.BEET_TEST_PYTHON) { await testExplicitBuild(root, write); }
-  console.log('HOST TEST PASS: 自研补全、语义标记、Hover、续行、CRLF、中文/emoji、撤销重做、语言关联共存、无版本状态、诊断与六个命令。');
+  await testIgnoredScanning(root, write);
+  console.log('HOST TEST PASS: 自研补全、语义标记、Hover、续行、CRLF、中文/emoji、撤销重做、语言关联共存、无版本状态、诊断及编辑命令。');
   await vscode.commands.executeCommand('workbench.action.revertAndCloseActiveEditor');
+}
+
+async function testIgnoredScanning(root: vscode.Uri, write: (path: string, text: string) => Promise<void>): Promise<void> {
+  await vscode.commands.executeCommand('workbench.action.closeAllEditors');
+  const settings = vscode.workspace.getConfiguration('frankenstein', root);
+  const configUri = vscode.Uri.joinPath(root, 'frank.txt');
+  const original = await vscode.workspace.fs.readFile(configUri);
+  try {
+    for (let index = 0; index < 105; index++) { await write(`.scan-cache/data/demo/function/hidden/f${index}.mcfunction`, 'give @s minecraft:sto'); }
+    await write('scan-case/data/demo/function/check/a.mcfunction', 'give @s minecraft:sto');
+    const document = await vscode.workspace.openTextDocument(vscode.Uri.joinPath(root, 'scan-case/data/demo/function/check/a.mcfunction'));
+    await vscode.window.showTextDocument(document);
+    await settings.update('maxFiles', 100, vscode.ConfigurationTarget.Workspace);
+    await vscode.commands.executeCommand('frankenstein.checkWorkspace');
+    assert(vscode.languages.getDiagnostics(document.uri).some(item => item.source === 'Frankenstein' && item.code === 'MC_SYNTAX'), '忽略目录仍占用了扫描上限');
+    const hidden = await vscode.workspace.openTextDocument(vscode.Uri.joinPath(root, '.scan-cache/data/demo/function/hidden/f0.mcfunction'));
+    await vscode.window.showTextDocument(hidden);
+    await vscode.commands.executeCommand('frankenstein.checkFile');
+    assert(!vscode.languages.getDiagnostics(hidden.uri).some(item => item.source === 'Frankenstein'), '打开隐藏文件后重新加入诊断');
+    const config = await vscode.workspace.openTextDocument(configUri);
+    const edit = new vscode.WorkspaceEdit(); edit.insert(configUri, config.positionAt(config.getText().length), '\nignore none\n');
+    assert(await vscode.workspace.applyEdit(edit));
+    await vscode.commands.executeCommand('frankenstein.checkWorkspace');
+    await vscode.window.showTextDocument(document);
+    for (const version of ['26.3', '1.21.4']) {
+      await settings.update('minecraftVersion', version, vscode.ConfigurationTarget.WorkspaceFolder);
+      await vscode.commands.executeCommand('frankenstein.checkWorkspace');
+      const completions = await vscode.commands.executeCommand<vscode.CompletionList>('vscode.executeCompletionItemProvider', document.uri, document.positionAt(document.getText().length));
+      assert(completions?.items.some(item => item.label === 'minecraft:stone'), '扫描失败后版本目录未加载，当前文件缺少补全');
+      const hover = await vscode.commands.executeCommand<vscode.Hover[]>('vscode.executeHoverProvider', document.uri, new vscode.Position(0, 2));
+      assert(hover?.some(item => item.contents.length), '扫描失败后当前文件缺少 Hover');
+      const tokens = await vscode.commands.executeCommand<vscode.SemanticTokens>('vscode.provideDocumentSemanticTokens', document.uri);
+      assert(tokens?.data.length, '扫描失败后当前文件缺少语义高亮');
+    }
+    await vscode.window.showTextDocument(config); await vscode.commands.executeCommand('workbench.action.revertAndCloseActiveEditor');
+    await settings.update('maxFiles', 1000, vscode.ConfigurationTarget.Workspace);
+    await write('frank.txt', new TextDecoder().decode(original) + '\nignore none\n');
+    await vscode.commands.executeCommand('frankenstein.checkWorkspace');
+    assert(vscode.languages.getDiagnostics(hidden.uri).some(item => item.source === 'Frankenstein' && item.code === 'MC_SYNTAX'), 'ignore none 未恢复隐藏目录的检查：' + JSON.stringify(vscode.languages.getDiagnostics(hidden.uri)));
+    console.log('SCAN HOST PASS: hidden directory pruning, explicit override, version switches and editing after scan failure.');
+  } finally {
+    await vscode.commands.executeCommand('workbench.action.closeAllEditors');
+    await vscode.workspace.fs.writeFile(configUri, original);
+    await settings.update('maxFiles', undefined, vscode.ConfigurationTarget.Workspace);
+    await settings.update('minecraftVersion', '1.21.4', vscode.ConfigurationTarget.WorkspaceFolder);
+    await removeFixture(vscode.Uri.joinPath(root, '.scan-cache'));
+    await removeFixture(vscode.Uri.joinPath(root, 'scan-case'));
+    await vscode.commands.executeCommand('frankenstein.checkWorkspace');
+  }
+}
+
+async function testContracts(root: vscode.Uri, write: (path: string, text: string) => Promise<void>): Promise<void> {
+  const path = 'data/demo/function/contracts/inc.mcfunction';
+  await write(path, '#> demo:contracts/inc\n# 说明😀保持注释色\n# @input\n# minecraft_int old = score(value demo)\n# @output\n# score(value demo) == old + 1\n# @usage\n# give @s minecraft:sto\n\nscoreboard players add value demo 1');
+  const document = await vscode.workspace.openTextDocument(vscode.Uri.joinPath(root, path)); await vscode.window.showTextDocument(document);
+  await vscode.commands.executeCommand('frankenstein.checkWorkspace');
+  const settings = vscode.workspace.getConfiguration('frankenstein', root);
+  await settings.update('proofTimeoutMs', 10000, vscode.ConfigurationTarget.WorkspaceFolder);
+  const proof = await vscode.commands.executeCommand<{ status: string; obligations: { status: string }[] }>('frankenstein.proveFunction');
+  assert.equal(proof?.status, 'proved', JSON.stringify(proof)); assert.equal(proof.obligations[0]?.status, 'proved');
+  const completion = await vscode.commands.executeCommand<vscode.CompletionList>('vscode.executeCompletionItemProvider', document.uri, new vscode.Position(7, '# give @s minecraft:sto'.length));
+  assert(completion?.items.some(item => item.label === 'minecraft:stone'), 'M6: @usage completion missing');
+  const tokens = await vscode.commands.executeCommand<vscode.SemanticTokens>('vscode.provideDocumentSemanticTokens', document.uri);
+  assert(tokens?.data.length, 'M6: header semantic tokens missing');
+  const edit = new vscode.WorkspaceEdit(); edit.replace(document.uri, new vscode.Range(9, 0, 9, document.lineAt(9).text.length), 'scoreboard players add value demo 2');
+  assert(await vscode.workspace.applyEdit(edit));
+  const counterexample = await vscode.commands.executeCommand<{ status: string }>('frankenstein.proveFunction'); assert.equal(counterexample?.status, 'counterexample');
+  await vscode.commands.executeCommand('undo');
+  const restored = await vscode.commands.executeCommand<{ status: string }>('frankenstein.proveFunction'); assert.equal(restored?.status, 'proved');
+  await vscode.commands.executeCommand('workbench.action.revertAndCloseActiveEditor');
+  await vscode.workspace.fs.delete(document.uri);
+  console.log('M6 HOST PASS: explicit proof, counterexample, undo, comment header semantics and usage completion.');
+}
+
+async function testLifetimes(root: vscode.Uri, write: (path: string, text: string) => Promise<void>): Promise<void> {
+  await write('data/demo/function/flow/b.mcfunction', '');
+  await write('data/demo/function/flow/a.mcfunction', 'scoreboard players set #a demo 1\nfunction demo:flow/b\nscoreboard players get #a demo');
+  const document = await vscode.workspace.openTextDocument(vscode.Uri.joinPath(root, 'data/demo/function/flow/a.mcfunction'));
+  await vscode.window.showTextDocument(document); await vscode.commands.executeCommand('frankenstein.checkWorkspace');
+  const own = () => vscode.languages.getDiagnostics(document.uri).filter(item => item.source === 'Frankenstein');
+  const issue = own().find(item => item.code === 'V7');
+  assert(issue && issue.severity === vscode.DiagnosticSeverity.Error && issue.range.start.line === 2, 'M5: 缺少调用后失效诊断');
+  assert(issue.relatedInformation?.length, 'M5: 缺少调用路径证据');
+  await vscode.commands.executeCommand('frankenstein.checkFile', { level: 0 });
+  assert.equal(own().find(item => item.code === 'V7')?.severity, vscode.DiagnosticSeverity.Information);
+  await vscode.commands.executeCommand('frankenstein.checkFile');
+  assert.equal(own().find(item => item.code === 'V7')?.severity, vscode.DiagnosticSeverity.Error);
+  const edit = new vscode.WorkspaceEdit(); edit.insert(document.uri, new vscode.Position(2, 0), 'scoreboard players set #a demo 2\n');
+  assert(await vscode.workspace.applyEdit(edit)); await vscode.commands.executeCommand('frankenstein.checkFile');
+  assert(!own().some(item => item.code === 'V7'), 'M5: 重新赋值后未清除旧诊断');
+  await vscode.commands.executeCommand('workbench.action.revertAndCloseActiveEditor');
+  console.log('M5 HOST PASS: V7 positions, related paths, level 0 override and incremental recovery.');
 }
 
 async function testDialectEditing(root: vscode.Uri, write: (path: string, text: string) => Promise<void>): Promise<void> {

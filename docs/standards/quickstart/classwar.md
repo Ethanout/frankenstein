@@ -58,7 +58,7 @@ item replace entity @s armor.feet with minecraft:iron_boots
 effect give @s minecraft:speed 1 0 true
 ```
 
-其中，父类方法 `role/__set__` 负责先清除玩家身上可能已有的旧职业，再打上模块与基类的公共 tag：
+本例由玩家直接选择职业，子类调用 `role/__set__` 清除旧职业，再添加公共 tag。这与[子类覆盖](../general/magic-methods.md#子类覆盖)示例的调用方向相反。两种写法放在一起会让父类和子类互相调用。
 
 ```mcfunction
 #> demo:role/__set__
@@ -132,7 +132,7 @@ execute if entity @s[tag=demo.role.basaker] run function demo:role.basaker/__eti
 
   execute if score 20time demo matches 0 run function demo:role.basaker/__etick__/give_effect
   ```
-- **骑士（演示降频命名）**：在调用前判断余数，直接调用命名为 `role.knight/__20tick0__` 的自动方法。实际项目中更推荐狂战士的写法，以便后续在同一个入口内增加其他周期的逻辑（详见[自动方法一览 · tick 变体](../general/auto-methods.md#tick-变体)）。
+- **骑士**在调用前判断余数，满足条件时才调用 `role.knight/__20tick0__`。这里演示了[降频命名](../general/magic-methods.md#tick-变体)。以后还要增加其他周期时，建议采用狂战士的写法。
 
 ## 创建、更新和删除子弹
 
@@ -165,7 +165,7 @@ execute if score @s demo.role.wizard.bullet.age matches 40.. run return run func
 tp @s ^ ^ ^0.5
 ```
 
-`explode` 方法负责生成爆炸粒子与音效、对周围 3 格内的实体造成 6 点魔法伤害，最后调用 `role.wizard.bullet/__del__` 销毁子弹实体。
+[`explode`](classwar/data/demo/function/role.wizard.bullet/explode.mcfunction) 播放爆炸粒子和音效，对三格内的实体造成 6 点魔法伤害，最后调用 `__del__` 删除子弹。伤害选择器排除了 marker 和带 [`smithed.strict`](../frontend/entity-tags.md#smithed-约定) 的实体。
 
 ## 接口与配置
 

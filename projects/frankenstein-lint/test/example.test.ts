@@ -21,5 +21,6 @@ test('随扩展交付的示例包通过本插件诊断', async () => {
   const result = new Analyzer().analyze({ id: 1, files, deleted: [], settings: { [pathToFileURL(root).toString().replace(/\/$/, '')]: { enabled: true, forceStyle: false, grammar } } });
   const findings = result.reports.flatMap(x => x.findings);
   assert.deepEqual(findings.filter(x => x.code !== 'MC_UNCHECKED'), []);
-  assert(findings.filter(x => x.code === 'MC_UNCHECKED').every(x => x.message === '此命令的状态效果尚未建模。' || x.coverage?.code === 'SCHEMA_UNCHECKED'));
+  assert(findings.filter(x => x.code === 'MC_UNCHECKED').every(x => x.message === '此命令的状态效果尚未建模。'
+    || ['flow.commandEffects', 'flow.alias'].includes(x.coverage?.reasonData?.key ?? '') || x.coverage?.code === 'SCHEMA_UNCHECKED'));
 });

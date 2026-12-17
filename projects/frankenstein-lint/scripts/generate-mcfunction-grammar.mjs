@@ -8,7 +8,13 @@ for (const reference of Object.values(index.versions)) {
   const tree = JSON.parse(await readFile(path.join(data, 'objects', manifest.content.commands.sha256 + '.json'), 'utf8'));
   Object.keys(tree.children).forEach(name => commands.add(name));
 }
-const grammar = { name: 'MCFunction (frank)', scopeName: 'source.frank-mcfunction', patterns: [
+const header = {
+  name: 'comment.block.documentation.frank', begin: '\\A(#>)[ \\t]*(\\S*)', end: '^(?!#)',
+  beginCaptures: { '1': { name: 'comment.line.number-sign.frank' }, '2': { name: 'entity.name.function.frank' } },
+  patterns: [{ match: '^#[ \\t]*(@[A-Za-z_][\\w-]*)', captures: { '1': { name: 'storage.type.annotation.frank' } } }],
+};
+const grammar = { name: 'MCFunction (frank)', scopeName: 'source.frank-mcfunction', repository: { header }, patterns: [
+  { include: '#header' },
   { name: 'comment.line.number-sign.mcfunction', match: '^\\s*#.*$' },
   { name: 'keyword.control.mcfunction', match: '^\\s*\\$?(?:' + [...commands].sort().join('|') + ')(?=\\s|$)' },
   { name: 'variable.other.macro.mcfunction', match: '\\$\\(' + lexical.macroName + '\\)' },
@@ -20,4 +26,8 @@ const grammar = { name: 'MCFunction (frank)', scopeName: 'source.frank-mcfunctio
   { name: 'punctuation.section.mcfunction', match: lexical.punctuation },
   { name: 'punctuation.separator.continuation.mcfunction', match: '\\\\\\s*$' },
 ] };
-await writeFile(path.join(root, 'syntaxes/mcfunction.tmLanguage.json'), JSON.stringify(grammar, null, 2) + '\n');
+const output = path.join(root, 'syntaxes/mcfunction.tmLanguage.json');
+const content = JSON.stringify(grammar, null, 2) + '\n';
+let previous;
+try { previous = await readFile(output, 'utf8'); } catch (error) { if (error.code !== 'ENOENT') { throw error; } }
+if (previous !== content) { await writeFile(output, content); }

@@ -27,19 +27,20 @@ export function matchesEffectPath(pattern: string, path: readonly string[]): boo
 const word = (capture: CommandCapture): Word => ({ value: capture.text, ...capture.range });
 const equalPath = (a: readonly string[], b: readonly string[]): boolean => a.length === b.length && a.every((s, i) => s === b[i]);
 
-function binding(command: CommandModel, at: CommandCapture, relative?: string): CommandCapture | undefined {
+export function effectBinding(command: Pick<CommandModel, 'captures'>, at: CommandCapture, relative?: string): CommandCapture | undefined {
   if (!relative) { return undefined; }
   const path = [...at.path];
   for (const part of relative.split('/')) { if (part === '..') { path.pop(); } else if (part !== '.') { path.push(part); } }
   if (path.length < at.path.length) {
-    return command.captures.slice(0, at.occurrence).reverse().find(c => equalPath(c.path, path));
+    return command.captures.slice(0, command.captures.indexOf(at)).reverse().find(c => equalPath(c.path, path));
   }
-  for (const capture of command.captures.slice(at.occurrence + 1)) {
+  for (const capture of command.captures.slice(command.captures.indexOf(at) + 1)) {
     if (!at.path.every((name, i) => capture.path[i] === name) || capture.path.length <= at.path.length) { break; }
     if (equalPath(capture.path, path)) { return capture; }
   }
   return undefined;
 }
+const binding = effectBinding;
 
 export function commandEffects(text: string, command: CommandModel, description: EffectDescription = metadata): CommandFacts {
   const result: CommandFacts = { tokens: words(text), calls: [], references: [], scores: [], storages: [], tags: [], objectives: [], namedResources: [], macros: [], events: [], unchecked: [] };

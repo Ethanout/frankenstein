@@ -12,16 +12,17 @@ const config = (text = '', pack = 'pack') => file(`${pack}/frank.txt`, `version 
 const request = (files: FileInput[], level?: CheckLevel): AnalyzeRequest => ({ id: 1, files, deleted: [], settings: { [root]: { enabled: true, forceStyle: false, level, grammar } } });
 const codes = (report: { findings: { code: string }[] } | undefined) => report?.findings.map(x => x.code) ?? [];
 
-test('项目规范是 opt-in，显式等级覆盖 frank.txt，level 1 隐藏建议', () => {
+test('项目规范是 opt-in，显式等级覆盖 frank.txt，目录深度从 level 3 起报', () => {
   const long = fn('foo/bar/sub/extra');
   assert(!new Analyzer().analyze(request([long])).reports.some(x => codes(x).includes('N9')));
-  assert(new Analyzer().analyze(request([config('level 3'), long], 2)).reports.some(x => codes(x).includes('N9')));
+  assert(new Analyzer().analyze(request([config('level 3'), long], 3)).reports.some(x => codes(x).includes('N9')));
+  assert(!new Analyzer().analyze(request([config('level 3'), long], 2)).reports.some(x => codes(x).includes('N9')));
   assert(!new Analyzer().analyze(request([config('level 3'), long], 1)).reports.some(x => codes(x).includes('N9')));
 });
 test('方法计数不包括中间过程，删除后清除旧 N26 和入口诊断', () => {
   const analyzer = new Analyzer();
   const methods = Array.from({ length: 13 }, (_, i) => fn(`foo/method_${i}`));
-  const initial = analyzer.analyze(request([config(), ...methods, fn('foo/method_0/step')]));
+  const initial = analyzer.analyze(request([config('level 3'), ...methods, fn('foo/method_0/step')]));
   assert.equal(initial.reports.filter(x => codes(x).includes('N26')).length, 13);
   const changed = analyzer.analyze({ ...request([]), deleted: [methods[12]!.uri] });
   assert(changed.reports.every(x => !codes(x).includes('N26')));
@@ -29,7 +30,7 @@ test('方法计数不包括中间过程，删除后清除旧 N26 和入口诊断
 test('空名入口满足 N24；同包入口风格混用报告 N7', () => {
   const valid = new Analyzer().analyze(request([config(), fn('foo/bar/'), fn('foo/bar/step')]));
   assert(valid.reports.every(x => !codes(x).includes('N24')));
-  const mixed = new Analyzer().analyze(request([config(), fn('foo/bar/'), fn('foo/other')]));
+  const mixed = new Analyzer().analyze(request([config('level 3'), fn('foo/bar/'), fn('foo/other')]));
   assert.equal(mixed.reports.filter(x => codes(x).includes('N7')).length, 2);
 });
 test('中间过程隔离与私有方法的继承调用例外', () => {
@@ -85,11 +86,13 @@ test('frank.txt 补充接口识别规则不作为公开清单，C7 留给人工�
   assert(result.reports.every(x => !codes(x).includes('C7')));
 });
 test('宏参数通过上游提取，D13/D14 支持按等级启用', () => {
-  const result = new Analyzer().analyze(request([config(), fn('foo/a', '#> demo:foo/a\n# 描述\n\n$say $(hello)')]));
+  const source = fn('foo/a', '#> demo:foo/a\n# 描述\n\n$say $(hello)');
+  assert(new Analyzer().analyze(request([config(), source])).reports.every(x => !codes(x).includes('D13') && !codes(x).includes('D14')));
+  const result = new Analyzer().analyze(request([config('level 3'), source]));
   assert(result.reports.some(x => codes(x).includes('D13') && codes(x).includes('D14')));
 });
 test('补充接口声明不自动触发人工 D1，弃用调用继续提示', () => {
-  const result = new Analyzer().analyze(request([config('function demo:foo/a\nfunction demo:foo/missing'),
+  const result = new Analyzer().analyze(request([config('level 3\nfunction demo:foo/a\nfunction demo:foo/missing'),
     fn('foo/a'), fn('foo/deprecated', '#>\n# @deprecated\n# 用 other 替代，2.0.0 删除。'), fn('foo/caller', 'function demo:foo/deprecated')]));
   assert(result.reports.every(x => !codes(x).includes('D1')));
   assert(result.reports.some(x => codes(x).includes('C13')));

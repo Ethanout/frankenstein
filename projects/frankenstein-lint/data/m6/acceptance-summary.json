@@ -1,0 +1,91 @@
+{
+  "formatVersion": 1,
+  "date": "2026-11-21T17:38:11.723Z",
+  "milestone": "M6",
+  "status": "local-accepted",
+  "milestoneComplete": true,
+  "sourceSha256": "c19cd362d4da7d73aebb5760056efa226112879cfa5559a9cd50ac4328d26e66",
+  "sourceFileCount": 261,
+  "targetVersions": [
+    "1.20.5",
+    "1.20.6",
+    "1.21",
+    "1.21.1",
+    "1.21.2",
+    "1.21.3",
+    "1.21.4",
+    "1.21.5",
+    "1.21.6",
+    "1.21.7",
+    "1.21.8",
+    "1.21.9",
+    "1.21.10",
+    "1.21.11",
+    "26.1",
+    "26.1.1",
+    "26.1.2",
+    "26.2",
+    "26.3"
+  ],
+  "verification": {
+    "core": {
+      "tests": 307,
+      "pass": 307,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "logSha256": "fe7274f4b99214c0b695376fd79c53996433910ec58cc166a05be5f8c74eea6c"
+    },
+    "versions": {
+      "tests": 40,
+      "pass": 40,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "logSha256": "edd91b3ec3afed5126ed4d42ed19d2b1c2b10ad8d84771a293ded262c5f12ee8"
+    },
+    "host": {
+      "platform": "win32",
+      "vscode": "1.146.0",
+      "isolated": true,
+      "externalLanguageServices": false,
+      "explicitRealBuild": true,
+      "logSha256": "2aa1dc507d702fcd4559ef26def57603bbef00ea08fdb78643e8b0cae8769157"
+    },
+    "clean": true,
+    "performance": true,
+    "package": true,
+    "rules": 149,
+    "officialIntegerVersions": 19,
+    "officialCasesPerVersion": 1152,
+    "productionAudit": 0
+  },
+  "identities": {
+    "data": "611e09f36f2a3fba06a3c9abcc4030bd8f337e473a8ac0a1a4ff59cc95fce91d",
+    "parser": "owned-m3-1",
+    "vsix": "4455e799ecd71c8f0d5d7d750265191789c8c5f1a053415493f91405e24e0aa2",
+    "integers": "2fac1d17def806bb5abe5512d2539322113849db9ac69d3ab26a426cb799bdf5"
+  },
+  "closedGates": [
+    "M6-EXPRESSIONS",
+    "M6-INTEGERS",
+    "M6-PROOF",
+    "M6-PYTHON",
+    "M6-HEADER",
+    "M6-INTEGRATION"
+  ],
+  "remaining": [],
+  "notRun": [
+    "remote GitHub Actions",
+    "macOS and Linux VS Code hosts",
+    "M7 theme and high-contrast visual acceptance",
+    "in-world execution and Fabric state capture"
+  ],
+  "limits": [
+    "Finite partial correctness under reported input existence/type/context assumptions; no termination or game-state proof.",
+    "Dynamic contexts, function tag callbacks, complex NBT aliases and unsupported conversions remain explicit unknowns.",
+    "Python is explicit concrete checking in a disposable user-permission process, not a sandbox or symbolic proof."
+  ],
+  "publicRelease": false,
+  "dailyEditorInstallation": false
+}

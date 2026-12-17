@@ -7,8 +7,8 @@
 ## 当前内容
 
 - [手部模型项目](projects/hand-models/README.md)：原始参考资源包与 26.2 移植实验。
-- [Frankenstein Lint](projects/frankenstein-lint/README.md)：复用 Spyglass／mcdoc 的 VS Code 数据包规范检查扩展。
-- [历史 pow 实现](archive/pow-implementation-2026-08-27/README.md)：历史实现及研究资料。
+- [Frankenstein Lint](projects/frankenstein-lint/README.md) 提供 VS Code 扩展和命令行工具，可按游戏版本检查数据包命令和开发规范。
+- [Classwar](docs/standards/quickstart/classwar.md) 用骑士、狂战士和法师演示类、魔法方法和周期更新。
 - [项目模板](templates/README.md)：数据包、资源包、着色器、组合项目和网页。
 
 目录职责见 [PROJECT_LAYOUT.md](PROJECT_LAYOUT.md)，
@@ -26,9 +26,8 @@
 beet build
 ```
 
-该命令只处理根 `beet.json` 指定的 `src/`，输出到 `build/`。
-根 `src/` 当前仅有占位用的 `pack.mcmeta`。根构建和现有 CI 均不会自动构建
-子项目，也不会读取新增的 `project.json`；统一构建器尚未实现。
+根目录的 `beet.json` 是构建模板，输入目录为 `src/`，输出目录为 `build/`。
+各子项目使用自己的构建入口，具体命令见对应项目的 README。
 
 子项目按各自说明使用。26.2 着色器实验的客户端验证步骤见
 [migration-notes.md](projects/hand-models/resourcepack/first_person_hand_models_26.2/migration-notes.md)。

@@ -4,6 +4,7 @@
   "config.argument": {"en":"{0} requires one argument.","zh-cn":"{0} 需要一个参数。"},
   "config.version": {"en":"C12: version must use major.minor.patch, for example 1.4.2.","zh-cn":"C12: version 格式必须是主.次.修订，如 1.4.2。"},
   "config.import": {"en":"import requires a built-in configuration name or a relative .txt path pattern.","zh-cn":"import 需要内置配置名或相对 .txt 路径模式。"},
+  "config.ignore": {"en":"ignore requires a relative glob or none; absolute paths, parent traversal and negation are not supported.","zh-cn":"ignore 需要相对 glob 或 none；不支持绝对路径、父目录路径和否定模式。"},
   "config.api": {"en":"Use api use <built-in scheme, path pattern or re(...)>.","zh-cn":"api 的写法应为 api use <内置方案、路径模式或 re(...)>。"},
   "config.removed": {"en":"{0} is no longer part of frank.txt syntax; use import or api use.","zh-cn":"{0} 已不属于当前 frank.txt 语法，请使用 import 或 api use。"},
   "config.resource": {"en":"Invalid resource ID or re(...) pattern in the interface declaration.","zh-cn":"资源接口声明的资源 ID 或 re(...) 正则无效。"},

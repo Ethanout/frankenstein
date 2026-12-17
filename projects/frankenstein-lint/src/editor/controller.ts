@@ -9,7 +9,7 @@ import { resolveFrankConfig } from '../project/configFiles.js';
 import { toRange } from './providers.js';
 import { WorkerClient } from './workerClient.js';
 import { PythonExtension } from '@vscode/python-extension';
-import { beetConfigGlob, beetExcludeGlob, containsPath, emptyBeetOutputs, isBeetConfigPath } from '../hosts/node/beet.js';
+import { beetConfigGlob, containsPath, emptyBeetOutputs, isBeetConfigPath } from '../hosts/node/beet.js';
 import { VersionGrammarLoader } from '../hosts/node/versionGrammar.js';
 import { VersionStore } from '../hosts/node/versionStore.js';
 import { supportsEffects } from '../core/commandEffects.js';
@@ -17,10 +17,13 @@ import { loadProject, supportedUri, excludedUri } from '../project/loader.js';
 import type { EditorRequest, EditorResult } from '../model/editor.js';
 import { binaryNbtFile } from '../hosts/node/nbtFile.js';
 import { renderMessage } from '../model/messages.js';
-import { errorText } from '../model/errors.js';
+import { errorText, MessageError } from '../model/errors.js';
 import { resolveStaticBeet } from '../hosts/node/beetStatic.js';
 import { buildBeet } from '../hosts/node/beetBuild.js';
 import type { GeneratedSnapshot } from '../model/project.js';
+import { NodeProjectHost } from '../hosts/node/project.js';
+import { loadScanPolicy, ScanPolicy } from '../project/scanPolicy.js';
+import { parseResourceProject } from '../project/resourceConfig.js';
 
 export function supported(uri: vscode.Uri): boolean {
   return supportedUri(uri.toString());
@@ -32,6 +35,12 @@ export class Controller implements vscode.Disposable {
   readonly status = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Right, 100);
   readonly output = vscode.window.createOutputChannel('Frankenstein');
   private readonly worker: WorkerClient;
+  private readonly editing: WorkerClient;
+  private editingSettings: Record<string, EditorSettings> = {};
+  private editingReady?: Promise<void>;
+  private editingEpoch = 0;
+  private scanPolicy = new ScanPolicy();
+  private scanCancellation?: AbortController;
   private readonly grammars: VersionGrammarLoader;
   private readonly reports = new Map<string, FileReport>();
   private files = new Map<string, FileInput>();
@@ -62,6 +71,7 @@ export class Controller implements vscode.Disposable {
 
   constructor(context: vscode.ExtensionContext) {
     this.worker = new WorkerClient(context.asAbsolutePath('dist/worker.cjs'));
+    this.editing = new WorkerClient(context.asAbsolutePath('dist/worker.cjs'));
     this.grammars = new VersionGrammarLoader(new VersionStore(context.asAbsolutePath('dist/version-data')));
     this.beetBridge = context.asAbsolutePath('dist/beet-build.py');
     this.status.command = 'frankenstein.setCheckLevel';
@@ -98,25 +108,105 @@ export class Controller implements vscode.Disposable {
       vscode.workspace.onDidCloseTextDocument(doc => {
         if (this.relevant(doc.uri)) { this.scheduleUri(doc.uri); }
       }),
-      vscode.workspace.onDidChangeWorkspaceFolders(() => { this.sourceRevision++; this.contextPending = true; this.scheduleScan(); }),
+      vscode.workspace.onDidChangeWorkspaceFolders(() => { this.invalidateEditing(); this.sourceRevision++; this.contextPending = true; this.scheduleScan(); }),
       vscode.workspace.onDidGrantWorkspaceTrust(() => this.scheduleScan()),
-      vscode.workspace.onDidChangeConfiguration(event => { if (event.affectsConfiguration('frankenstein')) { this.sourceRevision++; this.contextPending = true; this.scheduleScan(); } }),
+      vscode.workspace.onDidChangeConfiguration(event => { if (event.affectsConfiguration('frankenstein')) { this.invalidateEditing(); this.sourceRevision++; this.contextPending = true; this.scheduleScan(); } }),
       vscode.window.onDidChangeActiveTextEditor(() => this.updateStatus()),
     );
     this.updateStatus();
   }
   report(uri: string): FileReport | undefined { return this.reports.get(uri); }
   async query(document: vscode.TextDocument, kind: EditorRequest['kind'], offset?: number, signal?: AbortSignal, newName?: string): Promise<EditorResult | undefined> {
-    if (this.contextPending) { return undefined; }
-    if (kind === 'rename') { await this.checkWorkspace(); }
+    if (document.uri.scheme === 'frank-generated' && !this.buildSnapshot) { return undefined; }
+    if (this.scanPolicy.excludes(document.uri.toString())) { return undefined; }
+    if (kind === 'rename') { await this.checkWorkspace(); if (this.contextPending || this.lastError) { return undefined; } }
+    await this.prepareEditing();
+    if (signal?.aborted || this.disposed) { return undefined; }
     const version = document.uri.scheme === 'frank-generated' ? this.buildSnapshot?.value.files.find(file => file.uri === document.uri.toString())?.version ?? -1 : document.version;
     const editorVersion = document.version;
     const revision = this.sourceRevision;
-    if (document.uri.scheme !== 'frank-generated') { await this.worker.update([this.withSyntax(this.fromDocument(document))], this.settings); }
-    const result = await this.worker.query({ kind, uri: document.uri.toString(), version, offset, newName }, signal);
-    return document.version === editorVersion && revision === this.sourceRevision ? result : undefined;
+    const epoch = this.editingEpoch;
+    const worker = kind === 'rename' || kind === 'capabilities' && !this.contextPending && !this.lastError ? this.worker : this.editing;
+    if (document.uri.scheme !== 'frank-generated') { await worker.update([this.withSyntax(this.fromDocument(document))], worker === this.worker ? this.settings : this.editingSettings); }
+    if (signal?.aborted) { return undefined; }
+    const result = await worker.query({ kind, uri: document.uri.toString(), version, offset, newName }, signal);
+    return document.version === editorVersion && revision === this.sourceRevision && epoch === this.editingEpoch ? result : undefined;
   }
   resourceRevision(): number { return this.sourceRevision; }
+  private invalidateEditing(): void {
+    this.editingEpoch++; this.editingReady = undefined; this.editingSettings = {};
+    this.scanCancellation?.abort();
+  }
+  private async prepareEditing(): Promise<void> {
+    while (!this.disposed) {
+      const epoch = this.editingEpoch;
+      if (!this.editingReady && Object.keys(this.editingSettings).length) { return; }
+      const pending = this.editingReady ?? (async () => {
+        const settings = Object.fromEntries(await Promise.all((vscode.workspace.workspaceFolders ?? []).map(async folder => {
+          let target: string | undefined;
+          try { target = parseResourceProject(await this.read(vscode.Uri.joinPath(folder.uri, 'frank.project.json'))).target; }
+          catch (error) {
+            // The project scan reports malformed configuration; current-file editing can use the explicit editor target.
+            if (!(error instanceof MessageError) && (!(error instanceof vscode.FileSystemError) || error.code !== 'FileNotFound')) { throw error; }
+          }
+          return [folder.uri.toString(), await this.readSettingsFor(folder.uri.toString(), target)];
+        })));
+        if (epoch !== this.editingEpoch || this.disposed) { return; }
+        await this.editing.update([], settings);
+        if (epoch === this.editingEpoch && !this.disposed) { this.editingSettings = settings; }
+      })();
+      this.editingReady = pending;
+      try { await pending; }
+      finally { if (this.editingReady === pending) { this.editingReady = undefined; } }
+      if (epoch === this.editingEpoch) { return; }
+    }
+  }
+  async showCapabilities(): Promise<import('../model/editor.js').CapabilityResult | undefined> {
+    const document = vscode.window.activeTextEditor?.document; if (!document) { return undefined; }
+    const result = await this.query(document, 'capabilities');
+    if (!result || !('stages' in result)) { this.output.appendLine(ui('ui.capabilityPending')); return undefined; }
+    this.output.appendLine(ui('ui.capabilities'));
+    this.output.appendLine(ui('ui.capabilitySummary', { '0': result.state, '1': result.target ?? '?', '2': result.version, '3': result.contextRevision }));
+    if (result.dataIdentity) { this.output.appendLine(`data: ${result.dataIdentity}`); }
+    if (result.next) { this.output.appendLine('→ ' + result.next); }
+    for (const stage of result.stages) {
+      this.output.appendLine(ui('ui.capabilityStage', { '0': stage.stage, '1': stage.complete ? ui('ui.capabilityChecked') : result.state === 'pending' ? ui('ui.capabilityPending') : ui('ui.capabilityPartial') }));
+      for (const gap of stage.gaps) { this.output.appendLine(`  ${gap.code}: ${gap.reason}\n  → ${gap.next}`); }
+    }
+    this.output.appendLine(ui('ui.capabilityScope')); this.output.show(true); return result;
+  }
+  async selectBeetEnvironment(): Promise<void> {
+    const uri = vscode.window.activeTextEditor?.document.uri;
+    const folder = uri && vscode.workspace.getWorkspaceFolder(uri) || await vscode.window.showWorkspaceFolderPick();
+    if (!folder) { return; }
+    const selected = await vscode.window.showOpenDialog({ title: ui('ui.selectBeetPython'), canSelectFiles: true, canSelectFolders: false, canSelectMany: false });
+    if (selected?.[0]) { await vscode.workspace.getConfiguration('frankenstein', folder.uri).update('beetPythonPath', selected[0].fsPath, vscode.ConfigurationTarget.WorkspaceFolder); }
+  }
+  async proveFunction(): Promise<import('../model/contracts.js').ContractProof | undefined> {
+    const document = vscode.window.activeTextEditor?.document;
+    if (!document || !/\.mcfunction$/.test(document.uri.path)) { throw Error(ui('ui.openFunction')); }
+    await this.tail;
+    if (this.contextPending) { await this.checkWorkspace(); }
+    const revision = this.sourceRevision; const version = document.version;
+    await this.worker.update([this.withSyntax(this.fromDocument(document))], this.settings);
+    return vscode.window.withProgress({ location: vscode.ProgressLocation.Notification, title: ui('ui.prove'), cancellable: true }, async (_progress, token) => {
+      const cancellation = new AbortController(); const subscription = token.onCancellationRequested(() => cancellation.abort());
+      const shutdown = () => cancellation.abort(); this.abort.signal.addEventListener('abort', shutdown, { once: true });
+      try {
+        const timeoutMs = vscode.workspace.getConfiguration('frankenstein', document.uri).get<number>('proofTimeoutMs', 2000);
+        const proof = await this.worker.prove(document.uri.toString(), version, { timeoutMs }, cancellation.signal);
+        if (!proof || revision !== this.sourceRevision || document.version !== version) { return undefined; }
+        this.output.appendLine(ui('ui.proofResult', { '0': proof.status, '1': Math.round(proof.elapsedMs) }));
+        for (const assumption of proof.assumptions) { this.output.appendLine('  ' + assumption); }
+        for (const goal of proof.obligations) {
+          this.output.appendLine(`  [${goal.status}] @${goal.tag}: ${goal.text}${goal.reason ? ' — ' + goal.reason : ''}`);
+          if (goal.counterexample) { this.output.appendLine(JSON.stringify(goal.counterexample, null, 2)); }
+        }
+        if (proof.reasons.length) { this.output.appendLine(proof.reasons.join('\n')); }
+        this.output.show(true); return proof;
+      } finally { subscription.dispose(); this.abort.signal.removeEventListener('abort', shutdown); }
+    });
+  }
   async buildProject(): Promise<void> {
     if (this.buildingRoot) { throw Error(ui('ui.buildRunning')); }
     const folders = vscode.workspace.workspaceFolders ?? [];
@@ -136,10 +226,13 @@ export class Controller implements vscode.Disposable {
     const revision = this.sourceRevision; const settings = this.settings[folder.uri.toString()];
     const python = await this.beetPython(folder);
     const sources = [...this.files.values()].filter(file => containsPath(folder.uri.fsPath, vscode.Uri.parse(file.uri).fsPath));
-    const sourceUris = await vscode.workspace.findFiles(new vscode.RelativePattern(folder, '**/*.{py,bolt,mcfunction,json,toml,yml,yaml,txt,frank}'), config.get<string>('exclude'), config.get<number>('maxFiles', 20000) + 1);
+    const host = this.projectEnumerator();
+    const skip = (uri: string, directory?: boolean) => this.generated(vscode.Uri.parse(uri)) || this.scanPolicy.excludes(uri, directory);
+    const sourceUris = (await host.enumerate(folder.uri.toString(), '**/*.{py,bolt,mcfunction,json,toml,yml,yaml,txt,frank}', config.get<string>('exclude'), config.get<number>('maxFiles', 20000) + 1, skip)).map(uri => vscode.Uri.parse(uri));
     if (sourceUris.length > config.get<number>('maxFiles', 20000)) { throw Error(ui('ui.beetLimit', { '0': config.get<number>('maxFiles', 20000) })); }
     for (const uri of sourceUris) { if (!this.generated(uri) && !sources.some(source => source.uri === uri.toString())) { sources.push(await this.read(uri)); } }
-    const configUris = await vscode.workspace.findFiles(new vscode.RelativePattern(folder, beetConfigGlob), config.get<string>('exclude'));
+    const configUris = (await host.enumerate(folder.uri.toString(), beetConfigGlob, config.get<string>('exclude'), config.get<number>('maxFiles', 20000) + 1, skip)).map(uri => vscode.Uri.parse(uri));
+    if (configUris.length > config.get<number>('maxFiles', 20000)) { throw Error(ui('ui.beetLimit', { '0': config.get<number>('maxFiles', 20000) })); }
     for (const uri of configUris) { if (!sources.some(source => source.uri === uri.toString())) { sources.push(await this.read(uri)); } }
     for (const uri of this.beetDependencies) { if (!sources.some(source => source.uri === uri)) { sources.push(await this.read(vscode.Uri.parse(uri))); } }
     await vscode.window.withProgress({ location: vscode.ProgressLocation.Notification, title: ui('ui.build'), cancellable: true }, async (_progress, token) => {
@@ -152,6 +245,7 @@ export class Controller implements vscode.Disposable {
         const response = await this.worker.analyze({ files: sources, deleted: [], settings: this.settings, generated: result.snapshot });
         if (revision !== this.sourceRevision || response.stale) { throw Error(ui('ui.buildStale')); }
         this.discardBuild(); this.buildSnapshot = { value: result.snapshot, settings: JSON.stringify(this.settings) };
+        await this.editing.update(sources, this.editingSettings, result.snapshot);
         this.publish(response.reports);
         this.output.appendLine(result.log); this.output.appendLine(ui('ui.buildDone', { '0': result.snapshot.files.length, '1': result.unmapped.length }));
       } finally { subscription.dispose(); this.abort.signal.removeEventListener('abort', shutdown); }
@@ -169,15 +263,22 @@ export class Controller implements vscode.Disposable {
   checkWorkspace(level?: CheckLevel): Promise<void> {
     clearTimeout(this.timers.get('__scan')); this.timers.delete('__scan'); this.scanScheduled = false;
     return this.enqueue(async () => {
-      await vscode.window.withProgress({ location: vscode.ProgressLocation.Window, title: ui("ui.workspace") }, () => this.scan(level));
+      await vscode.window.withProgress({ location: vscode.ProgressLocation.Window, title: ui("ui.workspace") }, async () => {
+        for (let attempt = 0; attempt < 3 && !this.disposed; attempt++) {
+          clearTimeout(this.timers.get('__scan')); this.timers.delete('__scan'); this.scanScheduled = false;
+          if (await this.scan(level)) { return; }
+        }
+      });
     });
   }
   checkFile(document: vscode.TextDocument, level?: CheckLevel): Promise<void> {
-    if (this.scanScheduled || this.beetConfig(document.uri)) { return this.checkWorkspace(level); }
+    if (this.scanScheduled || this.contextPending || this.beetConfig(document.uri)) { return this.checkWorkspace(level); }
     if (!supported(document.uri)) { void vscode.window.showInformationMessage(ui('ui.supported')); return Promise.resolve(); }
     return this.enqueue(async () => this.update(document.uri, level));
   }
   private scheduleScan(): void {
+    this.contextPending = true;
+    this.scanCancellation?.abort();
     if (this.scanScheduled || this.disposed) { return; }
     this.scanScheduled = true;
     const timer = setTimeout(() => { this.timers.delete('__scan'); this.scanScheduled = false; void this.checkWorkspace(); }, 250);
@@ -185,8 +286,10 @@ export class Controller implements vscode.Disposable {
   }
   private scheduleUri(uri: vscode.Uri): void {
     if (this.disposed) { return; }
-    if (basename(uri.toString()) === 'frank.project.json') { this.contextPending = true; this.scheduleScan(); return; }
+    if (basename(uri.toString()) === 'frank.project.json') { this.invalidateEditing(); this.contextPending = true; this.scheduleScan(); return; }
+    if (basename(uri.toString()) === 'frank.txt' || this.scanPolicy.configs.has(uri.toString())) { this.scheduleScan(); return; }
     if (this.beetConfig(uri)) { this.scheduleScan(); return; }
+    void this.syncEditingFile(uri).catch(error => this.showError(error));
     const key = uri.toString();
     clearTimeout(this.timers.get(key));
     const delay = vscode.workspace.getConfiguration('frankenstein', uri).get<number>('debounceMs', 250);
@@ -196,30 +299,57 @@ export class Controller implements vscode.Disposable {
       else { void this.enqueue(async () => this.update(uri)); }
     }, delay));
   }
-  private async scan(level?: CheckLevel): Promise<void> {
+  private async syncEditingFile(uri: vscode.Uri): Promise<void> {
+    const revision = this.sourceRevision;
+    await this.prepareEditing();
+    if (this.disposed || revision !== this.sourceRevision || this.scanPolicy.excludes(uri.toString())) { return; }
+    let file: FileInput;
+    try { file = this.withSyntax(await this.read(uri)); }
+    catch (error) { if (error instanceof vscode.FileSystemError && error.code === 'FileNotFound') { return; } throw error; }
+    if (revision === this.sourceRevision && !this.disposed) { await this.editing.update([file], this.editingSettings); }
+  }
+  private async scan(level?: CheckLevel): Promise<boolean> {
+    const cancellation = new AbortController(); this.scanCancellation = cancellation;
+    try { return await this.scanSnapshot(cancellation.signal, level); }
+    catch (error) { if (cancellation.signal.aborted) { return false; } throw error; }
+    finally { if (this.scanCancellation === cancellation) { this.scanCancellation = undefined; } }
+  }
+  private async scanSnapshot(signal: AbortSignal, level?: CheckLevel): Promise<boolean> {
     const revision = this.sourceRevision;
     const config = vscode.workspace.getConfiguration('frankenstein');
     const max = config.get<number>('maxFiles', 20000);
     const exclude = config.get<string>('exclude');
-    const beet = await this.readBeetOutputs(exclude, max);
     const folders = vscode.workspace.workspaceFolders ?? [];
-    const snapshot = await loadProject({
-      enumerate: async (root, include, manual, limit) => {
-        const uri = vscode.Uri.parse(root);
-        return (await vscode.workspace.findFiles(new vscode.RelativePattern(uri, include), beetExcludeGlob(uri.fsPath, beet.directories, manual), limit)).map(uri => uri.toString());
-      },
+    await this.prepareEditing(); signal.throwIfAborted();
+    this.settings = this.editingSettings;
+    const enumerator = this.projectEnumerator();
+    const host = {
+      enumerate: enumerator.enumerate.bind(enumerator),
       read: uri => this.read(vscode.Uri.parse(uri)),
       overlays: () => vscode.workspace.textDocuments.map(doc => this.fromDocument(doc)),
       settings: (root, target) => this.readSettingsFor(root, target),
-    }, folders.map(f => f.uri.toString()), { generated: uri => this.generated(vscode.Uri.parse(uri), beet.directories),
-      syntax: file => this.withSyntax(file, beet.boltRoots, beet.expressionRoots), gaps: [] }, { maxFiles: max, exclude });
+    } satisfies import('../project/loader.js').ProjectHost;
+    const roots = folders.map(f => f.uri.toString());
+    const policy = await loadScanPolicy(host, roots, exclude, max, signal);
+    signal.throwIfAborted(); this.scanPolicy = policy;
+    const beet = await this.readBeetOutputs(exclude, max, signal);
+    const snapshot = await loadProject(host, roots, { generated: uri => this.generated(vscode.Uri.parse(uri), beet.directories),
+      syntax: file => this.withSyntax(file, beet.boltRoots, beet.expressionRoots), gaps: [] }, { maxFiles: max, exclude, scanPolicy: policy, signal });
+    if (revision !== this.sourceRevision) { this.contextPending = true; this.scheduleScan(); return false; }
     const next = snapshot.files;
     this.settings = snapshot.settings;
     const generated = await this.currentBuild(next);
+    signal.throwIfAborted();
+    if (revision !== this.sourceRevision) { this.scheduleScan(); return false; }
     this.watchDependencies();
+    this.editingSettings = snapshot.settings;
+    await this.editing.update([...next.values(), ...(generated?.sources.filter(source => !next.has(source.uri)) ?? [])], this.editingSettings, generated, true);
+    signal.throwIfAborted();
+    if (revision !== this.sourceRevision) { this.scheduleScan(); return false; }
     const response = await this.worker.analyze({ reset: true, files: [...next.values(), ...(generated?.sources.filter(source => !next.has(source.uri)) ?? [])], deleted: [], settings: this.settings, level, generated });
-    if (this.disposed || response.stale) { return; }
-    if (revision === this.sourceRevision) { this.contextPending = false; }
+    if (this.disposed) { return false; }
+    if (response.stale || revision !== this.sourceRevision) { this.contextPending = true; this.scheduleScan(); return false; }
+    this.contextPending = false;
     this.beetOutputs = beet.directories;
     this.boltRoots = beet.boltRoots;
     this.expressionRoots = beet.expressionRoots ?? [];
@@ -237,6 +367,7 @@ export class Controller implements vscode.Disposable {
       }
     }
     this.beetWarnings = warnings;
+    return true;
   }
   private watchDependencies(): void {
     const roots = new Set(Object.values(this.settings).flatMap(settings => settings.resources?.packs.map(pack => pack.root) ?? []));
@@ -249,7 +380,9 @@ export class Controller implements vscode.Disposable {
     }
   }
   private async update(uri: vscode.Uri, level?: CheckLevel): Promise<void> {
+    if (this.contextPending) { this.scheduleScan(); return; }
     const folder = vscode.workspace.getWorkspaceFolder(uri);
+    if (this.scanPolicy.excludes(uri.toString())) { return; }
     if (folder && excludedUri(folder.uri.toString(), uri.toString(), vscode.workspace.getConfiguration('frankenstein', uri).get<string>('exclude'))) {
       this.output.appendLine(ui("ui.excluded", {"0": uri.fsPath})); return;
     }
@@ -268,12 +401,15 @@ export class Controller implements vscode.Disposable {
       const source = this.buildSnapshot.value.sources.find(source => source.uri === file.uri);
       if (source && file.text === source.text && JSON.stringify(file.nbt) === JSON.stringify(source.nbt)) {
         source.version = file.version; this.files.set(file.uri, file);
+        await this.editing.update([file], this.editingSettings);
         await this.worker.update([file], this.settings); return;
       }
       this.discardBuild(); await this.scan(level); return;
     }
+    const revision = this.sourceRevision;
+    await this.editing.update([file], this.editingSettings);
     const response = await this.worker.analyze({ files: [file], deleted: [], settings: this.settings, level, targetUri: file.uri });
-    if (this.disposed || response.stale) { return; }
+    if (this.disposed || response.stale || revision !== this.sourceRevision) { return; }
     this.files.set(file.uri, file);
     this.publish(response.reports);
     this.output.appendLine(ui('ui.incremental', { '0': basename(file.uri), '1': response.parsedLines }));
@@ -309,12 +445,13 @@ export class Controller implements vscode.Disposable {
   }
   private discardBuild(): void {
     const snapshot = this.buildSnapshot; this.buildSnapshot = undefined;
+    if (snapshot && !this.disposed) { void this.editing.update([...this.files.values()], this.editingSettings, undefined, true).catch(error => this.showError(error)); }
     for (const file of snapshot?.value.files ?? []) { this.reports.delete(file.uri); this.diagnostics.delete(vscode.Uri.parse(file.uri)); this.generatedChanged.fire(vscode.Uri.parse(file.uri)); }
   }
   private buildInputChanged(uri: vscode.Uri): boolean {
     const root = this.buildingRoot ?? (this.buildSnapshot?.value.projectRoot ? vscode.Uri.parse(this.buildSnapshot.value.projectRoot) : undefined);
     if (!root || uri.scheme !== 'file' || !containsPath(root.fsPath, uri.fsPath) || this.generated(uri)
-      || excludedUri(root.toString(), uri.toString(), vscode.workspace.getConfiguration('frankenstein', root).get<string>('exclude'))) { return false; }
+      || this.scanPolicy.excludes(uri.toString()) || excludedUri(root.toString(), uri.toString(), vscode.workspace.getConfiguration('frankenstein', root).get<string>('exclude'))) { return false; }
     this.output.appendLine(ui('ui.buildInputChanged', { '0': uri.fsPath }));
     this.sourceRevision++; this.discardBuild(); this.contextPending = true; this.scheduleScan(); return true;
   }
@@ -336,7 +473,8 @@ export class Controller implements vscode.Disposable {
   private relevant(uri: vscode.Uri): boolean {
     const folder = vscode.workspace.getWorkspaceFolder(uri);
     const exclude = vscode.workspace.getConfiguration('frankenstein', uri).get<string>('exclude');
-    return uri.scheme === 'file' && !this.generated(uri) && !(folder && excludedUri(folder.uri.toString(), uri.toString(), exclude))
+    if (this.scanPolicy.configs.has(uri.toString())) { return true; }
+    return uri.scheme === 'file' && !this.scanPolicy.excludes(uri.toString()) && !this.generated(uri) && !(folder && excludedUri(folder.uri.toString(), uri.toString(), exclude))
       && (supported(uri) || this.beetConfig(uri));
   }
   private beetConfig(uri: vscode.Uri): boolean {
@@ -349,19 +487,23 @@ export class Controller implements vscode.Disposable {
       || (uri.path.endsWith('.mcfunction') && roots.some(root => containsPath(root, uri.fsPath)));
     return { ...file, syntax: bolt ? 'bolt' : undefined, dialectExtensions: expressions.some(root => containsPath(root, uri.fsPath)) ? ['bolt-expressions'] : undefined };
   }
-  private async readBeetOutputs(exclude: string | undefined, max: number) {
+  private async readBeetOutputs(exclude: string | undefined, max: number, signal?: AbortSignal) {
     const result = emptyBeetOutputs();
     if (!vscode.workspace.getConfiguration('frankenstein').get<boolean>('beetEnabled', true)) { return result; }
-    const uris = await vscode.workspace.findFiles(beetConfigGlob, exclude, max + 1);
+    const enumerator = this.projectEnumerator();
+    const uris = (await Promise.all((vscode.workspace.workspaceFolders ?? []).map(folder => enumerator.enumerate(folder.uri.toString(), beetConfigGlob, exclude, max + 1,
+      (uri, directory) => { signal?.throwIfAborted(); return this.scanPolicy.excludes(uri, directory); })))).flat().map(uri => vscode.Uri.parse(uri));
     if (uris.length > max) { throw new Error(ui("ui.beetLimit", {"0": max})); }
-    const files = await this.readFiles(uris);
+    const files = await this.readFiles(uris, signal);
     for (const folder of vscode.workspace.workspaceFolders ?? []) {
       const configs = [...files.values()].filter(file => containsPath(folder.uri.fsPath, vscode.Uri.parse(file.uri).fsPath))
         .map(file => ({ path: vscode.Uri.parse(file.uri).fsPath, text: file.text }));
       if (!configs.length) { continue; }
-      const overlays = vscode.workspace.textDocuments.filter(doc => doc.uri.scheme === 'file' && doc.isDirty && containsPath(folder.uri.fsPath, doc.uri.fsPath))
+      signal?.throwIfAborted();
+      const overlays = vscode.workspace.textDocuments.filter(doc => doc.uri.scheme === 'file' && doc.isDirty && containsPath(folder.uri.fsPath, doc.uri.fsPath) && !this.scanPolicy.excludes(doc.uri.toString()))
         .map(doc => ({ path: doc.uri.fsPath, text: doc.getText() }));
       const resolved = await resolveStaticBeet([...configs, ...overlays], async filename => {
+        signal?.throwIfAborted();
         try { return (await this.read(vscode.Uri.file(filename))).text; }
         catch (error) { if (error instanceof vscode.FileSystemError && error.code === 'FileNotFound') { return undefined; } throw error; }
       });
@@ -389,17 +531,21 @@ export class Controller implements vscode.Disposable {
     catch (error) { if (!(error instanceof vscode.FileSystemError) || error.code !== 'FileNotFound') { throw error; } }
     return 'python';
   }
-  private async readFiles(uris: vscode.Uri[]): Promise<Map<string, FileInput>> {
+  private async readFiles(uris: vscode.Uri[], signal?: AbortSignal): Promise<Map<string, FileInput>> {
     const files = new Map<string, FileInput>();
     let cursor = 0;
     // 读取失败中止本次快照，保留上一份完整索引。不会把不可读文件当作不存在。
     await Promise.all(Array.from({ length: Math.min(8, uris.length) }, async () => {
       while (cursor < uris.length) {
+        signal?.throwIfAborted();
         const file = await this.read(uris[cursor++]!);
         files.set(file.uri, file);
       }
     }));
     return files;
+  }
+  private projectEnumerator(): NodeProjectHost {
+    return new NodeProjectHost((root, target) => this.readSettingsFor(root, target), [], filename => vscode.Uri.file(filename).toString());
   }
   private fromDocument(doc: vscode.TextDocument): FileInput { return { uri: doc.uri.toString(), text: doc.getText(), version: doc.version }; }
   private async readSettingsFor(root: string, target?: string): Promise<EditorSettings> {
@@ -426,7 +572,7 @@ export class Controller implements vscode.Disposable {
     const settings = root ? this.settings[root] : undefined;
     this.status.command = !settings?.grammar ? 'frankenstein.selectMinecraftVersion'
       : editor.document.uri.path.endsWith('.mcfunction') && editor.document.languageId !== 'frank-mcfunction'
-        && this.withSyntax(this.fromDocument(editor.document)).syntax !== 'bolt' ? 'frankenstein.useMcfunctionMode' : 'frankenstein.setCheckLevel';
+        && this.withSyntax(this.fromDocument(editor.document)).syntax !== 'bolt' ? 'frankenstein.useMcfunctionMode' : 'frankenstein.showCapabilities';
     const configFile = [...this.files.values()].filter(x => basename(x.uri) === 'frank.txt' && uri.startsWith(directory(x.uri) + '/')).sort((a, b) => b.uri.length - a.uri.length)[0];
     const config = configFile ? resolveFrankConfig(this.files, configFile.uri, settings?.forceStyle).value
       : parseFrankConfig('', settings?.forceStyle).value;
@@ -454,10 +600,12 @@ export class Controller implements vscode.Disposable {
     if (this.disposed) { return; }
     this.disposed = true;
     this.abort.abort();
+    this.scanCancellation?.abort();
     for (const timer of this.timers.values()) { clearTimeout(timer); }
     this.timers.clear();
     for (const disposable of this.disposables) { disposable.dispose(); }
     for (const watcher of this.dependencyWatchers.values()) { watcher.dispose(); }
     void this.worker.dispose().catch(() => { /* 退出时不再向已销毁的窗口发送提示。 */ });
+    void this.editing.dispose().catch(() => { /* 编辑查询 Worker 与诊断 Worker 一同退出。 */ });
   }
 }

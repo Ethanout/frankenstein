@@ -35,7 +35,7 @@ execute as @e[tag=demo.init] run function demo:my_class/create/init
 tag @e[tag=demo.init] remove demo.init
 ```
 
-对于由进度、附魔等触发的回调函数，临时 tag 的添加和移除同样必须在同一个资源所对应的自动方法及其中间过程内完成（归属关系按[统一资源规则](../backend/hard/README.md#命名与调用范围)判定）。
+对于由进度、附魔等触发的回调函数，临时 tag 的添加和移除同样必须在同一个资源所对应的魔法方法及其中间过程内完成（归属关系按[统一资源规则](../backend/hard/README.md#命名与调用范围)判定）。
 
 如果项目中定义了其他名称的临时 tag，可以在 `frank.txt` 中用 `temp_tag` 指令声明，以便检查工具识别：
 

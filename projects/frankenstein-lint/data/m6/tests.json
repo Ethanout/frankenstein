@@ -1,0 +1,42 @@
+{
+  "core": {
+    "tests": 307,
+    "pass": 307,
+    "fail": 0,
+    "skipped": 0,
+    "cancelled": 0,
+    "logSha256": "fe7274f4b99214c0b695376fd79c53996433910ec58cc166a05be5f8c74eea6c"
+  },
+  "versions": {
+    "tests": 40,
+    "pass": 40,
+    "fail": 0,
+    "skipped": 0,
+    "cancelled": 0,
+    "logSha256": "edd91b3ec3afed5126ed4d42ed19d2b1c2b10ad8d84771a293ded262c5f12ee8"
+  },
+  "cleanCore": {
+    "tests": 307,
+    "pass": 307,
+    "fail": 0,
+    "skipped": 0,
+    "cancelled": 0,
+    "logSha256": "4247a31b5852f894f7f5d32c46b37f56a96fc7c3db201a6a6e991983e773064b"
+  },
+  "cleanVersions": {
+    "tests": 40,
+    "pass": 40,
+    "fail": 0,
+    "skipped": 0,
+    "cancelled": 0,
+    "logSha256": "164edc739ec27114edb3a69bddf0e97c146ca53d116b4719c0f69766db321bc8"
+  },
+  "host": {
+    "platform": "win32",
+    "vscode": "1.146.0",
+    "isolated": true,
+    "externalLanguageServices": false,
+    "explicitRealBuild": true,
+    "logSha256": "2aa1dc507d702fcd4559ef26def57603bbef00ea08fdb78643e8b0cae8769157"
+  }
+}

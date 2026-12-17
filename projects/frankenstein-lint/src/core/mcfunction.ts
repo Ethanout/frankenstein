@@ -2,7 +2,7 @@ import { type FileInput, type Identity, identity } from './model.js';
 import { type Word, words } from './text.js';
 import { functionDoc, type FunctionDoc } from '../frank/documents.js';
 import type { ParserBackend } from '../model/backend.js';
-import { grammarKey, type CommandGrammar, type CommandModel, type CoverageGap } from '../model/commands.js';
+import { grammarKey, type CommandGrammar, type CommandModel, type CoverageGap, type EffectDescription } from '../model/commands.js';
 import { commandEffects, supportsEffects } from './commandEffects.js';
 import type { Finding } from './model.js';
 import { commandFragments, type LogicalCommand } from '../parser/fragments.js';
@@ -42,6 +42,8 @@ export interface ParsedFunction {
   cache: Map<string, CachedLine>;
   syntaxFindings: Finding[];
   grammarIdentity?: string;
+  grammarVersion?: string;
+  effectDescription?: EffectDescription;
 }
 interface CachedLine { facts: CommandFacts; findings: Finding[]; command?: CommandModel }
 
@@ -122,8 +124,9 @@ export function parseFunction(file: FileInput, previous: ParsedFunction | undefi
   }
   const resource = file.syntax === 'bolt' ? undefined : identity(file.uri);
   // 文档后面的空行也影响 D3，故头文档按文件重取；命令事实仍逐行复用。
-  const doc = functionDoc(lines, resource, false, parser);
-  return { value: { file, resource, lines, facts, commands, fragments, doc, cache, syntaxFindings, grammarIdentity: grammarKey(grammar) }, parsedLines };
+  const doc = functionDoc(lines, resource, false, parser, grammar);
+  return { value: { file, resource, lines, facts, commands, fragments, doc, cache, syntaxFindings, grammarIdentity: grammarKey(grammar), grammarVersion: grammar?.version,
+    effectDescription: grammar?.effects }, parsedLines };
 }
 
 function fragmentSpan(file: FileInput, fragment: LogicalCommand, start: number, end: number): Span {

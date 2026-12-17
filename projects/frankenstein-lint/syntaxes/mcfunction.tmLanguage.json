@@ -1,7 +1,35 @@
 {
   "name": "MCFunction (frank)",
   "scopeName": "source.frank-mcfunction",
+  "repository": {
+    "header": {
+      "name": "comment.block.documentation.frank",
+      "begin": "\\A(#>)[ \\t]*(\\S*)",
+      "end": "^(?!#)",
+      "beginCaptures": {
+        "1": {
+          "name": "comment.line.number-sign.frank"
+        },
+        "2": {
+          "name": "entity.name.function.frank"
+        }
+      },
+      "patterns": [
+        {
+          "match": "^#[ \\t]*(@[A-Za-z_][\\w-]*)",
+          "captures": {
+            "1": {
+              "name": "storage.type.annotation.frank"
+            }
+          }
+        }
+      ]
+    }
+  },
   "patterns": [
+    {
+      "include": "#header"
+    },
     {
       "name": "comment.line.number-sign.mcfunction",
       "match": "^\\s*#.*$"

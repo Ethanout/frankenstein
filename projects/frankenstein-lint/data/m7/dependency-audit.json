@@ -1,0 +1,32 @@
+{
+  "production": {
+    "info": 0,
+    "low": 0,
+    "moderate": 0,
+    "high": 0,
+    "critical": 0,
+    "total": 0
+  },
+  "developmentIncludingProduction": {
+    "info": 0,
+    "low": 0,
+    "moderate": 9,
+    "high": 0,
+    "critical": 1,
+    "total": 10
+  },
+  "developmentOnlyAffectedPackages": [
+    "@spyglassmc/core",
+    "@spyglassmc/java-edition",
+    "@spyglassmc/json",
+    "@spyglassmc/mcdoc",
+    "@spyglassmc/mcfunction",
+    "@spyglassmc/nbt",
+    "@vscode/vsce",
+    "decompress",
+    "glob",
+    "minimatch"
+  ],
+  "productionLogSha256": "f54717df766225df36232bc13bec631ed7465d97e2b5d35a1b10a953a0406a74",
+  "developmentLogSha256": "3cfa16ecf39343ebe33ada1868f0712fbcc3e3eab37726dd04a511a237be829e"
+}

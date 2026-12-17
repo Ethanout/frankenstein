@@ -43,18 +43,25 @@ export class CodeActions implements vscode.CodeActionProvider {
       const action = new vscode.CodeAction(ui("ui.addHeader"), vscode.CodeActionKind.QuickFix);
       action.edit = template;
       actions.push(action);
+      actions.push(previewAction(document, -1, ui('ui.addHeader')));
     }
-    for (const finding of report.findings) {
+    for (const [index, finding] of report.findings.entries()) {
       if (!toRange(finding.range, document).intersection(range)) { continue; }
       if (finding.fix) {
         const action = new vscode.CodeAction(finding.fix.title, vscode.CodeActionKind.QuickFix);
         action.edit = new vscode.WorkspaceEdit();
         action.edit.replace(document.uri, toRange(finding.fix.range, document), normalizeEol(finding.fix.text, document));
         actions.push(action);
+        actions.push(previewAction(document, index, finding.fix.title));
       }
     }
     return actions;
   }
+}
+function previewAction(document: vscode.TextDocument, index: number, title: string): vscode.CodeAction {
+  const action = new vscode.CodeAction(ui('ui.previewFix', { '0': title }), vscode.CodeActionKind.QuickFix);
+  action.command = { title: action.title, command: 'frankenstein.previewFix', arguments: [document.uri.toString(), document.version, index] };
+  return action;
 }
 export function docEdit(document: vscode.TextDocument): vscode.WorkspaceEdit | undefined {
   if (/^\uFEFF?\s*#>/.test(document.getText())) { return undefined; }

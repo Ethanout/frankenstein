@@ -43,3 +43,22 @@ test('Bolt TextMate grammar highlights keywords, literals and nested vanilla com
     }
   } finally { registry.dispose(); }
 });
+test('header base scopes preserve prose as comments and selectively mark tags and IDs in both languages', async () => {
+  const registry = new textmate.Registry({ onigLib: Promise.resolve({ createOnigScanner: sources => new oniguruma.OnigScanner(sources), createOnigString: value => new oniguruma.OnigString(value) }), loadGrammar: async scope => {
+    const name = scope === 'source.frank-bolt' ? 'bolt' : 'mcfunction';
+    return textmate.parseRawGrammar(await readFile(new URL(`../../syntaxes/${name}.tmLanguage.json`, import.meta.url), 'utf8'), name + '.json');
+  } });
+  try {
+    for (const scope of ['source.frank-mcfunction', 'source.frank-bolt']) {
+      const grammar = (await registry.loadGrammar(scope))!; let stack = textmate.INITIAL;
+      const first = grammar.tokenizeLine('#> demo:math/inc', stack); stack = first.ruleStack;
+      assert(first.tokens.some(token => token.scopes.includes('entity.name.function.frank')));
+      const prose = grammar.tokenizeLine('# 中文😀 is green', stack); stack = prose.ruleStack;
+      assert(prose.tokens.every(token => token.scopes.includes('comment.block.documentation.frank')));
+      const tag = grammar.tokenizeLine('# @custom', stack); stack = tag.ruleStack;
+      assert(tag.tokens.some(token => token.scopes.includes('storage.type.annotation.frank')));
+      stack = grammar.tokenizeLine('', stack).ruleStack;
+      assert(!grammar.tokenizeLine('# @input ordinary', stack).tokens.some(token => token.scopes.includes('storage.type.annotation.frank')));
+    }
+  } finally { registry.dispose(); }
+});

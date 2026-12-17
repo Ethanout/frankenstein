@@ -3,6 +3,7 @@ import type { AnalysisReport } from '../model/reports.js';
 import type { DocumentModel, SemanticEvent } from '../model/documents.js';
 import { LineIndex, SourceMap, type SourceDocument } from '../model/source.js';
 import type { FileInput } from '../model/project.js';
+import type { EffectSite, FunctionFlow, FunctionSummary } from '../analysis/model.js';
 
 /** A whole-file fragment preserves identity when no finer syntax model is implemented yet. */
 export function documentModel(file: FileInput, report: AnalysisReport): DocumentModel {
@@ -12,10 +13,20 @@ export function documentModel(file: FileInput, report: AnalysisReport): Document
     tags: [], references: [], coverage: report.coverage, program: { events: [] } };
 }
 
-export function functionModel(parsed: ParsedFunction, report: AnalysisReport): DocumentModel {
+export function functionModel(parsed: ParsedFunction, report: AnalysisReport, flow?: FunctionFlow, summary?: FunctionSummary): DocumentModel {
   const source = { ...parsed.file, language: parsed.file.syntax ?? 'mcfunction' };
   const index = new LineIndex(source.text);
   const model: DocumentModel = { source, fragments: [], tags: [], references: [], coverage: report.coverage, program: { events: [] } };
+  if (flow) {
+    const locations = (site: EffectSite) => parsed.fragments.get(site.line)?.map.locations(site.range) ?? [{ uri: source.uri, range: { start: 0, end: 0 } }];
+    model.program.flow = { entry: flow.entry, revision: flow.revision, dependencies: flow.dependencies, nodes: flow.nodes.map(node => {
+      const { site, action, ...rest } = node;
+      if (!action) { return { ...rest, locations: locations(site) }; }
+      const { site: actionSite, ...effect } = action;
+      return { ...rest, locations: locations(site), action: { ...effect, locations: locations(actionSite) } };
+    }) };
+    model.program.summary = summary;
+  }
   for (const section of parsed.doc.sections) { model.tags.push({ name: section.tag, range: index.lineRange(section.line) }); }
   for (const fragment of parsed.fragments.values()) {
     if (fragment.kind === 'command') { model.fragments.push({ range: fragment.range, text: fragment.text,

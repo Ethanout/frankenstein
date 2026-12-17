@@ -24,9 +24,9 @@ const cache = new WeakMap<CommandModel, { text: string; grammar: CommandGrammar;
 export function embeddedStructures(text: string, command: CommandModel, grammar: CommandGrammar, checkpoint?: () => void): EmbeddedResult {
   const result: EmbeddedResult = { findings: [], gaps: [], references: [], values: [] };
   checkpoint?.();
-  if (!hasEmbeddedValues(text, command)) { return result; }
   const cached = cache.get(command);
   if (cached?.text === text && cached.grammar === grammar) { return cached.result; }
+  if (!hasEmbeddedValues(text, command)) { cache.set(command, { text, grammar, result }); return result; }
   const validate = (source: string, start: number, schema: import('../structure/schema.js').FieldSchema, json = false) => {
     const data = json ? parseDataDocument(source, checkpoint) : parseSnbtDocument(source, grammar.version, checkpoint);
     result.values.push({ start, end: start + source.length, text: source, schema, data });

@@ -9,10 +9,15 @@ permissions:
   contents: read
 jobs:
   offline:
-    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
     env:
       BEET_TEST_PYTHON: python
-      FRANK_ACCEPTANCE_MILESTONE: m4
+      FRANK_ACCEPTANCE_MILESTONE: m7
       FRANK_TEST_NO_SERVICES: '1'
     defaults:
       run:
@@ -27,7 +32,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.14'
-      - run: python -m pip install beet==0.121.2 mecha==0.107.0 bolt==0.53.0 bolt-expressions==0.19.2
+      - run: python -m pip install beet==0.121.2 mecha==0.107.0 bolt==0.53.0 bolt-expressions==0.19.2 numpy==2.5.4 nbtlib==1.12.1
       - run: npm ci
       - run: node scripts/sync-rule-catalog.mjs --check
       - run: node scripts/rule-coverage.mjs --check
@@ -35,13 +40,21 @@ jobs:
         env:
           BEET_TEST_PYTHON: python
       - run: npm run test:versions
-      - run: xvfb-run -a npm run test:host
+      - run: node scripts/build-effect-matrix.mjs
+      - if: runner.os == 'Linux'
+        run: xvfb-run -a npm run test:host
+      - if: runner.os != 'Linux'
+        run: npm run test:host
       - run: npm run package
       - run: npm run verify:package
       - uses: actions/upload-artifact@v4
         with:
-          name: frank-extension-candidate
-          path: projects/frankenstein-lint/dist/frankenstein-lint.vsix
+          name: frank-extension-candidate-${{ matrix.os }}
+          path: |
+            projects/frankenstein-lint/dist/frankenstein-lint.vsix
+            projects/frankenstein-lint/data/m5/effect-matrix.json
+            projects/frankenstein-lint/.local/m7/package-evidence.json
+            projects/frankenstein-lint/data/m7
   boundary-data:
     runs-on: ubuntu-latest
     strategy:

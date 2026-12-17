@@ -1,0 +1,179 @@
+{
+  "formatVersion": 1,
+  "mode": "official-pure-arithmetic-invocation",
+  "date": "2026-11-21T16:33:21.383Z",
+  "probeSha256": "16aaa568847f1b9e6ad8e754b1b5808298d76c94ef56ff87e6f15e5e7b32fde2",
+  "sourceLockSha256": "1177cf5691ed18628a0701ce1e819cc888b70012acddd9bae3015ee3a9c68d3d",
+  "results": [
+    {
+      "version": "1.20.5",
+      "cases": 1152,
+      "result": "matched",
+      "serverSha1": "79493072f65e17243fd36a699c9a96b4381feb91",
+      "mappingsSha1": "14be97974a77b09eb8bca88ed9268445f0fde3e7",
+      "extractedServerSha256": "63b7711883fa4c0df7130cc0de52aa8e9c2c166c64e2f365db25d9ab8dda8f85",
+      "outputSha256": "1c2bc2e429e69b9766ed8e9146a5fffa51eb7bc3d40be283728184857d3d4c82"
+    },
+    {
+      "version": "1.20.6",
+      "cases": 1152,
+      "result": "matched",
+      "serverSha1": "145ff0858209bcfc164859ba735d4199aafa1eea",
+      "mappingsSha1": "9e96100f573a46ef44caab3e716d5eb974594bb7",
+      "extractedServerSha256": "bb610daa96b3784645b78fd7c0b887291414c9605cd913fc79cf985f523f4f5b",
+      "outputSha256": "1c2bc2e429e69b9766ed8e9146a5fffa51eb7bc3d40be283728184857d3d4c82"
+    },
+    {
+      "version": "1.21",
+      "cases": 1152,
+      "result": "matched",
+      "serverSha1": "450698d1863ab5180c25d7c804ef0fe6369dd1ba",
+      "mappingsSha1": "31c77994d96f05ba25a870ada70f47f315330437",
+      "extractedServerSha256": "8d47de9a76ab47186deba6c9beda6f9345c6f73618fa5a157c57608be0505a01",
+      "outputSha256": "1c2bc2e429e69b9766ed8e9146a5fffa51eb7bc3d40be283728184857d3d4c82"
+    },
+    {
+      "version": "1.21.1",
+      "cases": 1152,
+      "result": "matched",
+      "serverSha1": "59353fb40c36d304f2035d51e7d6e6baa98dc05c",
+      "mappingsSha1": "03f8985492bda0afc0898465341eb0acef35f570",
+      "extractedServerSha256": "c301de10f575027d13eac18c7f34409d60648cf56a35d566aa1f530ff617840a",
+      "outputSha256": "1c2bc2e429e69b9766ed8e9146a5fffa51eb7bc3d40be283728184857d3d4c82"
+    },
+    {
+      "version": "1.21.2",
+      "cases": 1152,
+      "result": "matched",
+      "serverSha1": "7bf95409b0d9b5388bfea3704ec92012d273c14c",
+      "mappingsSha1": "ce1d4ab050af87c41fc3d51050ef6862385da784",
+      "extractedServerSha256": "c573440d88a5f67c2f150305cdb729594b665f521e35b51e2f3191de22985a30",
+      "outputSha256": "1c2bc2e429e69b9766ed8e9146a5fffa51eb7bc3d40be283728184857d3d4c82"
+    },
+    {
+      "version": "1.21.3",
+      "cases": 1152,
+      "result": "matched",
+      "serverSha1": "45810d238246d90e811d896f87b14695b7fb6839",
+      "mappingsSha1": "c70e10f72ea65bb97e156143fd97c852dc958325",
+      "extractedServerSha256": "0c03e0748072930d25903798c5b1ece592c461a1060ceca6e1a548de02f75711",
+      "outputSha256": "1c2bc2e429e69b9766ed8e9146a5fffa51eb7bc3d40be283728184857d3d4c82"
+    },
+    {
+      "version": "1.21.4",
+      "cases": 1152,
+      "result": "matched",
+      "serverSha1": "4707d00eb834b446575d89a61a11b5d548d8c001",
+      "mappingsSha1": "0b1e60cc509cfb0172573ae56b436c29febbc187",
+      "extractedServerSha256": "de9538d2497c8f4174805f3fcedb8ade3060446aa203f351b820ea5bd04adbf4",
+      "outputSha256": "1c2bc2e429e69b9766ed8e9146a5fffa51eb7bc3d40be283728184857d3d4c82"
+    },
+    {
+      "version": "1.21.5",
+      "cases": 1152,
+      "result": "matched",
+      "serverSha1": "e6ec2f64e6080b9b5d9b471b291c33cc7f509733",
+      "mappingsSha1": "f4812c1d66d0098a94616b19c21829e591d0af3a",
+      "extractedServerSha256": "e6d853588b55572d05087026098cb630ae1bf1b980f30becfdf0c5906e960dae",
+      "outputSha256": "1c2bc2e429e69b9766ed8e9146a5fffa51eb7bc3d40be283728184857d3d4c82"
+    },
+    {
+      "version": "1.21.6",
+      "cases": 1152,
+      "result": "matched",
+      "serverSha1": "6e64dcabba3c01a7271b4fa6bd898483b794c59b",
+      "mappingsSha1": "94d453080a58875d3acc1a9a249809767c91ed40",
+      "extractedServerSha256": "4ebf329faca140f5383efdb3002b2b0311ed1e0df1415b43fa23fb98cfab1a56",
+      "outputSha256": "1c2bc2e429e69b9766ed8e9146a5fffa51eb7bc3d40be283728184857d3d4c82"
+    },
+    {
+      "version": "1.21.7",
+      "cases": 1152,
+      "result": "matched",
+      "serverSha1": "05e4b48fbc01f0385adb74bcff9751d34552486c",
+      "mappingsSha1": "eb1e1eb47cb740012fc82eacc394859463684132",
+      "extractedServerSha256": "3f64a74eb5d7951a7c7bd46b43b01f2bae31bda061407f2ee7567297a47e9159",
+      "outputSha256": "1c2bc2e429e69b9766ed8e9146a5fffa51eb7bc3d40be283728184857d3d4c82"
+    },
+    {
+      "version": "1.21.8",
+      "cases": 1152,
+      "result": "matched",
+      "serverSha1": "6bce4ef400e4efaa63a13d5e6f6b500be969ef81",
+      "mappingsSha1": "eb1e1eb47cb740012fc82eacc394859463684132",
+      "extractedServerSha256": "2bee159e4ce87ae857b4323f9f32c7a3d7d448f7f8c3f62fa6f295a72e228250",
+      "outputSha256": "1c2bc2e429e69b9766ed8e9146a5fffa51eb7bc3d40be283728184857d3d4c82"
+    },
+    {
+      "version": "1.21.9",
+      "cases": 1152,
+      "result": "matched",
+      "serverSha1": "11e54c2081420a4d49db3007e66c80a22579ff2a",
+      "mappingsSha1": "587e016fe8a876cbc1cc98d73f9d0d79bfb32b2c",
+      "extractedServerSha256": "8218472d58bf3aba49b51e777621f9ed19f95dbd4f0b687a45f97c2ebefa2351",
+      "outputSha256": "1c2bc2e429e69b9766ed8e9146a5fffa51eb7bc3d40be283728184857d3d4c82"
+    },
+    {
+      "version": "1.21.10",
+      "cases": 1152,
+      "result": "matched",
+      "serverSha1": "95495a7f485eedd84ce928cef5e223b757d2f764",
+      "mappingsSha1": "c5440743411a6fd7490fa18a4b6c5d8edf36d88b",
+      "extractedServerSha256": "2e2867d1c6559bdb660808deaeccb12c9ca41eb04e7b4e2adae87546e1878184",
+      "outputSha256": "1c2bc2e429e69b9766ed8e9146a5fffa51eb7bc3d40be283728184857d3d4c82"
+    },
+    {
+      "version": "1.21.11",
+      "cases": 1152,
+      "result": "matched",
+      "serverSha1": "64bb6d763bed0a9f1d632ec347938594144943ed",
+      "mappingsSha1": "5621e9253f05fd57872bbe7f8ddf5f9a7d525955",
+      "extractedServerSha256": "ec47239a8de246335e1d54f6ac319bd35641778eb4b6a6da06372840d02fcebc",
+      "outputSha256": "1c2bc2e429e69b9766ed8e9146a5fffa51eb7bc3d40be283728184857d3d4c82"
+    },
+    {
+      "version": "26.1",
+      "cases": 1152,
+      "result": "matched",
+      "serverSha1": "3872a7f07a1a595e651aef8b058dfc2bb3772f46",
+      "extractedServerSha256": "a7fed6f7d88379349e35ae0c6e9881d4484605132f6f620376a3868eea6cce52",
+      "outputSha256": "1c2bc2e429e69b9766ed8e9146a5fffa51eb7bc3d40be283728184857d3d4c82"
+    },
+    {
+      "version": "26.1.1",
+      "cases": 1152,
+      "result": "matched",
+      "serverSha1": "49c8195703ad0ba4f0a4efbccfd85a4a8ca57431",
+      "extractedServerSha256": "3647564632a2f589be2a87bf544f628e5f67cb3780c86f7fa972ec36892aa081",
+      "outputSha256": "1c2bc2e429e69b9766ed8e9146a5fffa51eb7bc3d40be283728184857d3d4c82"
+    },
+    {
+      "version": "26.1.2",
+      "cases": 1152,
+      "result": "matched",
+      "serverSha1": "97ccd4c0ed3f81bbb7bfacddd1090b0c56f9bc51",
+      "extractedServerSha256": "4723380bd2a0a0206719b50f2e390383afdaf82b0a76a0d573baf788e6aa3e86",
+      "outputSha256": "1c2bc2e429e69b9766ed8e9146a5fffa51eb7bc3d40be283728184857d3d4c82"
+    },
+    {
+      "version": "26.2",
+      "cases": 1152,
+      "result": "matched",
+      "serverSha1": "823e2250d24b3ddac457a60c92a6a941943fcd6a",
+      "extractedServerSha256": "183c0499c5f855570ee487dd38e141a53f0121f83a0b07a3bac2d8b6698823e8",
+      "outputSha256": "1c2bc2e429e69b9766ed8e9146a5fffa51eb7bc3d40be283728184857d3d4c82"
+    },
+    {
+      "version": "26.3",
+      "cases": 1152,
+      "result": "matched",
+      "serverSha1": "33680f5f2ac32864d6d7cf5e56a705fdb3e05f4c",
+      "extractedServerSha256": "a362163eec5d1612d520772bc16e5b39c09e3b234fdc045f56bf544284ee8ae6",
+      "outputSha256": "1c2bc2e429e69b9766ed8e9146a5fffa51eb7bc3d40be283728184857d3d4c82"
+    }
+  ],
+  "limits": [
+    "No server/world or command execution.",
+    "Finite boundary corpus plus official arithmetic function invocation; not whole-world equivalence."
+  ]
+}

@@ -20,12 +20,23 @@ import { DialectService, isDialect } from '../dialect/service.js';
 import { dynamicCursor, staticCommandText } from '../dialect/queries.js';
 import type { DialectCommand } from '../dialect/model.js';
 import { generatedSourceMap } from '../project/generatedMappings.js';
+import { FrankEditing } from '../frank/editing.js';
+import { commandSignatures } from '../parser/signatures.js';
+import { capabilityStages } from './capabilities.js';
+import type { SignatureResult, CapabilityResult } from '../model/editor.js';
+import { grammarKey } from '../model/commands.js';
+import { parseFunction } from '../core/mcfunction.js';
+import type { ProofBackend } from '../proof/model.js';
+import { proofProblem } from '../proof/problem.js';
+import type { ContractProof, ProofOptions, ProofQuery, ProofResponse } from '../model/contracts.js';
 
 /** Owns one project session. Hosts supply immutable document/context snapshots. */
 export class LanguageService {
   private readonly analyzer: Analyzer;
   private readonly documents = new Map<string, FileInput>();
+  private readonly lineIndexes = new WeakMap<FileInput, LineIndex>();
   private readonly reports = new Map<string, AnalysisReport>();
+  private readonly reportRevisions = new Map<string, number>();
   private settings: Record<string, EditorSettings> = {};
   private revision = 0;
   private contextIdentity = '';
@@ -40,7 +51,10 @@ export class LanguageService {
   private readonly resourceServices = new Map<string, { revision: number; service: ResourceService }>();
   private documentRevision = 0;
   private generated?: import('../model/project.js').GeneratedSnapshot;
-  constructor(parser: ParserBackend) { this.parser = cachedBackend(parser); this.analyzer = new Analyzer(this.parser); this.dialects = new DialectService(this.parser); }
+  private readonly frankEditors = new Map<string, { key: string; value: FrankEditing }>();
+  private readonly proofs = new Set<AbortController>();
+  constructor(parser: ParserBackend, private readonly proofBackend?: ProofBackend) { this.parser = cachedBackend(parser); this.analyzer = new Analyzer(this.parser, uri => this.resourceService(uri).graph); this.dialects = new DialectService(this.parser); }
+  private cancelProofs(): void { for (const proof of this.proofs) { proof.abort(); } }
   updateDocuments(files: FileInput[]): void {
     this.assertActive();
     if (this.generated?.sources.some(source => files.some(file => file.uri === source.uri && (file.version < 0 || file.version >= source.version)
@@ -52,6 +66,7 @@ export class LanguageService {
       if (builtSource && builtSource.text === file.text) { builtSource.version = file.version; }
       if (existing && existing.version === file.version && existing.text === file.text && existing.syntax === file.syntax && JSON.stringify(existing.dialectExtensions) === JSON.stringify(file.dialectExtensions) && JSON.stringify(existing.nbt) === JSON.stringify(file.nbt) && JSON.stringify(existing.generated) === JSON.stringify(file.generated) && JSON.stringify(existing.loadIssue) === JSON.stringify(file.loadIssue)) { continue; }
       this.documents.set(file.uri, { ...file });
+      this.cancelProofs();
       this.documentRevision++;
       this.reports.delete(file.uri);
     }
@@ -59,14 +74,15 @@ export class LanguageService {
   removeDocuments(uris: string[]): void {
     this.assertActive();
     if (this.generated?.sources.some(source => uris.includes(source.uri))) { this.clearGenerated(); }
-    if (uris.length) { this.documentRevision++; }
-    for (const uri of uris) { this.documents.delete(uri); this.reports.delete(uri); this.fragments.delete(uri); this.dialects.remove(uri); }
+    if (uris.length) { this.documentRevision++; this.cancelProofs(); }
+    for (const uri of uris) { this.documents.delete(uri); this.reports.delete(uri); this.reportRevisions.delete(uri); this.fragments.delete(uri); this.dialects.remove(uri); }
   }
   setProjectContext(settings: Record<string, EditorSettings>): void {
     this.assertActive();
     const identity = JSON.stringify(settings);
     if (identity !== this.contextIdentity) {
       this.clearGenerated();
+      this.cancelProofs(); this.frankEditors.clear();
       this.settings = structuredClone(settings); this.contextIdentity = identity; this.revision++; this.reports.clear();
       this.resourceServices.clear();
     }
@@ -106,6 +122,11 @@ export class LanguageService {
     this.removeDocuments(files.map(file => file.uri));
   }
   getReport(uri: string): AnalysisReport | undefined { return this.reports.get(uri); }
+  private lineIndex(file: FileInput): LineIndex {
+    let index = this.lineIndexes.get(file);
+    if (!index) { index = new LineIndex(file.text); this.lineIndexes.set(file, index); }
+    return index;
+  }
   private contextRoot(uri: string): string {
     if (this.generated?.projectRoot && this.generated.files.some(file => file.uri === uri)) { return this.generated.projectRoot; }
     return Object.keys(this.settings).filter(root => uri === root || uri.startsWith(root + '/')).sort((a, b) => b.length - a.length)[0] ?? '';
@@ -177,8 +198,32 @@ export class LanguageService {
       contextRevision: this.contextRequestRevision >= 0 ? this.contextRequestRevision : this.revision,
       sessionId: this.sessionId, dataIdentity: context?.dataIdentity ?? context?.grammar?.dataIdentity } };
   }
+  getCapabilities(uri: string, checkpoint?: () => void): CapabilityResult | undefined {
+    const context = this.queryDocument(uri, checkpoint); if (!context) { return undefined; }
+    const report = this.reports.get(uri);
+    const enabled = this.settings[this.contextRoot(uri)]?.enabled !== false;
+    const pending = !report || report.version !== context.file.version || this.reportRevisions.get(uri) !== this.documentRevision;
+    return { ...context.identity, target: context.grammar?.version, state: !enabled ? 'disabled' : pending ? 'pending' : 'checked',
+      next: !enabled ? renderMessage(msg('capability.enable'), context.locale) : pending ? renderMessage(msg(context.grammar ? 'ui.capabilityPending' : 'capability.version'), context.locale) : undefined,
+      stages: capabilityStages(pending ? [] : report.coverage, pending || !enabled, context.locale) };
+  }
+  getSignatureHelp(uri: string, offset: number, checkpoint?: () => void): SignatureResult | undefined {
+    const context = this.queryDocument(uri, checkpoint); if (!context) { return undefined; }
+    const frank = this.frankEditing(context, checkpoint);
+    if (frank?.contains(offset)) { return { ...context.identity, ...frank.signatures(offset) }; }
+    if (!context.grammar) { return { ...context.identity, signatures: [], complete: false, reason: renderMessage(msg('editor.selectTarget'), context.locale) }; }
+    const fragment = context.fragments.find(fragment => fragment.range.start <= offset && offset <= fragment.range.end);
+    const cursor = fragment && fragmentOffset(fragment, offset);
+    if (!fragment || fragment.kind !== 'command' || cursor === undefined) { return { ...context.identity, signatures: [], complete: true }; }
+    if (context.dialect && dynamicCursor(fragment as DialectCommand, cursor)) { return { ...context.identity, signatures: [], complete: false, reason: renderMessage(msg('editor.signaturePartial'), context.locale) }; }
+    const text = (context.dialect ? staticCommandText(fragment as DialectCommand) : fragment.text).slice(0, cursor);
+    const command = this.parser.parseCommand(text, context.grammar, checkpoint).command;
+    return { ...context.identity, ...(command ? commandSignatures(text, cursor, command, context.grammar, context.locale, checkpoint) : { signatures: [], complete: false }) };
+  }
   getCompletions(uri: string, offset: number, checkpoint?: () => void): CompletionResult | undefined {
     const context = this.queryDocument(uri, checkpoint); if (!context) { return undefined; }
+    const frank = this.frankEditing(context, checkpoint);
+    if (frank?.contains(offset)) { return { ...context.identity, ...frank.completions(offset) }; }
     if (uri.endsWith('.json') || uri.endsWith('/pack.mcmeta')) {
       const resources = this.resourceService(uri, checkpoint);
       const type = resources.graph.entry(uri)?.definition.type ?? 'pack.mcmeta';
@@ -230,9 +275,10 @@ export class LanguageService {
   }
   getSemanticTokens(uri: string, checkpoint?: () => void): SemanticResult | undefined {
     const context = this.queryDocument(uri, checkpoint); if (!context) { return undefined; }
-    if (context.dialect) { return { ...context.identity, tokens: context.dialect.tokens }; }
+    const frank = this.frankEditing(context, checkpoint);
+    if (context.dialect) { return { ...context.identity, tokens: [...context.dialect.tokens.filter(token => !frank || token.range.start < frank.range.start || token.range.start >= frank.range.end), ...frank?.tokens() ?? []].sort((a, b) => a.range.start - b.range.start) }; }
     const tokens: SemanticResult['tokens'] = [];
-    if (!uri.endsWith('.mcfunction')) { return { ...context.identity, tokens }; }
+    if (!uri.endsWith('.mcfunction')) { return { ...context.identity, tokens: frank?.tokens() ?? [] }; }
     for (const fragment of context.fragments) {
       checkpoint?.();
       if (fragment.kind === 'comment') { tokens.push(...fragment.map.locations({ start: 0, end: fragment.text.length }).map(location => ({ range: location.range, kind: 'comment' as const }))); continue; }
@@ -241,11 +287,12 @@ export class LanguageService {
         tokens.push(...fragment.map.locations(token.range).map(location => ({ kind: token.kind, range: location.range })));
       }
     }
-    return { ...context.identity, tokens };
+    return { ...context.identity, tokens: [...tokens.filter(token => !frank || token.range.start < frank.range.start || token.range.start >= frank.range.end), ...frank?.tokens() ?? []].sort((a, b) => a.range.start - b.range.start) };
   }
   getHover(uri: string, offset: number, checkpoint?: () => void): HoverResult | undefined {
     const context = this.queryDocument(uri, checkpoint); if (!context) { return undefined; }
     const entries = [...(this.reports.get(uri)?.hovers ?? [])].filter(hover => hover.range.start <= offset && offset < hover.range.end);
+    const frank = this.frankEditing(context, checkpoint); if (frank?.contains(offset)) { return { ...context.identity, entries: [...entries, ...frank.hover(offset)] }; }
     const symbol = context.dialect?.document.symbols.find(symbol => [symbol.range, ...symbol.references].some(range => range.start <= offset && offset < range.end));
     if (symbol) { entries.push({ range: symbol.range, text: symbol.detail ?? `${symbol.kind} ${symbol.name}` }); }
     if (uri.endsWith('.json') || uri.endsWith('/pack.mcmeta')) { return { ...context.identity, entries: [...entries, ...this.resourceService(uri, checkpoint).hover(uri, offset, context.locale)] }; }
@@ -274,10 +321,74 @@ export class LanguageService {
         : request.kind === 'references' ? this.getReferences(request.uri, request.offset ?? 0, checkpoint)
         : request.kind === 'rename' ? this.renameResource(request.uri, request.offset ?? 0, request.newName ?? '', checkpoint)
         : request.kind === 'completion' ? this.getCompletions(request.uri, request.offset ?? 0, checkpoint)
-        : request.kind === 'hover' ? this.getHover(request.uri, request.offset ?? 0, checkpoint) : this.getSemanticTokens(request.uri, checkpoint);
+        : request.kind === 'hover' ? this.getHover(request.uri, request.offset ?? 0, checkpoint)
+        : request.kind === 'signature' ? this.getSignatureHelp(request.uri, request.offset ?? 0, checkpoint)
+        : request.kind === 'capabilities' ? this.getCapabilities(request.uri, checkpoint) : this.getSemanticTokens(request.uri, checkpoint);
       checkpoint();
     } catch (error) { if (error instanceof QueryCancelled) { return { kind: 'query', id: request.id, stale: true }; } throw error; }
     return { kind: 'query', id: request.id, result };
+  }
+  private frankEditing(context: NonNullable<ReturnType<LanguageService['queryDocument']>>, checkpoint?: () => void): FrankEditing | undefined {
+    if (!/\.(?:mcfunction|bolt|frank)$/.test(context.file.uri)) { return undefined; }
+    const key = JSON.stringify([context.file.version, context.file.text, grammarKey(context.grammar), context.locale, this.documentRevision]);
+    let cached = this.frankEditors.get(context.file.uri);
+    if (!cached || cached.key !== key) {
+      checkpoint?.();
+      const value = new FrankEditing(context.file, this.parser, { grammar: context.grammar, locale: context.locale,
+        projectCompletions: (text, offset) => context.grammar ? this.resourceService(context.file.uri).commandCompletions(context.file.uri, text, offset, this.parser.parseCommand(text, context.grammar).command) : [] });
+      cached = { key, value }; this.frankEditors.set(context.file.uri, cached);
+    }
+    return cached.value;
+  }
+  async prove(uri: string, options: ProofOptions = {}, signal?: AbortSignal): Promise<ContractProof | undefined> {
+    const context = this.queryDocument(uri); if (!context) { return undefined; }
+    const start = performance.now(); const documentRevision = this.documentRevision; const revision = this.revision;
+    const controller = new AbortController(); this.proofs.add(controller);
+    const abort = () => controller.abort(); signal?.addEventListener('abort', abort, { once: true }); if (signal?.aborted) { abort(); }
+    const timeout = options.timeoutMs ?? 2000;
+    const result = (reason: string): ContractProof => ({ ...context.identity, status: 'unknown', obligations: [], assumptions: [], reasons: [reason], engine: 'none', elapsedMs: performance.now() - start, paths: 0 });
+    try {
+      if (!context.grammar) { return result('missing-target-version'); }
+      if (context.dialect) { return result('prove-generated-mcfunction-from-explicit-build'); }
+      if (!this.proofBackend) { return result('proof-backend-unavailable'); }
+      if (!Number.isSafeInteger(timeout) || timeout < 1 || timeout > 300000 || options.maxPaths !== undefined && (!Number.isSafeInteger(options.maxPaths) || options.maxPaths < 1 || options.maxPaths > 4096)
+        || options.maxSteps !== undefined && (!Number.isSafeInteger(options.maxSteps) || options.maxSteps < 1 || options.maxSteps > 1000000)) { return result('invalid-proof-budget'); }
+      const checkpoint = () => { if (controller.signal.aborted) { throw new QueryCancelled(); } if (performance.now() - start >= timeout) { throw new ProofTimeout(); } };
+      checkpoint();
+      const parsed = new Map<string, import('../core/mcfunction.js').ParsedFunction>();
+      const get = (targetUri: string) => {
+        const file = this.documents.get(targetUri); if (!file || isDialect(file) || !file.uri.endsWith('.mcfunction')) { return undefined; }
+        let value = parsed.get(targetUri);
+        if (!value) { const existing = this.analyzer.parsedFunction(targetUri); value = existing?.file.text === file.text && existing.grammarIdentity === grammarKey(context.grammar) ? existing : parseFunction(file, undefined, context.grammar, this.parser).value; parsed.set(targetUri, value); }
+        return value;
+      };
+      const target = get(uri); if (!target) { return result('not-a-vanilla-function'); }
+      const graph = this.resourceService(uri, checkpoint).graph;
+      const problem = proofProblem({ target, resolve: (caller, targetId) => {
+        const tag = targetId.startsWith('#'); const expansion = tag ? graph.expandTag('function', targetId.slice(1), caller.file.uri) : undefined;
+        let complete = expansion?.complete ?? true; const functions: import('../core/mcfunction.js').ParsedFunction[] = [];
+        for (const id of expansion?.ids ?? [targetId]) { const definitions = graph.definitions('function', id, caller.file.uri); const callee = definitions.length === 1 ? get(definitions[0]!.uri) : undefined; if (callee) { functions.push(callee); } else { complete = false; } }
+        return { functions, complete };
+      } }, options, checkpoint);
+      checkpoint();
+      const solved = await this.proofBackend.solve(problem, { ...options, timeoutMs: Math.max(1, Math.floor(timeout - (performance.now() - start))) }, controller.signal);
+      if (this.stopped || documentRevision !== this.documentRevision || revision !== this.revision) { return undefined; }
+      return { ...context.identity, status: solved.status, engine: solved.engine, elapsedMs: performance.now() - start, paths: problem.paths,
+        assumptions: ['Partial correctness: only normal returns are checked; termination and command success are not guaranteed.', 'Contract input locations exist, have the declared types, and selectors refer to one fixed executor.', ...problem.assumptions],
+        reasons: [...problem.reasons, ...problem.assumptionReasons, ...(solved.reason ? [solved.reason] : [])],
+        obligations: problem.goals.map((goal, index) => { const answer = solved.goals[index] ?? { status: 'unknown' as const, reason: 'missing-solver-result' }; return { range: goal.range, tag: goal.tag, text: goal.text, status: answer.status, reason: answer.reason,
+          counterexample: answer.status === 'counterexample' ? { inputs: (answer.inputs ?? []).map(input => { const variable = problem.variables.find(variable => variable.id === input.id)!; return { name: variable.name, type: variable.sort, value: input.value, location: variable.location }; }), path: answer.path ?? [] } : undefined }; }) };
+    } catch (error) { if (error instanceof QueryCancelled) { return result('cancelled'); } if (error instanceof ProofTimeout) { return result('timeout'); } throw error; }
+    finally { this.proofs.delete(controller); signal?.removeEventListener('abort', abort); }
+  }
+  async proofQuery(request: ProofQuery): Promise<ProofResponse> {
+    const valid = () => request.sessionId === this.sessionId && request.contextRevision === this.contextRequestRevision && this.documents.get(request.uri)?.version === request.version;
+    if (!valid()) { return { kind: 'proof', id: request.id, stale: true }; }
+    const controller = new AbortController(); const flag = request.cancellation && new Int32Array(request.cancellation);
+    const timer = flag && setInterval(() => { if (Atomics.load(flag, 0)) { controller.abort(); } }, 10);
+    if (flag && Atomics.load(flag, 0)) { controller.abort(); }
+    try { const result = await this.prove(request.uri, request.options, controller.signal); return { kind: 'proof', id: request.id, result: valid() ? result : undefined, stale: !valid() || !result }; }
+    finally { if (timer) { clearInterval(timer); } }
   }
   update(request: ServiceUpdate): void {
     this.assertActive();
@@ -288,6 +399,7 @@ export class LanguageService {
     this.mutationRevision = request.id;
     this.contextRequestRevision = request.contextRevision;
     if (request.settings) { this.setProjectContext(request.settings); }
+    if (request.reset) { this.resetDocuments(request.files); }
     this.removeDocuments(request.deleted); this.updateDocuments(request.files);
     if (request.generated) { this.updateGenerated(request.generated); }
   }
@@ -296,7 +408,7 @@ export class LanguageService {
     const parsed = this.analyzer.parsedFunction(uri); const report = this.reports.get(uri);
     const file = this.documents.get(uri);
     if (!file || !report) { return undefined; }
-    const model = parsed ? functionModel(parsed, report) : documentModel(file, report);
+    const model = parsed ? functionModel(parsed, report, this.analyzer.functionFlow(uri), this.analyzer.functionSummary(uri)) : documentModel(file, report);
     if (isDialect(file)) {
       const context = this.queryDocument(uri)!;
       const dialect = context.dialect!;
@@ -315,22 +427,23 @@ export class LanguageService {
       level: options.level, targetUri: options.targetUri });
     const reports = result.reports.map(report => {
       const document = this.documents.get(report.uri)!;
-      const index = new LineIndex(document.text);
+      const index = this.lineIndex(document);
       const range = (span: Span): SourceRange => ({ start: index.offset({ line: span.line, character: span.start }),
         end: index.offset({ line: span.endLine ?? span.line, character: span.end }) });
       const settings = this.settings[this.contextRoot(report.uri)];
       const coverage = [...report.findings.flatMap(f => f.coverage ? [{ ...f.coverage, range: range(f) }] : []),
         ...(report.coverage ?? []).map(g => ({ code: g.code, stage: g.stage, affects: g.affects, reason: g.reason, reasonData: g.reasonData, range: range(g) }))];
       const value: AnalysisReport = { uri: report.uri, version: report.version, sourceText: document.text,
-        findings: report.findings.map(f => ({ code: f.code, message: f.message, messageData: f.messageData, severity: f.severity, range: range(f),
+        findings: report.findings.map(f => ({ code: f.code, message: f.message, messageData: f.messageData, severity: f.severity, certainty: f.certainty, range: range(f),
           related: f.related?.map(location => {
-            const relatedIndex = new LineIndex(this.documents.get(location.uri)!.text);
+            const relatedIndex = this.lineIndex(this.documents.get(location.uri)!);
             return { uri: location.uri, message: location.message, messageData: location.messageData, range: {
               start: relatedIndex.offset({ line: location.span.line, character: location.span.start }),
               end: relatedIndex.offset({ line: location.span.endLine ?? location.span.line, character: location.span.end }) } };
           }),
           fix: f.fix ? { title: f.fix.title, titleData: f.fix.titleData, text: f.fix.text, range: range(f.fix.span) } : undefined })),
         hovers: report.hovers.map(h => ({ range: range(h), text: h.text, textData: h.textData })), coverage,
+        ...(report.expressions ? { expressions: report.expressions.map(({ line, start, end, endLine, ...expression }) => ({ ...expression, range: range({ line, start, end, endLine }) })) } : {}),
         context: { revision: this.revision, target: settings?.grammar?.version, grammarRevision: settings?.grammar?.revision, dataIdentity: settings?.dataIdentity } };
       if (settings?.enabled !== false) {
         if (isDialect(document)) {
@@ -367,7 +480,7 @@ export class LanguageService {
         fix: finding.fix ? { ...finding.fix, title: finding.fix.titleData ? renderMessage(finding.fix.titleData, locale) : finding.fix.title } : undefined }));
       value.hovers = value.hovers.map(hover => hover.textData ? { ...hover, text: renderMessage(hover.textData, locale) } : hover);
       value.coverage = value.coverage.map(gap => gap.reasonData ? { ...gap, reason: renderMessage(gap.reasonData, settings?.locale ?? 'zh-cn') } : gap);
-      this.reports.set(value.uri, value); return value;
+      this.reports.set(value.uri, value); this.reportRevisions.set(value.uri, this.documentRevision); return value;
     });
     return { reports, parsedLines: result.parsedLines };
   }
@@ -384,14 +497,20 @@ export class LanguageService {
     this.requestRevision = request.id;
     this.mutationRevision = request.id;
     if (request.contextRevision !== undefined) { this.contextRequestRevision = request.contextRevision; }
-    if (request.reset) { this.clearGenerated(); this.removeDocuments([...this.documents.keys()].filter(uri => !request.files.some(f => f.uri === uri))); }
+    if (request.reset) { this.resetDocuments(request.files); }
     this.removeDocuments(request.deleted); this.updateDocuments(request.files);
     if (request.settings) { this.setProjectContext(request.settings); }
     if (request.generated) { this.updateGenerated(request.generated); }
     return { id: request.id, ...this.analyze(request) };
   }
-  dispose(): void { this.stopped = true; this.documents.clear(); this.reports.clear(); this.fragments.clear(); this.resourceServices.clear(); this.dialects.clear(); }
+  dispose(): void { this.stopped = true; this.cancelProofs(); this.proofBackend?.dispose?.(); this.documents.clear(); this.reports.clear(); this.reportRevisions.clear(); this.fragments.clear(); this.resourceServices.clear(); this.frankEditors.clear(); this.dialects.clear(); }
+  private resetDocuments(files: FileInput[]): void {
+    this.clearGenerated();
+    const retained = new Set(files.map(file => file.uri));
+    this.removeDocuments([...this.documents.keys()].filter(uri => !retained.has(uri)));
+  }
   private assertActive(): void { if (this.stopped) { throw new MessageError('ui.stopped'); } }
 }
 
 class QueryCancelled extends Error {}
+class ProofTimeout extends Error {}

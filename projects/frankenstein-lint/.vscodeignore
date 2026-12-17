@@ -10,6 +10,7 @@ dist/test/**
 dist/src/**
 dist/host-tests.cjs
 dist/build-inputs.json
+dist/package.json
 dist/**/*.map
 dist/*.vsix
 node_modules/**/test/**
@@ -23,6 +24,10 @@ package-lock.json
 data/**
 dist/data/**
 docs/**
+!docs/m7-usage.md
+!docs/m7-capabilities.md
+!docs/m7-acceptance.md
+!docs/m7-plan.md
 logs/**
 examples/**
 licenses/spyglass-MIT.txt

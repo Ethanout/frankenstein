@@ -7,8 +7,8 @@ import { tmpdir } from 'node:os';
 
 const project = fileURLToPath(new URL('../', import.meta.url));
 const milestone = process.env.FRANK_ACCEPTANCE_MILESTONE ?? 'm3';
-if (!/^m[234]$/.test(milestone)) { throw Error('Invalid acceptance milestone.'); }
-if (milestone === 'm4' && !process.env.BEET_TEST_PYTHON) { throw Error('M4 clean acceptance requires the explicit controlled Beet test interpreter.'); }
+if (!/^m[234567]$/.test(milestone)) { throw Error('Invalid acceptance milestone.'); }
+if (['m4', 'm5', 'm6', 'm7'].includes(milestone) && !process.env.BEET_TEST_PYTHON) { throw Error('Dialect clean acceptance requires the explicit controlled Beet test interpreter.'); }
 const repository = path.resolve(project, '../..');
 const local = path.join(project, '.local');
 await mkdir(local, { recursive: true });

@@ -8,12 +8,13 @@ export interface Finding extends Span {
   code: string;
   message: string;
   severity: Severity;
+  certainty?: 'certain' | 'possible';
   fix?: TextFix;
   coverage?: Omit<import('../model/commands.js').CoverageGap, 'range'>;
   related?: { uri: string; span: Span; message: string; messageData?: import('../model/messages.js').MessageDescriptor }[];
 }
 export interface HoverInfo extends Span { text: string; textData?: import('../model/messages.js').MessageDescriptor }
-export interface FileReport { uri: string; version: number; findings: Finding[]; hovers: HoverInfo[]; coverage?: (Span & Omit<import('../model/commands.js').CoverageGap, 'range'>)[] }
+export interface FileReport { uri: string; version: number; findings: Finding[]; hovers: HoverInfo[]; coverage?: (Span & Omit<import('../model/commands.js').CoverageGap, 'range'>)[]; expressions?: import('../frank/parser.js').ExpressionReport[] }
 export interface AnalyzeRequest {
   id: number;
   reset?: boolean;

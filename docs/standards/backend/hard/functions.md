@@ -4,14 +4,14 @@
 
 ```text
 data/demo/function/
-├── __load__.mcfunction                     自动方法：初始化入口
-├── __tick__.mcfunction                     自动方法：全局每 tick 入口
+├── __load__.mcfunction                     魔法方法：初始化入口
+├── __tick__.mcfunction                     魔法方法：全局每 tick 入口
 └── my_class/                               类（字段）：类名为 my_class
     ├── method.mcfunction                   公开方法：可供其他类调用
     ├── method/
     │   └── process.mcfunction              中间过程：仅由 method 调用
     ├── __private.mcfunction                私有方法：仅由 my_class 及其子类调用
-    ├── __tick__.mcfunction                 自动方法：由 demo:__tick__ 分发调用
+    ├── __tick__.mcfunction                 魔法方法：由 demo:__tick__ 分发调用
     ├── __etick__.mcfunction                逐实体 tick：由 demo:__tick__ 分发调用
     ├── __5tick0__.mcfunction               降频 tick：在每 5 tick 的第 0 帧运行
     └── __prefix_tick_suffix__.mcfunction   带前后缀的特殊 tick
@@ -48,9 +48,33 @@ data/demo/function/
 
 子类可以调用父类的私有方法，但不能直接读写父类的类内变量（`my_class.__a`）。
 
+#### 避免子类膨胀
+
+拆分子类会增加类的数量和跳转层级。为了在可维护性与解耦之间保持平衡，**没有被多个类引用的子类，应当优先收归为调用方方法的中间过程**（如果仅被同一个类的多个方法引用，则优先提取为该类的私有方法），不单独建立子类。该要求在 0–2 级检查中提供信息提示（information），在 3 级检查中给出警告（warning）。
+
+例如，如果 `material.properties` 下的 `refresh`、`layer` 等函数仅被 `material/classify` 引用，没有被其他类调用，应优先改为 `material/classify` 的中间过程：
+
+```text
+# 不推荐：仅被单个类的方法引用，导致子类膨胀
+data/demo/function/
+├── material/
+│   └── classify.mcfunction
+└── material.properties/
+    ├── refresh.mcfunction
+    └── layer.mcfunction
+
+# 推荐：收归为调用方方法的中间过程
+data/demo/function/
+└── material/
+    ├── classify.mcfunction
+    └── classify/
+        ├── refresh.mcfunction
+        └── layer.mcfunction
+```
+
 ## 方法
 
-直接位于类文件夹第一层的函数称为**方法**。除自动方法外，普通方法分为**公开方法**和**私有方法**两类：
+直接位于类文件夹第一层的函数称为**方法**。除魔法方法外，普通方法分为**公开方法**和**私有方法**两类：
 
 ```text
 data/demo/function/
@@ -61,7 +85,7 @@ data/demo/function/
 
 ### 公开方法
 
-公开方法是不带下划线前缀的常规方法，允许包内的其他类调用；是否同时作为对外公开接口供其他数据包调用，由包文档声明。类外的函数需要使用本类的功能时，只能调用本类的公开方法。
+公开方法是不带下划线前缀的普通方法，包内的其他类可以直接调用。其他数据包能否调用，取决于包文档是否将它列为公开接口。
 
 公开方法的文件入口有两种写法：
 1. 同名文件：`data/demo/function/my_class/method.mcfunction`（调用 `demo:my_class/method`）
@@ -71,7 +95,7 @@ data/demo/function/
 
 ### 私有方法
 
-类文件夹下以双下划线开头（且不属于自动方法）的函数称为**私有方法**，例如 `__private.mcfunction`（注意：单个下划线 `_` 开头不表示私有方法）。
+类文件夹下以双下划线开头（且不属于魔法方法）的函数称为**私有方法**，例如 `__private.mcfunction`（注意：单个下划线 `_` 开头不表示私有方法）。
 
 私有方法只能被**同一个类内部的方法**或**该类的子类**调用，作用相当于类内多个方法共用的辅助过程：
 
@@ -106,7 +130,7 @@ data/demo/function/
 
 每个类下的方法总数不应超过 12 个。如果方法过多，说明该类承担的职责过杂，可以通过以下两种方式拆分：
 1. **收归为中间过程**：只被某一个方法调用的辅助函数，移入该方法的同名子目录中（如将 `dish/cook_check` 改为 `dish/cook/check`）。
-2. **拆分为子类**：围绕某一具体子对象的一组方法，独立为子类文件夹（如将 `dish/plate_add`、`dish/plate_remove` 拆为 `dish.plate/add`、`dish.plate/remove`）。
+2. **拆分为子类**：围绕某一具体子对象、且会被多个类复用或需独立承载职责的一组方法，独立为子类文件夹（如将 `dish/plate_add`、`dish/plate_remove` 拆为 `dish.plate/add`、`dish.plate/remove`）。如果拆分后的子类没有被多个类引用，仍应优先收归为中间过程或私有方法。
 
 拆分前：
 
@@ -183,13 +207,17 @@ demo:my_class/method/macro/1
 demo:my_class/method/macro/2
 ```
 
-## 自动方法
+## 魔法方法
 
-由游戏机制触发的函数（如 `load`、`tick`、进度与附魔回调），或用于创建、销毁实例等固定生命周期用途的函数（如 `__new__`、`__del__`），统称为**自动方法**。自动方法的名称使用前后双下划线 `__<名称>__` 标识。
+**魔法方法**是可以由子类覆盖，或由游戏自动执行的方法，写作 `__<名称>__`。
+
+例如，`demo:role.knight/__set__` 可以覆盖 `demo:role/__set__`。父类先执行所有职业共用的命令，再根据玩家的职业调用子类的同名方法。具体写法见[子类覆盖](../../general/magic-methods.md#子类覆盖)。
+
+游戏通过 load、tick、进度和附魔等机制执行魔法方法。进度与附魔的回调见[带回调的资源](callbacks.md)。
 
 ### load 和 tick
 
-最常用的全局自动方法是初始化入口 `__load__.mcfunction` 和每 tick 入口 `__tick__.mcfunction`，直接放在 `data/<命名空间>/function/` 根目录下。
+最常用的全局魔法方法是初始化入口 `__load__.mcfunction` 和每 tick 入口 `__tick__.mcfunction`，直接放在 `data/<命名空间>/function/` 根目录下。
 
 向原版的 `data/minecraft/tags/function/load.json` 和 `tick.json`（或 Lantern Load 标签）登记时，只应登记根目录的全局入口：
 
@@ -201,11 +229,7 @@ demo:my_class/method/macro/2
 {"values": ["demo:__tick__"]}
 ```
 
-同一个类的周期性逻辑应尽量集中在一个 `__tick__` 或 `__etick__` 方法中；需要按不同周期运行的逻辑也在该入口内统一判断，并将多条命令拆为中间过程，详见[自动方法一览](../../general/auto-methods.md#tick-变体)。
-
-#### load 和 tick 的传染性
-
-由根目录的 `demo:__load__` 或 `demo:__tick__` 向下分发调用的各类的初始化或 tick 函数，同样属于自动方法，命名必须保留前后双下划线：
+各类负责初始化或周期更新的入口也是魔法方法，名称必须保留前后双下划线。例如，根目录的 `__tick__` 可以这样调用各类的入口：
 
 ```mcfunction
 #> demo:__tick__
@@ -213,9 +237,7 @@ function demo:my_class/__tick__
 execute as @e at @s run function demo:another_class/__etick__
 ```
 
-### 其他自动方法
-
-由进度、附魔等资源触发的自动方法，以及 `__new__`、`__del__`、`__set__`、`__clear__` 等惯例方法，详见[带回调的资源](callbacks.md)与[自动方法一览](../../general/auto-methods.md)。
+同一个类尽量只设一个 tick 入口。需要按不同周期运行时，在入口里判断时间，再调用相应的中间过程。详见 [tick 变体](../../general/magic-methods.md#tick-变体)。
 
 ## 接口
 
@@ -245,7 +267,7 @@ function #demo:my_class/method {input:1}
 - **单方法封装**：如果只封装某一个公开方法，建议使用与该方法相同的命名空间和路径（如用 `#demo:my_class/method` 封装 `demo:my_class/method`）。
 - **多方法组合**：如果一个封装接口按先后顺序组合调用了多个公开方法（例如先调用 `demo:player/add_exp` 再调用 `demo:player/add_coins`），则按整体功能为其命名（如 `#demo:player/reward`）。
 - **默认参数与公共校验**：封装接口的默认输入模板统一存放在 `storage <module>:stat` 中；多个封装接口共用的输入校验逻辑，可提取为类的私有方法（如 `__handle_input`）。
-- **调用权限判定**：检查工具判断函数标签形式的封装接口有权调用哪些内部函数时，会去掉标签名前的 `#`，将其视为同位置的公开方法来判定调用范围（即使该位置并没有同名的 `.mcfunction` 文件）。
+- **调用范围**：`#demo:my_class/method` 可以调用的内部函数，与公开方法 `demo:my_class/method` 相同。这个同名方法可以不存在。两者对其他包的开放范围由[包文档](../../general/collaboration.md#公开接口)分别声明。
 
 ### 事件标签
 
@@ -286,11 +308,11 @@ data remove storage demo:ins my_class[-1]
 
 ## 其他
 
-- **同名公开方法与自动方法**：如果同一类内同时存在 `whatever` 和 `__whatever__`，两者的功能、返回值和副作用必须完全一致。
-- **自动方法兼作私有入口**：自动方法默认视为跨方法调用（会使调用方的临时变量失效）。如果某个自动方法同时作为本类内部的私有入口使用，必须在类文档中写明；写明后，同类方法调用它时按私有方法规则保留临时变量。
+- **同名公开方法与魔法方法**：如果同一类内同时存在 `whatever` 和 `__whatever__`，两者的功能、返回值和副作用必须完全一致。
+- **魔法方法兼作私有入口**：魔法方法默认视为跨方法调用（会使调用方的临时变量失效）。如果某个魔法方法同时作为本类内部的私有入口使用，必须在类文档中写明；写明后，同类方法调用它时按私有方法规则保留临时变量。
 - **子类的访问边界**：子类可以调用父类的私有方法，但不能直接读写父类的类内变量（`my_class.__a`）。
 - **跨包调用边界**：其他数据包只能调用本包已声明公开的接口，详见[协作](../../general/collaboration.md)。
 
 ---
 
-严格条文：[N6–N18、N20、N21、N23–N27、N31–N34、V7–V13、V17、V18](../../reference/rules.md)
+严格条文：[N6–N18、N20、N21、N23–N27、N31–N34、N38、N39、V7–V13、V17、V18](../../reference/rules.md)

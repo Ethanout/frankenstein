@@ -43,6 +43,13 @@ export function parseFrankConfig(text: string, forceStyle = false, ruleFile = fa
       }
       return;
     }
+    if (key === 'ignore') {
+      if (args.length !== 1 || !validIgnorePattern(arg)) { issue(line, msg('config.ignore')); return; }
+      if (!explicit.has(key)) { value.ignore = []; explicit.add(key); }
+      if (arg === 'none') { value.ignore = []; }
+      else { value.ignore!.push(arg.replace(/\/$/, '') + (arg.endsWith('/') ? '/**' : '')); }
+      return;
+    }
     if (key === 'api') {
       const target = body.replace(/^use\s+/, '');
       if (!body.startsWith('use ') || !validApiUse(target)) { issue(line, msg("config.api")); }
@@ -79,6 +86,7 @@ export function parseFrankConfig(text: string, forceStyle = false, ruleFile = fa
     }
   });
   value.style ||= forceStyle;
+  if (value.style && value.ignore === undefined) { value.ignore = ['**/.*/**']; }
   return { value, findings, imports, explicit };
 }
 
@@ -123,8 +131,12 @@ export function resourcePattern(value: string): { value?: string; regex?: RegExp
 }
 
 function isResourceKind(value: string): boolean {
-  const directives = new Set(['level', 'version', 'import', 'api', 'style', 'api_form', 'uuid_prefix', 'const', 'special', 'extern', 'trigger', 'temp_tag', 'world_entity', 'forceload']);
+  const directives = new Set(['level', 'version', 'import', 'ignore', 'api', 'style', 'api_form', 'uuid_prefix', 'const', 'special', 'extern', 'trigger', 'temp_tag', 'world_entity', 'forceload']);
   return !directives.has(value) && /^[a-z][a-z0-9_]*(?:\/[a-z][a-z0-9_]*)?$/.test(value);
+}
+function validIgnorePattern(value: string): boolean {
+  return !!value && !value.startsWith('/') && !value.includes('\\') && !value.includes(':') && !value.startsWith('!')
+    && !value.split('/').some(part => part === '..' || part === '.') && !value.startsWith('re(');
 }
 function validApiUse(value: string): boolean { return ['tag', 'api', 'underscore'].includes(value) || validConfigPath(value); }
 function validConfigPath(value: string): boolean {

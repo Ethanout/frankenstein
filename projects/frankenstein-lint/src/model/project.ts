@@ -33,6 +33,7 @@ export interface Identity {
 export interface PackageConfig {
   level: CheckLevel;
   style: boolean;
+  ignore?: string[];
   version?: string;
   apiUses: { value: string; line: number; source?: string }[];
   interfaceRulesLoaded?: boolean;

@@ -102,6 +102,28 @@
     ],
     "semanticTokenScopes": [
       {
+        "scopes": {
+          "docTag": [
+            "storage.type.annotation.frank"
+          ],
+          "docType": [
+            "storage.type.frank"
+          ],
+          "docCall": [
+            "support.function.frank"
+          ],
+          "docName": [
+            "variable.other.frank"
+          ],
+          "docResource": [
+            "entity.name.function.frank"
+          ],
+          "docKeyword": [
+            "keyword.operator.frank"
+          ]
+        }
+      },
+      {
         "language": "frank-mcfunction",
         "scopes": {
           "macro": [
@@ -111,6 +133,19 @@
       }
     ],
     "commands": [
+      { "command": "frankenstein.openUsageGuide", "title": "%command.openUsageGuide%" },
+      {
+        "command": "frankenstein.showCapabilities",
+        "title": "%command.showCapabilities%"
+      },
+      {
+        "command": "frankenstein.selectBeetEnvironment",
+        "title": "%command.selectBeetEnvironment%"
+      },
+      {
+        "command": "frankenstein.proveFunction",
+        "title": "%command.proveFunction%"
+      },
       {
         "command": "frankenstein.viewGeneratedResource",
         "title": "%command.viewGeneratedResource%"
@@ -151,6 +186,14 @@
     "configuration": {
       "title": "Frankenstein",
       "properties": {
+        "frankenstein.proofTimeoutMs": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 300000,
+          "default": 2000,
+          "scope": "resource",
+          "description": "%configuration.proofTimeoutMs%"
+        },
         "frankenstein.checkLevel": {
           "type": "number",
           "enum": [
@@ -255,7 +298,8 @@
     "lossless-json": "4.3.0",
     "minimatch": "11.0.1",
     "smol-toml": "1.9.1",
-    "yaml": "2.9.1"
+    "yaml": "2.9.1",
+    "z3-solver": "5.4.1"
   },
   "devDependencies": {
     "@spyglassmc/core": "0.4.57",
@@ -267,6 +311,8 @@
     "@types/vscode": "~1.90.0",
     "@vscode/test-electron": "^2.5.2",
     "@vscode/vsce": "^3.6.0",
+    "ajv-draft-04": "1.0.0",
+    "ajv-formats": "3.0.1",
     "esbuild": "^0.25.0",
     "typescript": "^5.9.0",
     "vscode-languageserver-textdocument": "^1.0.12",

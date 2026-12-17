@@ -85,6 +85,8 @@ tensor t = storage(a:b tensor)
 
 ## Python 检查函数
 
+打开数据包或运行常规检查时，frank 不执行头文档中的 Python 代码。使用命令行的 `expressions` 检查时，需用 `--python-checks` 指定解释器，并用 `--allow-project-code` 授权执行。详见[检查工具说明](../../../../projects/frankenstein-lint/docs/m6-maintenance.md)。
+
 编写 Python 检查函数时需遵循以下约定：
 1. **函数签名**：接收一个待检查的值作为参数，并返回一个 Python `bool` 值（`True` 代表通过，`False` 代表不通过）。
 2. **执行时机**：工具在解析到 `add_type` 时会先保存该检查函数；等到后续需要对某个具体值做类型核对时，再将该值传入函数执行。

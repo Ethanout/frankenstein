@@ -16,6 +16,7 @@ export interface CommandTree extends CommandTreeNode { type: 'root'; children: R
 export interface EffectRule {
   path: string; kind: string; name?: string; value?: string; nbtPath?: string;
   read?: boolean; write?: boolean; readUnlessSet?: boolean; resourceType?: string; deferred?: boolean;
+  writeMode?: 'set' | 'modify' | 'remove'; terminal?: string;
 }
 export interface EffectDescription { schemaVersion: number; source?: string; rules: EffectRule[]; reviewedNoTemporaryEffects: string[] }
 export interface CommandGrammar { version: string; tree: CommandTree; revision: string; effects?: EffectDescription; effectRevision?: string; catalogs?: ParserCatalogs; syntaxRevision?: string; dataIdentity?: string }

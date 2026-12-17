@@ -2,6 +2,7 @@
   "name": "Bolt (frank)",
   "scopeName": "source.frank-bolt",
   "patterns": [
+    { "include": "source.frank-mcfunction#header" },
     { "name": "comment.line.number-sign.bolt", "match": "#.*$" },
     {"name": "string.quoted.triple.double.bolt", "begin": "(?i:\\b[rfub]{1,2})?\"\"\"", "end": "\"\"\"", "patterns":[{"match": "\\\\.", "name": "constant.character.escape.bolt"}]},
     {"name": "string.quoted.triple.single.bolt", "begin": "(?i:\\b[rfub]{1,2})?'''", "end": "'''", "patterns":[{"match": "\\\\.", "name": "constant.character.escape.bolt"}]},

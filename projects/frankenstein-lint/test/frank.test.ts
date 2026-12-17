@@ -13,7 +13,8 @@ score(@s demo.health) == health - damage
 return(int|bool)`);
   assert.deepEqual(result.findings, []);
   assert.equal(result.checked, 6);
-  assert(result.hovers.every(x => x.text.includes('未检查')));
+  assert(result.hovers.every(x => x.text.includes('未检查') || x.text.includes('声明')));
+  assert.equal(result.expressions.filter(x => x.condition === 'declaration').length, 3);
 });
 test('位置参数内 # 和选择器/SNBT/引号保留；行尾 # 是注释', () => {
   const result = parse(`x = score(#damage demo) # 注释 ( )
@@ -44,7 +45,7 @@ test('先定义后使用、禁止重定义、布尔操作数不进行隐式转�
   assert(result.findings.some(x => x.message.includes('布尔值')));
   assert(result.findings.some(x => x.message.includes('数值')));
 });
-test('mcdoc 范围模型检查 NBT 整数，无游戏状态时不求值条件', () => {
+test('自有精确整数模型检查 NBT 范围，无游戏状态时仍求值常量条件', () => {
   assert.equal(parse('minecraft_int n = 2147483648').findings.length, 1);
   assert.equal(parse('minecraft_byte n = -129').findings.length, 1);
   assert.deepEqual(parse('minecraft_long n = 9223372036854775807').findings, []);

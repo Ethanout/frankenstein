@@ -12,7 +12,7 @@ level 2
 import frankenstein
 ```
 
-上面这三行声明了数据包版本为 `1.0.0`，将检查等级设为 `2` 级，并导入 `frankenstein` 内置配置（启用项目层规范，并将默认的封装接口方案设为函数标签 `tag`）。全部配置指令的参数格式可参阅[完整指令与调用参考](../syntax.md#franktxt)。
+上面这三行声明了数据包版本为 `1.0.0`，将检查等级设为 `2` 级，并导入 `frankenstein` 内置配置（启用项目层规范、默认的函数标签 `tag` 封装接口方案，以及点目录静默忽略规则）。全部配置指令的参数格式可参阅[完整指令与调用参考](../syntax.md#franktxt)。
 
 ### 导入其他配置文件
 
@@ -27,6 +27,25 @@ api use templates/roles.txt
 文件路径均相对于当前编写指令的文件计算，支持 `*`、`**` 通配符以及逐段正则 `re(...)`（路径中间的 `re(...)` 只筛选当前层的直接子目录名，路径末尾的 `re(...)` 则从当前目录递归查找文件名匹配的文件，详见[路径模式](../syntax.md#路径模式)）。
 
 当导入多份配置时，当前文件自身的设置优先于导入的设置；多份导入文件之间的同项设置以后出现的为准；所有的接口识别规则则会合并生效。
+
+### 忽略项目文件
+
+`import frankenstein` 默认静默忽略包内任意层级中名称以 `.` 开头的文件夹，例如 `.process/`、`.temp/` 和 `src/.cache/`。这些文件夹不进入普通文件扫描，不占扫描文件配额，也不因打开文件而恢复诊断。单个点文件（例如 `.source.mcfunction`）不受此默认规则影响。
+
+用 `ignore` 覆写导入的默认规则。模式相对于**使用这份配置的 `frank.txt` 所在目录**计算，以 `/` 分隔；即使模式来自导入文件，也以使用它的包目录为基准。
+
+```text
+import frankenstein
+ignore **/.*/**
+ignore generated/**
+ignore notes.txt
+```
+
+本地第一条有效 `ignore` 替换导入的整组忽略模式，后续各条累加。因此，增加其他忽略项时，如需继续忽略点目录，必须同时写出 `ignore **/.*/**`。目录末尾的 `/` 等价于 `/**`，例如 `ignore generated/`。`*` 匹配单层，`**` 匹配任意层；此指令使用 glob，不使用 `re(...)` 或 `!` 反选。
+
+`ignore none` 清空当前忽略模式，使点目录也进入普通扫描。之后仍可继续写 `ignore` 添加模式。当前文件的显式配置始终优先于导入配置。子包可用自己的 `frank.txt` 设置独立范围；已被父配置忽略的子目录不会通过其中的配置自行恢复扫描。
+
+显式 `import` 或 `api use` 引用的配置文件可从忽略目录读取，但不会使同目录其他文件恢复扫描。工具的额外 `exclude` 设置独立生效，不能用 `ignore none` 解除。
 
 ### 登记世界资源
 
@@ -66,7 +85,7 @@ temp_tag demo.init     声明临时实体 tag（要求在添加它的方法结�
 | --- | --- | --- | --- |
 | `tag` | `function #demo:player/add_exp` | `tags/function/player/add_exp.json` | 将非双下划线的函数标签识别为封装入口（`import frankenstein` 默认启用此模式；`__join__` 等双下划线标签仍按事件标签处理） |
 | `api` | `function demo:api/add_exp` | `function/api/add_exp.mcfunction` | 将 `function/api/` 目录下的函数识别为封装入口 |
-| `underscore` | `function demo:player/_add_exp` | `function/player/_add_exp.mcfunction` | 将方法名前带**单个**下划线的函数识别为封装入口（双下划线开头的私有方法与自动方法仍按原规则处理） |
+| `underscore` | `function demo:player/_add_exp` | `function/player/_add_exp.mcfunction` | 将方法名前带**单个**下划线的函数识别为封装入口（双下划线开头的私有方法与魔法方法仍按原规则处理） |
 
 在 `frank.txt` 中通过 `api use <模式名>` 切换预设模式：
 
@@ -124,7 +143,7 @@ function re(^demo:role\..*?/__(set|clear)__$)
 | `2` | 标准检查模式（默认）：在 1 级基础上，对偏离“应该／不应”条款或缺少必要接口说明的情况给出警告 |
 | `3` | 严格文档模式：在 2 级基础上，进一步检查执行上下文（`context`）等更细致的文档要求 |
 
-每条规范条款具体从哪一等级开始起报，可查阅[规则全文](../../reference/rules.md)中的“检测”列。头文档中 `frank` 表达式的[形式化检查](../header/checking.md)则作为独立功能按需启用。
+每条规范条款具体从哪一等级开始起报，可查阅[规则全文](../../reference/rules.md)中的“检测”列。明确列出各等级行为的条款按该条执行：N38 在 0–2 级提供信息提示（information），在 3 级给出警告（warning）。头文档中 `frank` 表达式的[形式化检查](../header/checking.md)则作为独立功能按需启用。
 
 ### 当前工具
 

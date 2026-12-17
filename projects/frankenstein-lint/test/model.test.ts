@@ -67,6 +67,21 @@ test('shared service and real Worker agree, reject stale revisions and clear rem
   } finally { service.dispose(); await worker.dispose(); }
   assert.throws(() => service.analyze(), { messageData: { key: 'ui.stopped', args: {} } });
 });
+test('M5 shared service and Worker agree on possible violations, evidence and level overrides', async () => {
+  const service = new LanguageService(ownedBackend);
+  const worker = new WorkerClient(fileURLToPath(new URL('../worker.cjs', import.meta.url)));
+  const root = 'file:///lifetime'; const base = root + '/data/demo/function/foo/';
+  const request = { id: 1, reset: true, files: [{ uri: base + 'a.mcfunction', version: 1, text: 'scoreboard players set #a demo 1\nexecute if entity @s run function demo:foo/b\nscoreboard players get #a demo' },
+    { uri: base + 'b.mcfunction', version: 1, text: '' }], deleted: [], settings: { [root]: { enabled: true, forceStyle: true, grammar } } };
+  try {
+    const direct = service.request(request); const remote = await worker.analyze(request); assert.deepEqual(remote.reports, direct.reports);
+    const violation = direct.reports[0]!.findings.find(finding => finding.code === 'V7')!;
+    assert.equal(violation.certainty, 'possible'); assert.equal(violation.severity, 'warning'); assert(violation.related?.length);
+    const override = { id: 2, files: [], deleted: [], settings: request.settings, level: 0 as const, targetUri: base + 'a.mcfunction' };
+    const low = service.request(override); assert.deepEqual((await worker.analyze(override)).reports, low.reports);
+    assert.equal(low.reports[0]!.findings.find(finding => finding.code === 'V7')?.severity, 'information');
+  } finally { service.dispose(); await worker.dispose(); }
+});
 
 test('unknown command effects retain explicit coverage between writes and reads', () => {
   const service = new LanguageService(ownedBackend);
@@ -156,7 +171,7 @@ test('cross-file diagnostics preserve related evidence in the same document snap
   const text = '#> demo:foo/old\r\n# @deprecated 中文😀说明\r\nsay old';
   const response = service.request({ id: 1, files: [{ uri: target, version: 1, text },
     { uri: root + '/data/demo/function/foo/run.mcfunction', version: 1, text: 'function demo:foo/old' }], deleted: [],
-    settings: { [root]: { enabled: true, forceStyle: true, grammar } } });
+    settings: { [root]: { enabled: true, forceStyle: true, level: 3, grammar } } });
   const related = response.reports.flatMap(r => r.findings).find(f => f.code === 'C13')!.related![0]!;
   assert.equal(related.uri, target); assert.equal(text.slice(related.range.start, related.range.end), '# @deprecated 中文😀说明');
   service.dispose();

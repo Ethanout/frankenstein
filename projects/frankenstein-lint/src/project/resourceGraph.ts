@@ -170,7 +170,8 @@ export class ProjectResourceGraph {
       }
       active.pop();
     };
-    visit(id); return { ids: [...ids].sort(), complete, cycles, missing: [...missing].sort() };
+    // Function tags execute in merged insertion order; sorting would change program semantics.
+    visit(id); return { ids: [...ids], complete, cycles, missing: [...missing].sort() };
   }
   private activePack(id: string): boolean {
     const pack = this.packs.get(id);

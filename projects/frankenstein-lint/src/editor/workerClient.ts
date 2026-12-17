@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto';
 import type { AnalysisRequest as AnalyzeRequest, AnalysisResponse as AnalyzeResponse } from '../model/reports.js';
 import type { EditorRequest, EditorResponse, EditorResult } from '../model/editor.js';
 import type { FileInput, EditorSettings, GeneratedSnapshot } from '../model/project.js';
+import type { ContractProof, ProofOptions, ProofResponse } from '../model/contracts.js';
 
 type Result = Exclude<AnalyzeResponse, { error: string }>;
 export class WorkerClient {
@@ -18,11 +19,13 @@ export class WorkerClient {
   private readonly pending = new Map<number, { resolve: (response: Result) => void; reject: (error: Error) => void }>();
   private readonly queries = new Map<number, { resolve: (result: EditorResult | undefined) => void; reject: (error: Error) => void }>();
   private readonly versions = new Map<string, number>();
+  private readonly proofs = new Map<number, { resolve: (value: ContractProof | undefined) => void; reject: (error: Error) => void }>();
   private readonly updates = new Map<number, { resolve: () => void; reject: (error: Error) => void }>();
   constructor(path: string) {
     this.worker = new Worker(path);
-    this.worker.on('message', (response: AnalyzeResponse | EditorResponse) => {
+    this.worker.on('message', (response: AnalyzeResponse | EditorResponse | ProofResponse) => {
       if ('kind' in response) {
+        if (response.kind === 'proof') { const proof = this.proofs.get(response.id); this.proofs.delete(response.id); if (response.error) { proof?.reject(new Error(response.error)); } else { proof?.resolve(response.stale ? undefined : response.result); } return; }
         if (response.kind === 'update') {
           const update = this.updates.get(response.id); this.updates.delete(response.id);
           if (response.error) { update?.reject(this.responseError(response)); } else { update?.resolve(); }
@@ -40,6 +43,18 @@ export class WorkerClient {
     });
     this.worker.on('error', error => this.fail(error));
     this.worker.on('exit', code => { if (!this.stopped) { this.fail(new Error(this.ui("ui.workerExit", {"0": code}))); } });
+  }
+  prove(uri: string, version: number, options: ProofOptions = {}, signal?: AbortSignal): Promise<ContractProof | undefined> {
+    if (this.failure) { return Promise.reject(this.failure); }
+    if (this.stopped || signal?.aborted) { return Promise.resolve(undefined); }
+    const id = ++this.sequence; const revision = this.contextRevision; const cancellation = new SharedArrayBuffer(4);
+    return new Promise((resolve, reject) => {
+      const cleanup = () => signal?.removeEventListener('abort', abort);
+      const abort = () => { Atomics.store(new Int32Array(cancellation), 0, 1); this.proofs.delete(id); cleanup(); resolve(undefined); };
+      this.proofs.set(id, { resolve: value => { cleanup(); resolve(value && value.version === version && this.versions.get(uri) === version && revision === this.contextRevision && value.contextRevision === revision && value.sessionId === this.sessionId ? value : undefined); }, reject: error => { cleanup(); reject(error); } });
+      signal?.addEventListener('abort', abort, { once: true });
+      this.worker.postMessage({ kind: 'proof', id, uri, version, sessionId: this.sessionId, contextRevision: revision, cancellation, options });
+    });
   }
   query(request: Pick<EditorRequest, 'kind' | 'uri' | 'version' | 'offset' | 'newName'>, signal?: AbortSignal): Promise<EditorResult | undefined> {
     if (this.failure) { return Promise.reject(this.failure); }
@@ -60,16 +75,17 @@ export class WorkerClient {
       catch (error) { this.queries.delete(id); cleanup(); reject(error); }
     });
   }
-  update(files: FileInput[], settings?: Record<string, EditorSettings>, generated?: GeneratedSnapshot): Promise<void> {
+  update(files: FileInput[], settings?: Record<string, EditorSettings>, generated?: GeneratedSnapshot, reset = false): Promise<void> {
     if (this.failure) { throw this.failure; }
     if (this.stopped) { throw new Error(this.ui("ui.stopped")); }
     const changed = settings && this.setContext(settings) ? settings : undefined;
+    if (reset) { this.versions.clear(); }
     this.rememberFiles(files);
     const id = ++this.sequence;
     return new Promise((resolve, reject) => {
       this.updates.set(id, { resolve: () => { if (generated) { this.rememberFiles(generated.files); } resolve(); }, reject });
       try { this.worker.postMessage({ kind: 'update', id, sessionId: this.sessionId,
-        contextRevision: this.contextRevision, files, deleted: [], settings: changed, generated }); }
+        contextRevision: this.contextRevision, files, deleted: [], settings: changed, generated, reset }); }
       catch (error) { this.updates.delete(id); reject(error); }
     });
   }
@@ -115,6 +131,7 @@ export class WorkerClient {
     this.pending.clear();
     for (const query of this.queries.values()) { query.reject(error); } this.queries.clear();
     for (const update of this.updates.values()) { update.reject(error); } this.updates.clear();
+    for (const proof of this.proofs.values()) { proof.reject(error); } this.proofs.clear();
   }
   async dispose(): Promise<void> {
     this.stopped = true;

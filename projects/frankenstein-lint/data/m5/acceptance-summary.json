@@ -1,0 +1,137 @@
+{
+  "formatVersion": 1,
+  "date": "2026-11-13T20:13:04.433Z",
+  "milestone": "M5",
+  "status": "local-accepted",
+  "milestoneComplete": true,
+  "sourceSha256": "2cbef2e61ebdd9cb5b506cd41de1ec334c985bf6fb3f6ae0f9b805e8cd283f8d",
+  "sourceFileCount": 238,
+  "targetVersions": [
+    "1.20.5",
+    "1.20.6",
+    "1.21",
+    "1.21.1",
+    "1.21.2",
+    "1.21.3",
+    "1.21.4",
+    "1.21.5",
+    "1.21.6",
+    "1.21.7",
+    "1.21.8",
+    "1.21.9",
+    "1.21.10",
+    "1.21.11",
+    "26.1",
+    "26.1.1",
+    "26.1.2",
+    "26.2",
+    "26.3"
+  ],
+  "verification": {
+    "core": {
+      "tests": 280,
+      "pass": 280,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "logSha256": "48f1ee1024d512ac2b71055cf43b4c08ebf467dc9d887413c4b1930ab8e5cee6"
+    },
+    "versions": {
+      "tests": 40,
+      "pass": 40,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "logSha256": "c546966d3305fb4868e6d38f95caa5948ee10a69f191130417bb7bf9739b4190"
+    },
+    "host": {
+      "platform": "win32",
+      "vscode": "1.146.0",
+      "isolated": true,
+      "externalLanguageServices": false,
+      "explicitRealBuild": true,
+      "logSha256": "6f7c998de421ebd3c4624d58c3fec27f63bbaea65343ebaf7a82c243abbcbd4f"
+    },
+    "clean": true,
+    "performance": true,
+    "package": true,
+    "rules": 149,
+    "matrixVersions": 19,
+    "officialClassfileVersions": 19
+  },
+  "identities": {
+    "analysis": "owned-flow-1",
+    "parser": "owned-m3-1",
+    "data": "611e09f36f2a3fba06a3c9abcc4030bd8f337e473a8ac0a1a4ff59cc95fce91d",
+    "vsix": "ba56009321d4154b6e6036b60a6f1eae07a496a63353a73f631134cb9eef09dc",
+    "official": "2bfe86290b2707fa79e90b004ce2f9e7beb4afa12026258c46614e36819f9bd5",
+    "effectMatrix": "c2e9f5b5379b254118f1bb046c3b29e57f14667cb98e713628abffdd8ba249e9"
+  },
+  "closedGates": [
+    {
+      "id": "M5-LEVELS",
+      "evidence": [
+        "test/catalog.test.ts",
+        "test/project.test.ts",
+        "test/model.test.ts",
+        "test/integration/host.ts"
+      ],
+      "detail": "149 normative records, thresholds, obligation strength, possible certainty and 0–3 severity; CLI/Worker/host consistency."
+    },
+    {
+      "id": "M5-EFFECTS",
+      "evidence": [
+        "data/m5/effect-matrix.json",
+        "data/m5/official-semantics.json",
+        "test/flow.test.ts"
+      ],
+      "detail": "19 exact command inventories; named state/control/resource effects and explicit unknowns; official classfile evidence."
+    },
+    {
+      "id": "M5-FLOW",
+      "evidence": [
+        "test/flow.test.ts"
+      ],
+      "detail": "Branches, returns, contexts, ordered tags, SCC summaries, recursion, deferred inputs, cache invalidation and budgets."
+    },
+    {
+      "id": "M5-LIFETIMES",
+      "evidence": [
+        "test/flow.test.ts",
+        "test/model.test.ts"
+      ],
+      "detail": "V4/V7, storage parents/children, copy failures, structural aliases, saved identities, nested private/ins restore, result snapshots."
+    },
+    {
+      "id": "M5-TAGS",
+      "evidence": [
+        "test/flow.test.ts"
+      ],
+      "detail": "Owner and intermediate scope, private exclusion, automatic methods, early return, summon/passengers and conservative cleanup."
+    },
+    {
+      "id": "M5-INTEGRATION",
+      "evidence": [
+        "data/m5/tests.json",
+        "data/m5/performance.json",
+        "data/m5/clean-install.json",
+        "data/m5/package-evidence.json",
+        "data/m5/maintenance.json"
+      ],
+      "detail": "Full offline regression, real isolated Windows host, clean offline install, 10k benchmark, data-only maintenance and runtime-only package."
+    }
+  ],
+  "remaining": [],
+  "notRun": [
+    "remote GitHub Actions",
+    "macOS and Linux VS Code hosts",
+    "in-world execution tests"
+  ],
+  "limits": [
+    "Conservative static analysis; no runtime state or termination proof.",
+    "Explicit unknown effect and alias boundaries remain documented; no complete game simulation.",
+    "M6 expression evaluation, proofs and header editing remain future work."
+  ],
+  "publicRelease": false,
+  "dailyEditorInstallation": false
+}

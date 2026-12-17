@@ -65,6 +65,8 @@ test('shared project snapshot, service and real CLI agree; caps fail before retu
     } finally { directService.dispose(); await worker.dispose(); }
     await writeFile(path.join(root, 'second.frank'), 'true');
     await assert.rejects(loadProject(host, [uri], environment, { maxFiles: 1 }), /scan limit/);
+    const constantContract = await checkProject({ root: uri, grammar, bridge: '' }); assert.equal(constantContract.exitCode, 0, 'M6 evaluates constant true without game state');
+    await writeFile(path.join(root, 'second.frank'), 'score(@s demo) > 0');
     const incompleteContract = await checkProject({ root: uri, grammar, bridge: '' }); assert.equal(incompleteContract.exitCode, 2);
     await writeFile(path.join(root, 'second.frank'), '');
     const complete = await checkProject({ root: uri, grammar, bridge: '' }); assert.equal(complete.exitCode, 0);
@@ -79,7 +81,7 @@ test('shared project snapshot, service and real CLI agree; caps fail before retu
   } finally { await rm(root, { recursive: true, force: true }); }
 });
 
-test('all 149 rule records are reproducible and core imports stay within owned boundaries', async () => {
+test('all rule records are reproducible and core imports stay within owned boundaries', async () => {
   execFileSync(process.execPath, [fileURLToPath(new URL('../../scripts/rule-coverage.mjs', import.meta.url)), '--check']);
   const root = fileURLToPath(new URL('../../src/', import.meta.url));
   const pending = ['core', 'rules', 'frank', 'model', 'project', 'service'];
@@ -92,4 +94,61 @@ test('all 149 rule records are reproducible and core imports stay within owned b
       assert(!/(?:from\s*|import\s*\()['"](?:vscode|@spyglassmc|[^'"]*\/adapters\/)/.test(await readFile(path.join(root, name), 'utf8')), name);
     }
   }
+});
+
+test('N38 的信息、警告和 CLI 退出码在直接服务、Worker 与真实 CLI 中一致', async () => {
+  const folder = await mkdtemp(path.join(tmpdir(), 'frank-subclass-cli-'));
+  const uri = pathToFileURL(folder).toString();
+  const worker = new WorkerClient(fileURLToPath(new URL('../worker.cjs', import.meta.url)));
+  try {
+    await mkdir(path.join(folder, 'data/demo/function/material'), { recursive: true });
+    await mkdir(path.join(folder, 'data/demo/function/material.properties'), { recursive: true });
+    await writeFile(path.join(folder, 'frank.project.json'), JSON.stringify({ formatVersion: 1, complete: true,
+      packs: [{ id: 'pack', root: '.', priority: 0, dependencies: [] }] }));
+    await writeFile(path.join(folder, 'frank.txt'), 'version 1.0.0\nimport frankenstein');
+    await writeFile(path.join(folder, 'data/demo/function/material/classify.mcfunction'), 'function demo:material.properties/refresh');
+    await writeFile(path.join(folder, 'data/demo/function/material.properties/refresh.mcfunction'), '');
+    const host = new NodeProjectHost(async () => ({ enabled: true, forceStyle: false, grammar }));
+    const snapshot = await loadProject(host, [uri], { generated: () => false, syntax: file => file, gaps: [] }, { maxFiles: 100 });
+    const service = new LanguageService(ownedBackend);
+    try {
+      for (const level of [0, 1, 2, 3] as const) {
+        const request = { reset: true, files: [...snapshot.files.values()], deleted: [], settings: snapshot.settings, level };
+        const direct = service.request({ ...request, id: level + 1 }).reports;
+        const remote = (await worker.analyze(request)).reports;
+        const cli = spawnSync(process.execPath, [fileURLToPath(new URL('../frank.cjs', import.meta.url)), 'check', folder,
+          '--minecraft-version', '1.21.4', '--level', String(level), '--format', 'json'], { encoding: 'utf8' });
+        assert.equal(cli.status, 0, cli.stderr || cli.stdout);
+        const select = (reports: typeof direct) => reports.flatMap(report => report.findings.filter(finding => finding.code === 'N38'));
+        const expected = JSON.parse(JSON.stringify(select(direct)));
+        assert.equal(expected.length, 1);
+        assert.equal(expected[0].severity, level === 3 ? 'warning' : 'information');
+        assert.deepEqual(JSON.parse(JSON.stringify(select(remote))), expected);
+        assert.deepEqual(select(JSON.parse(cli.stdout).reports), expected);
+      }
+    } finally { service.dispose(); }
+  } finally { await worker.dispose(); await rm(folder, { recursive: true, force: true }); }
+});
+
+test('M5 real CLI matches shared service lifetime certainty, evidence and level overrides', async () => {
+  const root = await mkdtemp(path.join(tmpdir(), 'frank-flow-cli-')); const uri = pathToFileURL(root).toString();
+  const base = path.join(root, 'data/demo/function/foo');
+  try {
+    await mkdir(base, { recursive: true });
+    await writeFile(path.join(root, 'frank.txt'), 'version 1.0.0\nimport frankenstein\nlevel 3');
+    await writeFile(path.join(base, 'a.mcfunction'), 'scoreboard players set #a demo 1\nexecute if entity @s run function demo:foo/b\nscoreboard players get #a demo');
+    await writeFile(path.join(base, 'b.mcfunction'), '');
+    for (const level of [0, 1, 2, 3] as const) {
+      const direct = await checkProject({ root: uri, grammar, bridge: '', level });
+      const cli = spawnSync(process.execPath, [fileURLToPath(new URL('../frank.cjs', import.meta.url)), 'check', root,
+        '--minecraft-version', '1.21.4', '--level', String(level), '--format', 'json'], { encoding: 'utf8' });
+      assert(cli.status !== null, cli.stderr);
+      const remote = JSON.parse(cli.stdout);
+      const select = (reports: typeof direct.reports) => reports.flatMap(report => report.findings.filter(finding => finding.code === 'V7'));
+      assert.deepEqual(select(remote.reports), JSON.parse(JSON.stringify(select(direct.reports))));
+      assert.equal(select(remote.reports)[0]?.severity, level === 0 ? 'information' : 'warning');
+      assert.equal(select(remote.reports)[0]?.certainty, 'possible');
+      assert(select(remote.reports)[0]?.related?.length);
+    }
+  } finally { await rm(root, { recursive: true, force: true }); }
 });

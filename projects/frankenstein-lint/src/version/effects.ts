@@ -7,6 +7,7 @@ const validate = new Ajv2020({ strict: true }).compile<EffectDescription>({
     rules: { type: 'array', maxItems: 10000, items: { type: 'object', additionalProperties: false, required: ['path','kind'], properties: {
       path: { type: 'string', minLength: 1, maxLength: 2048 }, kind: { enum: ['call','score','storage','objective','tag','namedResource','return','reference'] },
       name: { type: 'string' }, value: { type: 'string' }, nbtPath: { type: 'string' }, resourceType: { type: 'string' }, read: { type: 'boolean' }, write: { type: 'boolean' }, readUnlessSet: { type: 'boolean' }, deferred: { type: 'boolean' },
+      writeMode: { enum: ['set', 'modify', 'remove'] }, terminal: { type: 'string', minLength: 1, maxLength: 2048 },
     } } },
   },
 });

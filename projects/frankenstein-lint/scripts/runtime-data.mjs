@@ -1,9 +1,21 @@
 import { readFile, writeFile, mkdir, mkdtemp, rename, rm } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
+import { setTimeout as delay } from 'node:timers/promises';
+
+async function publishDirectory(stage, destination) {
+  for (let attempt = 0; ; attempt++) {
+    try { await rename(stage, destination); return; }
+    catch (error) {
+      if (process.platform !== 'win32' || !['EPERM', 'EACCES', 'EBUSY'].includes(error.code) || attempt >= 5) { throw error; }
+      await delay(50 * 2 ** attempt);
+    }
+  }
+}
 
 /** Package only reachable candidate content; retain historical recipes and evidence in the source store. */
 export async function prepareRuntimeData(root) {
+  root = path.resolve(root);
   const source = path.join(root, 'data/version-data/m3-builtin');
   const local = path.join(root, '.local'); await mkdir(local, { recursive: true });
   const stage = await mkdtemp(path.join(local, 'runtime-stage-'));
@@ -25,6 +37,9 @@ export async function prepareRuntimeData(root) {
     }
     const destination = path.join(root, 'dist/version-data');
     if (path.dirname(destination) !== path.join(root, 'dist')) { throw Error('运行时目录不在dist内。'); }
-    await rm(destination, { recursive: true, force: true }); await rename(stage, destination);
-  } finally { await rm(stage, { recursive: true, force: true }); }
+    await rm(destination, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); await publishDirectory(stage, destination);
+  } finally {
+    if (path.dirname(stage) !== local || !path.basename(stage).startsWith('runtime-stage-')) { throw Error('运行时暂存目录越界。'); }
+    await rm(stage, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+  }
 }

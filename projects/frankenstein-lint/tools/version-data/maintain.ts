@@ -87,6 +87,17 @@ export async function dataCommand(args: string[]): Promise<unknown> {
       await writeFile(path.join(directory, 'build-summary.json'), JSON.stringify({ index, versions: built.map(b => ({ id: b.manifest.game.id, identity: b.identity, objects: Object.keys(b.manifest.content).length, gaps: b.manifest.gaps })) }, null, 2));
       return index;
     }
+    case 'validate': {
+      if (rest.length > 1 || rest.length && values.version?.length) { throw Error('Usage: data validate [version] [--data-dir directory]'); }
+      const store = new VersionStore(directory); const index = await store.index();
+      const versions = rest.length ? rest : values.version ?? Object.keys(index.versions).sort();
+      const validated = [];
+      for (const version of versions) {
+        const bundle = await store.load(version);
+        validated.push({ version, identity: bundle.identity, formatReadable: bundle.formatReadable, semanticsComplete: bundle.semanticsComplete, gaps: bundle.manifest.gaps });
+      }
+      return { status: 'validated', channel: index.channel, versions: validated };
+    }
     case 'inspect': {
       if (rest.length !== 1) { throw Error('用法：data inspect <version>'); }
       const loaded = await new VersionStore(directory).load(rest[0]!);
@@ -117,6 +128,6 @@ export async function dataCommand(args: string[]): Promise<unknown> {
       const base = await new VersionStore(directory).load(values.version[0]!);
       return { imported: await importEnvironment(path.resolve(rest[0]!), path.resolve(values.output), base) };
     }
-    default: throw Error('用法：frank data lock|build|build-editor|build-resources|probe-resources|inspect|diff|pack|import|import-environment|release-plan。');
+    default: throw Error('用法：frank data lock|build|build-editor|build-resources|probe-resources|validate|inspect|diff|pack|import|import-environment|release-plan。');
   }
 }

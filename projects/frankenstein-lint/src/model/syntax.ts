@@ -1,7 +1,8 @@
 import type { SourceRange } from './source.js';
 
 export type ParseStatus = 'valid' | 'incomplete' | 'invalid' | 'dynamic' | 'unsupported' | 'limited';
-export type TokenKind = 'keyword' | 'number' | 'string' | 'operator' | 'variable' | 'type' | 'property' | 'comment' | 'macro';
+export type TokenKind = 'keyword' | 'number' | 'string' | 'operator' | 'variable' | 'type' | 'property' | 'comment' | 'macro'
+  | 'docTag' | 'docType' | 'docCall' | 'docName' | 'docResource' | 'docKeyword';
 export interface SyntaxToken { range: SourceRange; kind: TokenKind }
 export interface SyntaxNode {
   kind: 'literal' | 'argument' | 'missing' | 'error' | 'macro' | 'compound' | 'list' | 'property' | 'value';

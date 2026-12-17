@@ -4,10 +4,11 @@ import { Controller } from './editor/controller.js';
 import { CodeActions, docEdit, HoverProvider } from './editor/providers.js';
 import type { CheckLevel } from './core/model.js';
 import { commandCheckLevel } from './core/checkOptions.js';
-import { CommandCompletionProvider, CommandSemanticProvider, CommandHoverProvider, semanticLegend } from './editor/commandProviders.js';
+import { CommandCompletionProvider, CommandSemanticProvider, CommandHoverProvider, CommandSignatureProvider, semanticLegend } from './editor/commandProviders.js';
 import targets from '../data/version-data/targets.json' with { type: 'json' };
 import { ResourceDefinitionProvider, ResourceReferenceProvider, ResourceRenameProvider } from './editor/resourceProviders.js';
 import { PythonCommandDecorations } from './editor/pythonCommands.js';
+import { FixPreview } from './editor/fixPreview.js';
 
 let controller: Controller | undefined;
 export async function activate(context: vscode.ExtensionContext): Promise<void> {
@@ -24,13 +25,20 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     { scheme: 'file', language: 'frank' }, { scheme: 'file', pattern: '**/frank.txt' },
   ];
   // VS Code API 的正确名称是 createDiagnosticCollection，诊断由 Controller 持有。
-  const commands: vscode.DocumentSelector = [{ scheme: 'file', language: 'frank-mcfunction' }, { scheme: 'file', language: 'frank-bolt' }, { scheme: 'file', language: 'bolt' }, { scheme: 'frank-generated', pattern: '**/*.mcfunction' }];
+  const commands: vscode.DocumentSelector = [{ scheme: 'file', language: 'frank-mcfunction' }, { scheme: 'file', language: 'mcfunction' }, { scheme: 'file', language: 'frank' }, { scheme: 'file', language: 'frank-bolt' }, { scheme: 'file', language: 'bolt' }, { scheme: 'frank-generated', pattern: '**/*.mcfunction' }];
   const python: vscode.DocumentSelector = [{ scheme: 'file', language: 'python' }];
   const data: vscode.DocumentSelector = [{ scheme: 'file', pattern: '**/data/**/*.json' }, { scheme: 'file', pattern: '**/pack.mcmeta' }];
   const semantics = new CommandSemanticProvider(service);
+  const previews = new FixPreview(service);
   context.subscriptions.push(
+    previews,
+    vscode.commands.registerCommand('frankenstein.openUsageGuide', () => vscode.commands.executeCommand('markdown.showPreview', vscode.Uri.file(context.asAbsolutePath('docs/m7-usage.md')))),
+    vscode.commands.registerCommand('frankenstein.showCapabilities', () => service.showCapabilities()),
+    vscode.commands.registerCommand('frankenstein.selectBeetEnvironment', () => service.selectBeetEnvironment()),
+    vscode.commands.registerCommand('frankenstein.previewFix', (uri: string, version: number, index: number) => previews.show(uri, version, index)),
     new PythonCommandDecorations(service),
     service.onDidChangeEditorContext(() => semantics.refresh()),
+    vscode.commands.registerCommand('frankenstein.proveFunction', () => service.proveFunction()),
     vscode.commands.registerCommand('frankenstein.viewGeneratedResource', () => service.viewGeneratedResource()),
     vscode.commands.registerCommand('frankenstein.useBoltMode', async () => {
       const document = vscode.window.activeTextEditor?.document;
@@ -63,6 +71,8 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     vscode.languages.registerHoverProvider(data, new CommandHoverProvider(service)),
     vscode.languages.registerCompletionItemProvider(commands, new CommandCompletionProvider(service), ' ', ':', '[', '=', ',', '.'),
     vscode.languages.registerCompletionItemProvider(python, new CommandCompletionProvider(service), ' ', ':', '[', '=', ',', '.'),
+    vscode.languages.registerSignatureHelpProvider(commands, new CommandSignatureProvider(service), ' ', ',', '('),
+    vscode.languages.registerSignatureHelpProvider(python, new CommandSignatureProvider(service), ' ', ','),
     vscode.languages.registerHoverProvider(python, new CommandHoverProvider(service)),
     vscode.languages.registerDocumentSemanticTokensProvider(commands, semantics, semanticLegend),
     vscode.languages.registerHoverProvider(commands, new CommandHoverProvider(service)),

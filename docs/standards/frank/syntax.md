@@ -8,7 +8,7 @@
 
 | 使用场景 | 指令或调用名称 |
 | --- | --- |
-| `frank.txt`：基础配置 | [version](#version)、[level](#level)、[import](#import) |
+| `frank.txt`：基础配置 | [version](#version)、[level](#level)、[import](#import)、[ignore](#ignore) |
 | `frank.txt`：接口识别 | [api use](#api-use)、[资源接口声明](#资源接口声明) |
 | `frank.txt`：世界资源登记 | [uuid_prefix](#uuid_prefix)、[trigger](#trigger)、[world_entity](#world_entity)、[forceload](#forceload) |
 | `frank.txt`：项目特殊数据 | [const](#const)、[special](#special)、[extern](#extern)、[temp_tag](#temp_tag) |
@@ -55,7 +55,7 @@ import <内置配置名>
 import <配置文件路径模式>
 ```
 
-导入另一份完整配置。当前内置配置名为 `frankenstein`（启用项目规范与 `tag` 封装接口方案）。自定义配置文件使用 `.txt` 后缀，支持通配符与逐段 `re(...)` 匹配（见下文[路径模式](#路径模式)）：
+导入另一份完整配置。当前内置配置名为 `frankenstein`（启用项目规范、`tag` 封装接口方案，并静默忽略点目录）。自定义配置文件使用 `.txt` 后缀，支持通配符与逐段 `re(...)` 匹配（见下文[路径模式](#路径模式)）：
 
 ```text
 import frankenstein
@@ -66,6 +66,21 @@ import whatever/re(^group_.*$)/re(^.*\.txt$)
 ```
 
 路径相对于当前指令所在文件计算。当前文件自身的设置优先于导入的默认设置；多份导入文件的同项设置以后出现的为准；接口识别规则合并生效。
+
+当前检查工具遇到循环导入时，会在形成循环的那一行报告 `CFG` 并跳过这次导入。多条路径导入同一文件时，设置仍按导入顺序合并，同一文件同一行的接口声明只保留一份。
+
+### ignore
+
+```text
+ignore <相对 glob>
+ignore none
+```
+
+控制普通项目扫描的忽略范围。`import frankenstein` 默认提供 `**/.*/**`：静默忽略任意层级的点目录，保留单个点文件。本地第一条有效 `ignore` 替换导入模式，后续各条累加；`ignore none` 清空模式。
+
+模式相对于使用配置的 `frank.txt` 所在目录，使用 `/` 分隔，不能为绝对路径或包含 `..`。目录末尾 `/` 等价于 `/**`。`*` 匹配单层，`**` 匹配任意层；不支持 `re(...)` 和 `!` 反选。例如 `ignore generated/**` 忽略本包根目录的 `generated`，`ignore **/generated/**` 忽略任意层级的同名目录。
+
+如需在添加模式时保留点目录默认规则，须同时写出 `ignore **/.*/**`。作用域、导入配置文件的例外及工具额外排除项见[忽略项目文件](config/README.md#忽略项目文件)。
 
 ### api use
 

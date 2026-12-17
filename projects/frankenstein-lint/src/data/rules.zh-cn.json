@@ -255,7 +255,7 @@
     "level": null,
     "required": false,
     "obligation": "应该",
-    "description": "由游戏机制、函数标签或手动入口调用的自动方法写成 `__<name>__`。",
+    "description": "可以由子类覆盖，或由游戏自动执行的方法称为魔法方法，写作 `__<name>__`。",
     "document": "reference/rules.md"
   },
   "N13": {
@@ -269,7 +269,7 @@
     "level": null,
     "required": true,
     "obligation": "必须",
-    "description": "私有方法以 `__` 开头，自动方法另按自身规则识别；单个 `_` 不表示私有。",
+    "description": "私有方法以 `__` 开头，魔法方法另按自身规则识别；单个 `_` 不表示私有。",
     "document": "reference/rules.md"
   },
   "N15": {
@@ -297,7 +297,7 @@
     "level": 1,
     "required": true,
     "obligation": "不得",
-    "description": "往其他包的封装接口标签中添加函数；只有 `#<module>:<class>/__<name>__` 形式的事件或钩子标签允许外部登记。",
+    "description": "向其他包的封装接口标签添加函数。事件标签 `#<module>:__<name>__` 和 `#<module>:<class>/__<name>__` 允许其他包登记回调。",
     "document": "reference/rules.md"
   },
   "N19": {
@@ -325,21 +325,21 @@
     "level": 2,
     "required": false,
     "obligation": "应该",
-    "description": "资源触发的函数沿用资源的字段名和事件名，以 `__<name>__` 标记；已有双下划线时不重复添加。触发多个函数时，把它们放在对应自动方法的目录中。",
+    "description": "资源触发的函数沿用资源的字段名和事件名，以 `__<name>__` 标记；已有双下划线时不重复添加。触发多个函数时，把它们放在对应魔法方法的目录中。",
     "document": "reference/rules.md"
   },
   "N23": {
     "level": null,
     "required": true,
     "obligation": "必须",
-    "description": "`__new__`、`__del__`、`__del_all__`、`__set__`、`__clear__` 只用于惯例规定的用途：创建实例、删除 `@s` 实例、删除全部实例、让 `@s` 成为实例、让 `@s` 不再是实例。",
+    "description": "`__new__`、`__del__`、`__del_all__`、`__set__`、`__clear__` 分别只用于创建实例、删除当前实例、删除全部实例、赋予和清除当前执行者的实例身份。",
     "document": "reference/rules.md"
   },
   "N24": {
     "level": 2,
     "required": true,
     "obligation": "不得",
-    "description": "出现没有所属入口的中间过程。按命名空间 ID 查找入口，入口可以来自任意资源类型；资源触发的自动方法按 N22 对应入口。",
+    "description": "出现没有所属入口的中间过程。按命名空间 ID 查找入口，入口可以来自任意资源类型；资源触发的魔法方法按 N22 对应入口。",
     "document": "reference/rules.md"
   },
   "N25": {
@@ -360,7 +360,7 @@
     "level": 3,
     "required": false,
     "obligation": "应该",
-    "description": "向 tick 或初始化标签登记入口时，只登记根目录的 `<module>:__tick__` 或 `<module>:__load__`，再由它调用各类的自动方法。初始化方式按 C10 选择。",
+    "description": "向 tick 或初始化标签登记入口时，只登记根目录的 `<module>:__tick__` 或 `<module>:__load__`，再由它调用各类的魔法方法。初始化方式按 C10 选择。",
     "document": "reference/rules.md"
   },
   "N28": {
@@ -395,21 +395,21 @@
     "level": null,
     "required": true,
     "obligation": "必须",
-    "description": "函数标签形式的封装接口按去掉 `#` 后的同名公开方法判断调用范围；这个公开方法可以不存在。",
+    "description": "判断封装接口能调用哪些资源时，函数标签按去掉 `#` 后的同名公开方法处理。这个方法可以不存在。跨包使用哪一个入口由 C5、C7 决定。",
     "document": "reference/rules.md"
   },
   "N33": {
     "level": null,
     "required": true,
     "obligation": "必须",
-    "description": "自动方法兼作私有入口时，在类文档中说明；同类方法调用后按私有方法规则保留临时值。未说明时，调用后临时值失效。",
+    "description": "魔法方法兼作私有入口时，在类文档中说明；同类方法调用后按私有方法规则保留临时值。未说明时，调用后临时值失效。",
     "document": "reference/rules.md"
   },
   "N34": {
     "level": null,
     "required": true,
     "obligation": "必须",
-    "description": "由根目录的 tick 或 load 方法分发的对应自动方法，名称也带前后双下划线。",
+    "description": "根目录的 `__load__` 和 `__tick__` 调用的各类初始化、周期更新入口，名称前后也要加双下划线。",
     "document": "reference/rules.md"
   },
   "N35": {
@@ -431,6 +431,25 @@
     "required": false,
     "obligation": "应该",
     "description": "临时实体 tag 一般命名为 `<module>.init`。",
+    "document": "reference/rules.md"
+  },
+  "N38": {
+    "level": 1,
+    "severityByLevel": {
+      "1": "information",
+      "2": "information",
+      "3": "warning"
+    },
+    "required": false,
+    "obligation": "应该",
+    "description": "没有被多个类引用的子类，优先放入调用方方法的中间过程（仅被同一类的多个方法引用时，优先提取为该类的私有方法），以减少类数量、在可维护性与解耦之间保持平衡。",
+    "document": "reference/rules.md"
+  },
+  "N39": {
+    "level": null,
+    "required": false,
+    "obligation": "应该",
+    "description": "子类覆盖魔法方法时，父类先执行共用的命令，再调用匹配的子类同名方法并直接返回。没有匹配的实现时，执行父类的默认操作。共用命令和默认操作都可以省略。",
     "document": "reference/rules.md"
   },
   "S1": {
@@ -745,7 +764,7 @@
     "level": null,
     "required": true,
     "obligation": "必须",
-    "description": "临时实体 tag 不得跨方法使用，须在本次方法结束前，由添加它的方法或其中间过程移除；附魔、进度按同一资源对应的自动方法及其中间过程判断归属。",
+    "description": "临时实体 tag 不得跨方法使用，须在本次方法结束前，由添加它的方法或其中间过程移除；附魔、进度按同一资源对应的魔法方法及其中间过程判断归属。",
     "document": "reference/rules.md"
   },
   "D1": {

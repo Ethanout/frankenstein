@@ -58,6 +58,8 @@ role.knight          骑士类型（继承）
 role.knight_count    骑士数量（role 的属性）
 ```
 
+拆分子类时，应控制类数量：没有被多个类引用的子类，优先收归为调用方方法的中间过程（或调用方类的私有方法），详见[函数 · 避免子类膨胀](../backend/hard/functions.md#避免子类膨胀)。
+
 ## 数据由字段的方法管理
 
 一个字段的数据应当由该字段自己的方法负责维护。其他字段需要使用这些数据时，应按照接口说明准备好输入、调用该字段的方法，再读取返回结果：
@@ -115,4 +117,4 @@ storage other:data cache.demo.player.level  其他包的 storage（在已有路�
 
 ---
 
-严格条文：[S2、S3、S5、S6、S10、N4](../reference/rules.md)
+严格条文：[S2、S3、S5、S6、S10、N4、N38](../reference/rules.md)

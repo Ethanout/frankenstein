@@ -24,7 +24,7 @@
 /execute at @s run function demo:role.wizard/shoot
 ```
 
-子弹是带粒子效果的 marker，每 tick 前进半格。40 tick（正常速度下为 2 秒）后，它生成爆炸粒子、播放音效，对三格内的实体造成 6 点魔法伤害，再删除自己。子弹不检测碰撞，这次爆炸不破坏方块。
+子弹是沿视线飞行的 marker，每 tick 前进半格。第 40 tick（正常速度下约 2 秒）在当前位置爆炸，播放粒子和音效后消失。爆炸对三格内的实体造成 6 点魔法伤害，跳过 marker 和带 `smithed.strict` 的实体。子弹不检测碰撞，爆炸不破坏方块。
 
 清除当前角色：
 
@@ -63,7 +63,6 @@ data/demo/function/
     ├── __new__.mcfunction
     ├── __new__/
     │   └── init.mcfunction
-    ├── __tick__.mcfunction
     ├── __etick__.mcfunction
     ├── explode.mcfunction
     └── __del__.mcfunction
@@ -79,9 +78,13 @@ execute as @a[tag=demo.role] at @s run function demo:role/__etick__
 
 骑士用 `__20tick0__` 演示周期命名，由 `role/__etick__` 判断周期后调用，给予一秒速度 I。狂战士则在 `__etick__` 内判断周期，再调用中间过程 `__etick__/give_effect`，给予一秒力量 I 和抗性提升 I。
 
-实际开发更推荐将同一类的周期逻辑集中在 `__tick__` 或 `__etick__` 中，便于以后增加其他周期的逻辑，见[自动方法](../../general/auto-methods.md#tick-变体)。法师没有逐 tick 行为，因此省略 tick 方法。
+实际开发更推荐将同一类的周期逻辑集中在 `__tick__` 或 `__etick__` 中，便于以后增加其他周期的逻辑，见[魔法方法](../../general/magic-methods.md#tick-变体)。法师没有逐 tick 行为，因此省略 tick 方法。
 
-子弹由 `role/__tick__` 另行调用 `role.wizard.bullet/__tick__`，再逐个 marker 运行 `__etick__`。
+`role/__tick__` 还会为每颗子弹直接调用 `role.wizard.bullet/__etick__`。
+
+```mcfunction
+execute as @e[type=minecraft:marker,tag=demo.role.wizard.bullet] at @s run function demo:role.wizard.bullet/__etick__
+```
 
 ## 数据
 
@@ -94,7 +97,7 @@ execute as @a[tag=demo.role] at @s run function demo:role/__etick__
 | 假玩家 `time demo`、`20time demo` | 当前 tick 的游戏时间和除以 20 的余数 |
 | 假玩家 `20 demo` | 常量 |
 
-marker 同时添加 `demo`、`demo.role`、`demo.role.wizard`、`demo.role.wizard.bullet`，以及 `smithed.entity`、`smithed.strict`。这些 tag 在创建时分别添加。
+子弹[初始化](data/demo/function/role.wizard.bullet/__new__/init.mcfunction)时逐个添加 `demo`、`demo.role`、`demo.role.wizard`、`demo.role.wizard.bullet`、`smithed.entity` 和 `smithed.strict`。因此 `@e[tag=demo.role.wizard]` 也会选中子弹。只选法师玩家时用 `@a[tag=demo.role.wizard]`。
 
 `__new__` 中还给出了用临时 tag 选择新实体的写法，对应的 `init` 中附有移除临时 tag 的命令。
 

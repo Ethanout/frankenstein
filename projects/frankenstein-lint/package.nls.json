@@ -1,4 +1,9 @@
 {
+  "command.openUsageGuide": "Frankenstein: Open local usage guide",
+  "command.showCapabilities": "Frankenstein: Show static analysis capabilities",
+  "command.selectBeetEnvironment": "Frankenstein: Select Beet Python interpreter",
+  "command.proveFunction": "Frankenstein: Prove Function Contracts",
+  "configuration.proofTimeoutMs": "Wall-clock limit for explicitly requested contract proofs, including solver initialization, in milliseconds.",
   "command.viewGeneratedResource": "Frankenstein: View generated resource (read-only)",
   "extension.description": "Frankenstein standards and frank documentation support for Minecraft data packs.",
   "command.useMcfunctionMode": "Frankenstein: Switch to MCFunction (frank)",

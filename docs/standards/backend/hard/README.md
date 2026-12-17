@@ -25,10 +25,10 @@ predicate demo:player/check/is_ready  属于 check 的中间过程（谓词）
 
 | 页面 | 内容 |
 | --- | --- |
-| [函数](functions.md) | 类、公开/私有方法、中间过程、自动方法、普通接口与封装接口 |
+| [函数](functions.md) | 类、公开/私有方法、中间过程、魔法方法、普通接口与封装接口 |
 | [返回值、宏与回调](contracts.md) | 函数返回值（`return`）、宏参数（`macro`）、执行上下文（`context`）与回调变量 |
 | [资源标签](resource-tags.md) | 物品标签、方块标签、实体类型标签、谓词标签等非函数标签 |
-| [带回调的资源](callbacks.md) | 进度（Advancement）与附魔（Enchantment）及其触发的自动方法 |
+| [带回调的资源](callbacks.md) | 进度（Advancement）与附魔（Enchantment）及其触发的魔法方法 |
 | [其他数据包资源](resources.md) | 谓词、物品修饰器、战利品表、数值提供器、结构模板、配方、维度与世界生成 |
 
 ---

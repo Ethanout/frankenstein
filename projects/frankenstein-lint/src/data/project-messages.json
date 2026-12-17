@@ -74,8 +74,8 @@
     "zh-cn": "无法加载精确版本 Minecraft {version} 的 VersionBundle：{detail}。相关检查未执行。"
   },
   "project.limit": {
-    "en": "The project exceeds the scan limit of {limit} files. Adjust exclude or maxFiles; no partial index was published.",
-    "zh-cn": "项目超过 {limit} 个文件的扫描上限。请调整 exclude 或 maxFiles；未发布部分索引。"
+    "en": "The project exceeds the scan limit of {limit} files. Adjust frank.txt ignore, exclude or maxFiles; no partial index was published.",
+    "zh-cn": "项目超过 {limit} 个文件的扫描上限。请调整 frank.txt 的 ignore、exclude 或 maxFiles；未发布部分索引。"
   },
   "project.overlayLimit": {
     "en": "In-memory documents exceed the scan limit of {limit} files.",

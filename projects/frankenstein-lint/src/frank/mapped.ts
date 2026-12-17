@@ -1,15 +1,12 @@
 import type { Finding, HoverInfo, Span } from '../core/model.js';
-import { LineIndex, mapLines, type SourceMap, type SourceRange } from '../model/source.js';
+import { LineIndex, type SourceMap, type SourceRange } from '../model/source.js';
 import type { ParserBackend } from '../model/backend.js';
 import { parseFrank, type FrankLine, type FrankResult } from './parser.js';
+import type { EvaluationContext } from './evaluate.js';
 
 /** Parse extracted text in local coordinates; source maps alone restore source positions. */
-export function parseMappedFrank(source: string[], lines: FrankLine[], explicit: boolean, backend: ParserBackend): FrankResult {
-  const document = { uri: 'frank:document', text: source.join('\n'), version: 0, language: 'frank' };
-  const extracted = mapLines(document, lines);
-  const result = parseFrank(extracted.text.split('\n').map((text, line) => ({ text, line, column: 0 })), explicit, backend);
-  const mappedCoverage = mapResult({ findings: [], hovers: result.coverage.map(c => ({ ...c, text: c.reason })) }, extracted.text, document.text, extracted.map).hovers;
-  return { ...result, coverage: result.coverage.map((c, i) => ({ ...c, ...mappedCoverage[i] })), ...mapResult(result, extracted.text, document.text, extracted.map) };
+export function parseMappedFrank(_source: string[], lines: FrankLine[], explicit: boolean, backend: ParserBackend, context: EvaluationContext = {}): FrankResult {
+  return parseFrank(lines, explicit, backend, context);
 }
 
 export function mapResult(result: { findings: Finding[]; hovers: HoverInfo[] }, generated: string, source: string, map: SourceMap): { findings: Finding[]; hovers: HoverInfo[] } {

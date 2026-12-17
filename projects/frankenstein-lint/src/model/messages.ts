@@ -11,6 +11,8 @@ import schemaMessages from '../data/schema-messages.json' with { type: 'json' };
 import projectMessages from '../data/project-messages.json' with { type: 'json' };
 import nbtMessages from '../data/nbt-messages.json' with { type: 'json' };
 import dialectMessages from '../data/dialect-messages.json' with { type: 'json' };
+import flowMessages from '../data/flow-messages.json' with { type: 'json' };
+import expressionMessages from '../data/expression-messages.json' with { type: 'json' };
 export type Locale = 'zh-cn' | 'en';
 export interface MessageDescriptor { key: string; args: Record<string, string | number | boolean | MessageDescriptor> }
 
@@ -29,6 +31,8 @@ const definitions = {
   ...projectMessages,
   ...nbtMessages,
   ...dialectMessages,
+  ...flowMessages,
+  ...expressionMessages,
   'dialect.syntax': { en: 'Dialect syntax: {detail}', 'zh-cn': '方言语法：{detail}' },
   'ui.generatedResources': { en: 'Frank: view generated resources (read-only)', 'zh-cn': 'Frank：查看生成资源（只读）' },
   'dialect.unchecked': { en: 'Static analysis boundary: {detail}', 'zh-cn': '静态检查边界：{detail}' },

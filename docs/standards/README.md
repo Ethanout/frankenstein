@@ -46,7 +46,7 @@ general/
   file-organization.md         文件组织
   collaboration.md             协作：接口、版本与卸载
   runtime.md                   世界资源、初始化与事件
-  auto-methods.md              自动方法一览
+  magic-methods.md             魔法方法、子类覆盖与游戏触发
   world-entities.md            共用工作实体
 frontend/
   README.md                    前台数据总览
@@ -59,7 +59,7 @@ backend/
   README.md                    后台总览
   hard/
     README.md                  统一资源规则与目录索引
-    functions.md               函数（类、方法、中间过程、自动方法、接口）
+    functions.md               函数（类、方法、中间过程、魔法方法、接口）
     contracts.md               返回值、宏与回调
     resource-tags.md           资源标签
     callbacks.md               带回调的资源（进度与附魔）
@@ -91,7 +91,8 @@ reference/
 
 ## 适用版本与检查工具
 
-- **Minecraft 版本**：通用协作规范适用于 1.15 及以上版本。文档中的资源目录名采用 1.21+ 的单数形式（如 `function/`），物品组件路径采用 1.21.5 格式，函数宏与 `return` 相关约定需要 1.20.2+。
+- 通用协作规范适用于 Minecraft Java 版 1.15 及以上版本。函数宏从 [1.20.2](https://www.minecraft.net/en-us/article/minecraft-java-edition-1-20-2) 起可用。示例中的 `return fail`、`return run` 和 `execute if function` 需要 [1.20.3](https://www.minecraft.net/en-us/article/minecraft-java-edition-1-20-3) 或更高版本。
+- 资源目录使用 1.21 起的单数形式（如 `function/`），物品组件路径采用 1.21.5 的写法。[Classwar](quickstart/classwar/README.md) 使用 26.3。
 - **条文与工具**：[规则全文](reference/rules.md)保留了所有条款的编号、要求强度和检查等级，作为人工核对与工具检查的基准。当前 Lint 工具的实现范围见 [frank.txt 配置 · 当前工具](frank/config/README.md#当前工具)。
 
 ## 历史存档

@@ -1,12 +1,15 @@
 import { type Finding, type HoverInfo, type Identity, span } from '../core/model.js';
-import { type FrankLine } from './parser.js';
+import { type FrankLine, type FrankResult, type ExpressionReport } from './parser.js';
+import { extractHeader, headerExpressionLines, documentTags, type DocSection } from './header.js';
+import type { CommandGrammar } from '../model/commands.js';
 import { parseMappedFrank, mapResult } from './mapped.js';
-import { mapLines } from '../model/source.js';
+import { mapLines, LineIndex, type SourceRange } from '../model/source.js';
+import { usageFragments } from './usage.js';
 import type { ParserBackend } from '../model/backend.js';
 import { msg, type MessageDescriptor } from '../model/messages.js';
 import { messageFields, messageText, hoverFields } from '../model/text.js';
 
-export interface DocSection { tag: string; line: number; content: FrankLine[] }
+export type { DocSection } from './header.js';
 export interface FunctionDoc {
   present: boolean;
   end: number;
@@ -14,12 +17,13 @@ export interface FunctionDoc {
   findings: Finding[];
   hovers: HoverInfo[];
   deprecated: boolean;
+  frank?: FrankResult;
   coverage: NonNullable<import('../core/model.js').FileReport['coverage']>;
 }
-export function functionDoc(lines: string[], resource: Identity | undefined, explicit: boolean, backend: ParserBackend): FunctionDoc {
+export function functionDoc(lines: string[], resource: Identity | undefined, explicit: boolean, backend: ParserBackend, grammar?: CommandGrammar): FunctionDoc {
   const result: FunctionDoc = { present: false, end: 0, sections: [], findings: [], hovers: [], deprecated: false, coverage: [] };
-  const first = lines.findIndex(x => x.trim().length > 0);
-  if (first < 0 || !lines[first]!.startsWith('#>')) { return result; }
+  const extracted = extractHeader(lines); if (!extracted) { return result; }
+  const { first, end: i, sections } = extracted;
   result.present = true;
   const header = lines[first]!;
   if (!header.startsWith('#> ')) {
@@ -31,22 +35,8 @@ export function functionDoc(lines: string[], resource: Identity | undefined, exp
     result.findings.push({ ...span(first, 2, header.length), code: 'DOC_PATH', severity: 'warning', ...messageFields(msg("doc.path", {"0": resource.id})),
       fix: { title: messageText(msg("doc.fixPath")), titleData: msg("doc.fixPath"), span: span(first, 2, header.length), text: ` ${resource.id}` } });
   }
-  let section: DocSection = { tag: 'description', line: first, content: [] };
-  result.sections.push(section);
-  let i = first + 1;
-  for (; i < lines.length && lines[i]!.startsWith('#'); i++) {
-    const raw = lines[i]!;
-    const tag = /^#\s*@([a-zA-Z_][\w-]*)(.*)$/.exec(raw);
-    if (tag) {
-      section = { tag: tag[1]!, line: i, content: [] };
-      result.sections.push(section);
-      if (tag[2]!.trim()) { section.content.push({ text: tag[2]!.trim(), line: i, column: raw.indexOf(tag[2]!.trim(), raw.indexOf(tag[1]!) + tag[1]!.length) }); }
-      result.hovers.push({ ...span(i, 0, raw.length), ...hoverFields(msg('doc.tagHover', { tag: section.tag, description: tagDescription(section.tag) })) });
-    } else {
-      const column = /^#\s*/.exec(raw)![0].length;
-      section.content.push({ text: raw.slice(column), line: i, column });
-    }
-  }
+  result.sections = sections;
+  for (const section of sections.filter(item => item.tag !== 'description')) { result.hovers.push({ ...span(section.line, 0, lines[section.line]!.length), ...hoverFields(msg('doc.tagHover', { tag: section.tag, description: tagDescription(section.tag) })) }); }
   result.end = i;
   for (const item of result.sections) {
     if (item.tag !== 'description' && !item.content.some(x => x.text.trim())) {
@@ -59,21 +49,28 @@ export function functionDoc(lines: string[], resource: Identity | undefined, exp
     result.findings.push({ ...span(i, 0, lines[i]!.length), code: 'D3', severity: 'error', ...messageFields(msg("doc.blank")),
       fix: { title: messageText(msg("doc.fixBlank")), titleData: msg("doc.fixBlank"), span: { line: i, start: 0, endLine: afterGap, end: 0 }, text: Array(afterGap - i).fill('#').join('\n') + '\n' } });
   }
-  const expressions: FrankLine[] = [];
+  const expressions = headerExpressionLines(result.sections);
+  const source = lines.join('\n'); const index = new LineIndex(source);
+  const sourceSpan = (range: SourceRange) => { const start = index.position(range.start); const end = index.position(range.end); return { line: start.line, start: start.character, endLine: end.line === start.line ? undefined : end.line, end: end.character }; };
   for (const item of result.sections) {
-    if (['input', 'output', 'side_effect', 'limitation', 'context'].includes(item.tag)) {
-      expressions.push({ text: '', line: item.line, column: 0 }, ...item.content);
-    }
     if (item.tag === 'usage') {
-      for (const content of item.content) {
-        if (content.text.startsWith('/')) {
-          result.findings.push({ ...span(content.line, content.column, content.column + 1), code: 'D6', severity: 'error', ...messageFields(msg("doc.slash")),
-            fix: { title: messageText(msg("doc.fixSlash")), titleData: msg("doc.fixSlash"), span: span(content.line, content.column, content.column + 1), text: '' } });
-        }
+      for (const fragment of usageFragments({ uri: 'frank:header', text: source, version: 0 }, item.content)) {
+        const command = fragment.text;
+        if (fragment.kind !== 'command') { continue; }
+        if (command.startsWith('/')) {
+          const location = fragment.map.editable({ start: 0, end: 1 });
+          if (location) { result.findings.push({ ...sourceSpan(location.range), code: 'D6', severity: 'error', ...messageFields(msg('doc.slash')),
+            fix: { title: messageText(msg('doc.fixSlash')), titleData: msg('doc.fixSlash'), span: sourceSpan(location.range), text: '' } }); }
+        } else if (grammar && command.trim() && !command.startsWith('#')) {
+          const parsedCommand = backend.parseCommand(command, grammar);
+          result.findings.push(...parsedCommand.findings.flatMap(finding => fragment.map.locations(finding.range).map(location => ({ ...sourceSpan(location.range), code: 'D6', severity: finding.severity, ...messageFields(finding.messageData ?? finding.message) }))));
+          if (parsedCommand.unchecked) { result.coverage.push({ ...sourceSpan(fragment.range), code: parsedCommand.coverageCode ?? 'UNSUPPORTED_PARSER', stage: 'syntax', affects: [], reason: parsedCommand.unchecked, reasonData: parsedCommand.uncheckedData }); }
+        } else if (!grammar && command.trim()) { const reasonData = msg('editor.selectTarget'); result.coverage.push({ ...sourceSpan(fragment.range), code: 'NO_VERSION', stage: 'syntax', affects: [], reason: messageText(reasonData), reasonData }); }
       }
     }
   }
-  const parsed = parseMappedFrank(lines, expressions, explicit, backend);
+  const parsed = parseMappedFrank(lines, expressions, explicit, backend, { grammar });
+  result.frank = parsed;
   result.findings.push(...parsed.findings);
   result.coverage.push(...parsed.coverage);
   result.hovers.push(...parsed.hovers.map(hover => {
@@ -84,23 +81,25 @@ export function functionDoc(lines: string[], resource: Identity | undefined, exp
   return result;
 }
 
-export function markdownFrank(lines: string[], backend: ParserBackend): { findings: Finding[]; hovers: HoverInfo[]; coverage: FunctionDoc['coverage'] } {
+export function markdownFrank(lines: string[], backend: ParserBackend, grammar?: CommandGrammar): { findings: Finding[]; hovers: HoverInfo[]; coverage: FunctionDoc['coverage']; expressions: ExpressionReport[] } {
   const findings: Finding[] = [];
   const hovers: HoverInfo[] = [];
   const coverage: FunctionDoc['coverage'] = [];
+  const expressions: ExpressionReport[] = [];
   let fence: { char: string; length: number; frank: boolean; start: number; indent: number } | undefined;
   let content: FrankLine[] = [];
   const flush = (): void => {
     // 代码围栏内可直接展示函数头文档；整段作为注释时仍检查其 frank 内容。
     if (content.find(x => x.text.trim())?.text.startsWith('#>')) {
-      const parsed = functionDoc(content.map(x => x.text), undefined, true, backend);
+      const parsed = functionDoc(content.map(x => x.text), undefined, true, backend, grammar);
       const source = lines.join('\n');
       const extracted = mapLines({ uri: 'frank:markdown', text: source, version: 0, language: 'markdown' }, content);
       const mapped = mapResult(parsed, extracted.text, source, extracted.map);
       findings.push(...mapped.findings); hovers.push(...mapped.hovers);
       const mappedCoverage = mapResult({ findings: [], hovers: parsed.coverage.map(c => ({ ...c, text: c.reason })) }, extracted.text, source, extracted.map).hovers;
       coverage.push(...parsed.coverage.map((c, i) => ({ ...c, ...mappedCoverage[i] })));
-    } else { const parsed = parseMappedFrank(lines, content, true, backend); findings.push(...parsed.findings); hovers.push(...parsed.hovers); coverage.push(...parsed.coverage); }
+      for (const expression of parsed.frank?.expressions ?? []) { const mapped = mapResult({ findings: [], hovers: [{ ...expression, text: '' }] }, extracted.text, source, extracted.map).hovers[0]!; expressions.push({ ...expression, ...mapped, text: expression.text }); }
+    } else { const parsed = parseMappedFrank(lines, content, true, backend, { grammar }); findings.push(...parsed.findings); hovers.push(...parsed.hovers); coverage.push(...parsed.coverage); expressions.push(...parsed.expressions); }
     content = [];
   };
   lines.forEach((text, line) => {
@@ -117,10 +116,9 @@ export function markdownFrank(lines: string[], backend: ParserBackend): { findin
     }
   });
   if (fence?.frank) { flush(); findings.push({ ...span(fence.start), code: 'FRANK', severity: 'error', ...messageFields(msg("doc.fence")) }); }
-  return { findings, hovers, coverage };
+  return { findings, hovers, coverage, expressions };
 }
 
 function tagDescription(tag: string): MessageDescriptor {
-  const keys = { input: 'doc.input', output: 'doc.output', side_effect: 'doc.side_effect', limitation: 'doc.limitation', context: 'doc.context', usage: 'doc.usage', deprecated: 'doc.deprecated' } as const;
-  return msg(keys[tag as keyof typeof keys] ?? 'doc.custom');
+  return documentTags.find(item => item.name === tag)?.description ?? msg(tag === 'context' ? 'doc.context' : 'doc.custom');
 }

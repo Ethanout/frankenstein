@@ -9,7 +9,7 @@
 | [文件组织](file-organization.md) | 资源 ID 与目录文件路径的对应关系 | 项目规范 |
 | [协作：接口、版本与卸载](collaboration.md) | 公开接口说明、版本升级、弃用与卸载清理 | 通用规范 |
 | [世界资源、初始化与事件](runtime.md) | 世界资源占用、初始化、Lantern Load、玩家事件与玩家文本 | 通用规范（含 frankenstein 项目细则） |
-| [自动方法一览](auto-methods.md) | tick 周期变体与实例生命周期方法惯例 | 项目规范 |
+| [魔法方法](magic-methods.md) | 子类覆盖、游戏触发、tick 变体与保留名称 | 项目规范 |
 | [共用工作实体](world-entities.md) | frankenstein 共用工作实体 UUID、常驻坐标与清理责任 | 项目规范 |
 
 函数头文档与 `frank.txt` 检查配置见 [frank](../frank/README.md)。

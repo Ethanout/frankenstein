@@ -3,6 +3,7 @@ import type { CoverageGap } from './commands.js';
 import type { SourceRange, SourceLocation } from './source.js';
 
 export interface Diagnostic {
+  certainty?: 'certain' | 'possible';
   messageData?: import('./messages.js').MessageDescriptor;
   range: SourceRange; code: string; message: string; severity: Severity;
   fix?: { title: string; titleData?: import('./messages.js').MessageDescriptor; range: SourceRange; text: string };
@@ -13,6 +14,7 @@ export interface AnalysisReport {
   findings: Diagnostic[];
   hovers: { range: SourceRange; text: string; textData?: import('./messages.js').MessageDescriptor }[];
   coverage: CoverageGap[];
+  expressions?: import('./contracts.js').ExpressionResult[];
   context: { revision: number; target?: string; grammarRevision?: string; dataIdentity?: string };
 }
 export interface AnalysisRequest {

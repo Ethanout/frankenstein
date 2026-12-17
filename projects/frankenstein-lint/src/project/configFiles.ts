@@ -15,6 +15,7 @@ export function resolveFrankConfig(files: Map<string, FileInput>, frankUri: stri
   const active = new Set<string>();
   const state = resolveConfigFile(frankUri, files, active, findings);
   state.value.style ||= forceStyle;
+  if (state.value.style && state.value.ignore === undefined) { state.value.ignore = ['**/.*/**']; }
   if (!state.value.style) { state.value.constants.clear(); state.value.specials.clear(); state.value.externs.clear(); }
   return { value: state.value, findings };
 }
@@ -78,6 +79,8 @@ function emptyState(): ConfigState {
 
 function applyFrankensteinDefaults(state: ConfigState, source: string, line: number): void {
   state.value.style = true;
+  state.value.ignore = ['**/.*/**'];
+  state.explicit.add('ignore');
   state.value.apiUses.push({ value: 'tag', source, line });
 }
 
@@ -108,6 +111,7 @@ function applyExplicitSetting(target: ConfigState, source: PackageConfig, settin
   if (setting === 'level') { target.value.level = source.level; }
   else if (setting === 'version') { target.value.version = source.version; }
   else if (setting === 'uuid_prefix') { target.value.uuidPrefix = source.uuidPrefix; }
+  else if (setting === 'ignore') { target.value.ignore = [...source.ignore ?? []]; }
   else { return; }
   target.explicit.add(setting);
 }

@@ -1,0 +1,311 @@
+{
+  "formatVersion": 1,
+  "date": "2026-11-13T19:50:08.764Z",
+  "sourceLock": "1177cf5691ed18628a0701ce1e819cc888b70012acddd9bae3015ee3a9c68d3d",
+  "mode": "official-classfile-inspection",
+  "results": [
+    {
+      "version": "1.20.5",
+      "officialServerSha1": "79493072f65e17243fd36a699c9a96b4381feb91",
+      "mappingsSha1": "14be97974a77b09eb8bca88ed9268445f0fde3e7",
+      "extractedServerSha256": "63b7711883fa4c0df7130cc0de52aa8e9c2c166c64e2f365db25d9ab8dda8f85",
+      "returnRunBytecodeSha256": "387e23c388947b383d99bc5cdd8beec876763d713c2620c5e9a0d8fb2c81152d",
+      "callbacksBytecodeSha256": "a4033e9ca27cb967506859d8583a3ba09ad3296c6f221a0bf9f356095c3d5029",
+      "functionQueueBytecodeSha256": "6fc29b046ef3a439ac254a2fda5074b74dab8c2096c614d48f26557517dca818",
+      "functionCallBytecodeSha256": "8675ad10540e0091db810d7c82ae181d695a42688fcf3256805a43d28da58048",
+      "checked": {
+        "returnRunDiscardsFrameBeforeNestedContext": true,
+        "functionFrameControlChoice": true,
+        "tagResultAccumulator": true
+      },
+      "execution": "javap-only; no server, world, EULA acceptance or command execution"
+    },
+    {
+      "version": "1.20.6",
+      "officialServerSha1": "145ff0858209bcfc164859ba735d4199aafa1eea",
+      "mappingsSha1": "9e96100f573a46ef44caab3e716d5eb974594bb7",
+      "extractedServerSha256": "bb610daa96b3784645b78fd7c0b887291414c9605cd913fc79cf985f523f4f5b",
+      "returnRunBytecodeSha256": "387e23c388947b383d99bc5cdd8beec876763d713c2620c5e9a0d8fb2c81152d",
+      "callbacksBytecodeSha256": "a4033e9ca27cb967506859d8583a3ba09ad3296c6f221a0bf9f356095c3d5029",
+      "functionQueueBytecodeSha256": "6fc29b046ef3a439ac254a2fda5074b74dab8c2096c614d48f26557517dca818",
+      "functionCallBytecodeSha256": "8675ad10540e0091db810d7c82ae181d695a42688fcf3256805a43d28da58048",
+      "checked": {
+        "returnRunDiscardsFrameBeforeNestedContext": true,
+        "functionFrameControlChoice": true,
+        "tagResultAccumulator": true
+      },
+      "execution": "javap-only; no server, world, EULA acceptance or command execution"
+    },
+    {
+      "version": "1.21",
+      "officialServerSha1": "450698d1863ab5180c25d7c804ef0fe6369dd1ba",
+      "mappingsSha1": "31c77994d96f05ba25a870ada70f47f315330437",
+      "extractedServerSha256": "8d47de9a76ab47186deba6c9beda6f9345c6f73618fa5a157c57608be0505a01",
+      "returnRunBytecodeSha256": "3a1c711ccb83128ded878f61074fa0c7240cd2f979a0ed1d3894ff03646be961",
+      "callbacksBytecodeSha256": "fca55dfdf3223d52772bbb92f544bcbab793cd80d85165dcf9fec8ce5ab7b25b",
+      "functionQueueBytecodeSha256": "3ac217157a011da0fc8b48f2e8f02c95b5df1eabf4473ff576dc0ed780c0f558",
+      "functionCallBytecodeSha256": "54df68703a1db76beb95aa877991bb280f92221b2e9cf87adda0b1ef4b2d9e83",
+      "checked": {
+        "returnRunDiscardsFrameBeforeNestedContext": true,
+        "functionFrameControlChoice": true,
+        "tagResultAccumulator": true
+      },
+      "execution": "javap-only; no server, world, EULA acceptance or command execution"
+    },
+    {
+      "version": "1.21.1",
+      "officialServerSha1": "59353fb40c36d304f2035d51e7d6e6baa98dc05c",
+      "mappingsSha1": "03f8985492bda0afc0898465341eb0acef35f570",
+      "extractedServerSha256": "c301de10f575027d13eac18c7f34409d60648cf56a35d566aa1f530ff617840a",
+      "returnRunBytecodeSha256": "3a1c711ccb83128ded878f61074fa0c7240cd2f979a0ed1d3894ff03646be961",
+      "callbacksBytecodeSha256": "fca55dfdf3223d52772bbb92f544bcbab793cd80d85165dcf9fec8ce5ab7b25b",
+      "functionQueueBytecodeSha256": "3ac217157a011da0fc8b48f2e8f02c95b5df1eabf4473ff576dc0ed780c0f558",
+      "functionCallBytecodeSha256": "54df68703a1db76beb95aa877991bb280f92221b2e9cf87adda0b1ef4b2d9e83",
+      "checked": {
+        "returnRunDiscardsFrameBeforeNestedContext": true,
+        "functionFrameControlChoice": true,
+        "tagResultAccumulator": true
+      },
+      "execution": "javap-only; no server, world, EULA acceptance or command execution"
+    },
+    {
+      "version": "1.21.2",
+      "officialServerSha1": "7bf95409b0d9b5388bfea3704ec92012d273c14c",
+      "mappingsSha1": "ce1d4ab050af87c41fc3d51050ef6862385da784",
+      "extractedServerSha256": "c573440d88a5f67c2f150305cdb729594b665f521e35b51e2f3191de22985a30",
+      "returnRunBytecodeSha256": "0b4aa6da346bc8d36aa2df9b9f998313693472584eb56cebb931918071694cb4",
+      "callbacksBytecodeSha256": "d2af4791d43650f7d9802f1cf40861e32b3727c2bb0ca00ca7b491c72dfac9aa",
+      "functionQueueBytecodeSha256": "f5503dab00444e70a5ad0e2a114d6776ed170236b41f34026fb285ea6bfbc3eb",
+      "functionCallBytecodeSha256": "9df6108d105af05a831657f8f98ec157bff3b5f955d9f0f199e2f865da20523d",
+      "checked": {
+        "returnRunDiscardsFrameBeforeNestedContext": true,
+        "functionFrameControlChoice": true,
+        "tagResultAccumulator": true
+      },
+      "execution": "javap-only; no server, world, EULA acceptance or command execution"
+    },
+    {
+      "version": "1.21.3",
+      "officialServerSha1": "45810d238246d90e811d896f87b14695b7fb6839",
+      "mappingsSha1": "c70e10f72ea65bb97e156143fd97c852dc958325",
+      "extractedServerSha256": "0c03e0748072930d25903798c5b1ece592c461a1060ceca6e1a548de02f75711",
+      "returnRunBytecodeSha256": "0b4aa6da346bc8d36aa2df9b9f998313693472584eb56cebb931918071694cb4",
+      "callbacksBytecodeSha256": "d2af4791d43650f7d9802f1cf40861e32b3727c2bb0ca00ca7b491c72dfac9aa",
+      "functionQueueBytecodeSha256": "f5503dab00444e70a5ad0e2a114d6776ed170236b41f34026fb285ea6bfbc3eb",
+      "functionCallBytecodeSha256": "9df6108d105af05a831657f8f98ec157bff3b5f955d9f0f199e2f865da20523d",
+      "checked": {
+        "returnRunDiscardsFrameBeforeNestedContext": true,
+        "functionFrameControlChoice": true,
+        "tagResultAccumulator": true
+      },
+      "execution": "javap-only; no server, world, EULA acceptance or command execution"
+    },
+    {
+      "version": "1.21.4",
+      "officialServerSha1": "4707d00eb834b446575d89a61a11b5d548d8c001",
+      "mappingsSha1": "0b1e60cc509cfb0172573ae56b436c29febbc187",
+      "extractedServerSha256": "de9538d2497c8f4174805f3fcedb8ade3060446aa203f351b820ea5bd04adbf4",
+      "returnRunBytecodeSha256": "9f1dd24fa721e549db510ca58009919ef1ae21a84765c568c9db4645d764fb44",
+      "callbacksBytecodeSha256": "e874a61bea8ebebd0956222c42cd453d2099b972ee8a336cb91ac5f70c2dc769",
+      "functionQueueBytecodeSha256": "5fd3b3e37284d1b03fe6dfe2e8a56b2d7ac3468c7d78d1fe75d868d1cd91216b",
+      "functionCallBytecodeSha256": "25471d44dc09460db30da450695b1c0464345e26c95ed6c991a376393b0045ca",
+      "checked": {
+        "returnRunDiscardsFrameBeforeNestedContext": true,
+        "functionFrameControlChoice": true,
+        "tagResultAccumulator": true
+      },
+      "execution": "javap-only; no server, world, EULA acceptance or command execution"
+    },
+    {
+      "version": "1.21.5",
+      "officialServerSha1": "e6ec2f64e6080b9b5d9b471b291c33cc7f509733",
+      "mappingsSha1": "f4812c1d66d0098a94616b19c21829e591d0af3a",
+      "extractedServerSha256": "e6d853588b55572d05087026098cb630ae1bf1b980f30becfdf0c5906e960dae",
+      "returnRunBytecodeSha256": "40d39f20b72e20f93874fa382ba04cac244d875c9d85fa68fad6f18082793efa",
+      "callbacksBytecodeSha256": "6fcbdb7a30d6c1b27508131a1c7be7aca31d6b40a0b43373c5e2bde21512d6a6",
+      "functionQueueBytecodeSha256": "356fc1a9e90c125c29441b4d9f922df5913f808cd08636c1c7e70b99aeeb024a",
+      "functionCallBytecodeSha256": "6f2fbdb4f7881e469eb0d9df82aae3d0cfe649fda3a67afaa4a4ea903f754b61",
+      "checked": {
+        "returnRunDiscardsFrameBeforeNestedContext": true,
+        "functionFrameControlChoice": true,
+        "tagResultAccumulator": true
+      },
+      "execution": "javap-only; no server, world, EULA acceptance or command execution"
+    },
+    {
+      "version": "1.21.6",
+      "officialServerSha1": "6e64dcabba3c01a7271b4fa6bd898483b794c59b",
+      "mappingsSha1": "94d453080a58875d3acc1a9a249809767c91ed40",
+      "extractedServerSha256": "4ebf329faca140f5383efdb3002b2b0311ed1e0df1415b43fa23fb98cfab1a56",
+      "returnRunBytecodeSha256": "03aa1d99eafd5bb111f74017078107578ec7092022094430493c7191869af18e",
+      "callbacksBytecodeSha256": "6fcbdb7a30d6c1b27508131a1c7be7aca31d6b40a0b43373c5e2bde21512d6a6",
+      "functionQueueBytecodeSha256": "1a2880cd43a43cb792bf759ab6f441259539be25be1f62072f73ec784d16e292",
+      "functionCallBytecodeSha256": "96f903496ed80bd0a5dc0bad76f30e02429cdf37f6c60adf4ce95946e1a90551",
+      "checked": {
+        "returnRunDiscardsFrameBeforeNestedContext": true,
+        "functionFrameControlChoice": true,
+        "tagResultAccumulator": true
+      },
+      "execution": "javap-only; no server, world, EULA acceptance or command execution"
+    },
+    {
+      "version": "1.21.7",
+      "officialServerSha1": "05e4b48fbc01f0385adb74bcff9751d34552486c",
+      "mappingsSha1": "eb1e1eb47cb740012fc82eacc394859463684132",
+      "extractedServerSha256": "3f64a74eb5d7951a7c7bd46b43b01f2bae31bda061407f2ee7567297a47e9159",
+      "returnRunBytecodeSha256": "03aa1d99eafd5bb111f74017078107578ec7092022094430493c7191869af18e",
+      "callbacksBytecodeSha256": "6fcbdb7a30d6c1b27508131a1c7be7aca31d6b40a0b43373c5e2bde21512d6a6",
+      "functionQueueBytecodeSha256": "1a2880cd43a43cb792bf759ab6f441259539be25be1f62072f73ec784d16e292",
+      "functionCallBytecodeSha256": "96f903496ed80bd0a5dc0bad76f30e02429cdf37f6c60adf4ce95946e1a90551",
+      "checked": {
+        "returnRunDiscardsFrameBeforeNestedContext": true,
+        "functionFrameControlChoice": true,
+        "tagResultAccumulator": true
+      },
+      "execution": "javap-only; no server, world, EULA acceptance or command execution"
+    },
+    {
+      "version": "1.21.8",
+      "officialServerSha1": "6bce4ef400e4efaa63a13d5e6f6b500be969ef81",
+      "mappingsSha1": "eb1e1eb47cb740012fc82eacc394859463684132",
+      "extractedServerSha256": "2bee159e4ce87ae857b4323f9f32c7a3d7d448f7f8c3f62fa6f295a72e228250",
+      "returnRunBytecodeSha256": "03aa1d99eafd5bb111f74017078107578ec7092022094430493c7191869af18e",
+      "callbacksBytecodeSha256": "6fcbdb7a30d6c1b27508131a1c7be7aca31d6b40a0b43373c5e2bde21512d6a6",
+      "functionQueueBytecodeSha256": "1a2880cd43a43cb792bf759ab6f441259539be25be1f62072f73ec784d16e292",
+      "functionCallBytecodeSha256": "96f903496ed80bd0a5dc0bad76f30e02429cdf37f6c60adf4ce95946e1a90551",
+      "checked": {
+        "returnRunDiscardsFrameBeforeNestedContext": true,
+        "functionFrameControlChoice": true,
+        "tagResultAccumulator": true
+      },
+      "execution": "javap-only; no server, world, EULA acceptance or command execution"
+    },
+    {
+      "version": "1.21.9",
+      "officialServerSha1": "11e54c2081420a4d49db3007e66c80a22579ff2a",
+      "mappingsSha1": "587e016fe8a876cbc1cc98d73f9d0d79bfb32b2c",
+      "extractedServerSha256": "8218472d58bf3aba49b51e777621f9ed19f95dbd4f0b687a45f97c2ebefa2351",
+      "returnRunBytecodeSha256": "ae9d6ff0ca4263ee10ba8f1405daf817f0d234366bba0bc70a2ee35fa88b159b",
+      "callbacksBytecodeSha256": "af76a4495f2196af31bcc4418e2db09fe709de83a5e7c8e2873b431e44e92221",
+      "functionQueueBytecodeSha256": "5f2610ea14b6662c26774910e8b91cdd0fa3cae383c90668a71554a0fbce8ce7",
+      "functionCallBytecodeSha256": "0daca986c5ef06443451cddb7a6410d21f130ca9a031dc000a84fb7ba293c13d",
+      "checked": {
+        "returnRunDiscardsFrameBeforeNestedContext": true,
+        "functionFrameControlChoice": true,
+        "tagResultAccumulator": true
+      },
+      "execution": "javap-only; no server, world, EULA acceptance or command execution"
+    },
+    {
+      "version": "1.21.10",
+      "officialServerSha1": "95495a7f485eedd84ce928cef5e223b757d2f764",
+      "mappingsSha1": "c5440743411a6fd7490fa18a4b6c5d8edf36d88b",
+      "extractedServerSha256": "2e2867d1c6559bdb660808deaeccb12c9ca41eb04e7b4e2adae87546e1878184",
+      "returnRunBytecodeSha256": "ae9d6ff0ca4263ee10ba8f1405daf817f0d234366bba0bc70a2ee35fa88b159b",
+      "callbacksBytecodeSha256": "af76a4495f2196af31bcc4418e2db09fe709de83a5e7c8e2873b431e44e92221",
+      "functionQueueBytecodeSha256": "5f2610ea14b6662c26774910e8b91cdd0fa3cae383c90668a71554a0fbce8ce7",
+      "functionCallBytecodeSha256": "0daca986c5ef06443451cddb7a6410d21f130ca9a031dc000a84fb7ba293c13d",
+      "checked": {
+        "returnRunDiscardsFrameBeforeNestedContext": true,
+        "functionFrameControlChoice": true,
+        "tagResultAccumulator": true
+      },
+      "execution": "javap-only; no server, world, EULA acceptance or command execution"
+    },
+    {
+      "version": "1.21.11",
+      "officialServerSha1": "64bb6d763bed0a9f1d632ec347938594144943ed",
+      "mappingsSha1": "5621e9253f05fd57872bbe7f8ddf5f9a7d525955",
+      "extractedServerSha256": "ec47239a8de246335e1d54f6ac319bd35641778eb4b6a6da06372840d02fcebc",
+      "returnRunBytecodeSha256": "1884e89fbb97f2447faaf3f01fbe0f0492ef8a53c396f7d1ae880efffdcbf483",
+      "callbacksBytecodeSha256": "f1fa47d1e4ba144ddea481e77dc0d771b49f2447477d66fba8b60edabeaa4892",
+      "functionQueueBytecodeSha256": "4e2a877742e98962998dad79a748b938d025e5a08816b6a33a348f58766f26b3",
+      "functionCallBytecodeSha256": "b82802f4359a697209973bb0aad10631d75455adaaa187cdc44bde6ee5f5b48b",
+      "checked": {
+        "returnRunDiscardsFrameBeforeNestedContext": true,
+        "functionFrameControlChoice": true,
+        "tagResultAccumulator": true
+      },
+      "execution": "javap-only; no server, world, EULA acceptance or command execution"
+    },
+    {
+      "version": "26.1",
+      "officialServerSha1": "3872a7f07a1a595e651aef8b058dfc2bb3772f46",
+      "extractedServerSha256": "a7fed6f7d88379349e35ae0c6e9881d4484605132f6f620376a3868eea6cce52",
+      "returnRunBytecodeSha256": "9639f65cd3c79a278a2ec23f2fda671d5ecfc359be8c6b91db0ce8cffe26fb8e",
+      "callbacksBytecodeSha256": "4bf9e88c225d61b4fc089c2289ee19e2598cb825a7993d7e18bcc022a6adacdd",
+      "functionQueueBytecodeSha256": "cef24c2b16f658ef769c0c476a0c999928aa5a628bf87078142d7026abe74372",
+      "functionCallBytecodeSha256": "8a6b02c0d52b8a03522d98f039e71b881895f84145990a037b224836d1a300aa",
+      "checked": {
+        "returnRunDiscardsFrameBeforeNestedContext": true,
+        "functionFrameControlChoice": true,
+        "tagResultAccumulator": true
+      },
+      "execution": "javap-only; no server, world, EULA acceptance or command execution"
+    },
+    {
+      "version": "26.1.1",
+      "officialServerSha1": "49c8195703ad0ba4f0a4efbccfd85a4a8ca57431",
+      "extractedServerSha256": "3647564632a2f589be2a87bf544f628e5f67cb3780c86f7fa972ec36892aa081",
+      "returnRunBytecodeSha256": "9639f65cd3c79a278a2ec23f2fda671d5ecfc359be8c6b91db0ce8cffe26fb8e",
+      "callbacksBytecodeSha256": "4bf9e88c225d61b4fc089c2289ee19e2598cb825a7993d7e18bcc022a6adacdd",
+      "functionQueueBytecodeSha256": "cef24c2b16f658ef769c0c476a0c999928aa5a628bf87078142d7026abe74372",
+      "functionCallBytecodeSha256": "8a6b02c0d52b8a03522d98f039e71b881895f84145990a037b224836d1a300aa",
+      "checked": {
+        "returnRunDiscardsFrameBeforeNestedContext": true,
+        "functionFrameControlChoice": true,
+        "tagResultAccumulator": true
+      },
+      "execution": "javap-only; no server, world, EULA acceptance or command execution"
+    },
+    {
+      "version": "26.1.2",
+      "officialServerSha1": "97ccd4c0ed3f81bbb7bfacddd1090b0c56f9bc51",
+      "extractedServerSha256": "4723380bd2a0a0206719b50f2e390383afdaf82b0a76a0d573baf788e6aa3e86",
+      "returnRunBytecodeSha256": "9639f65cd3c79a278a2ec23f2fda671d5ecfc359be8c6b91db0ce8cffe26fb8e",
+      "callbacksBytecodeSha256": "4bf9e88c225d61b4fc089c2289ee19e2598cb825a7993d7e18bcc022a6adacdd",
+      "functionQueueBytecodeSha256": "cef24c2b16f658ef769c0c476a0c999928aa5a628bf87078142d7026abe74372",
+      "functionCallBytecodeSha256": "8a6b02c0d52b8a03522d98f039e71b881895f84145990a037b224836d1a300aa",
+      "checked": {
+        "returnRunDiscardsFrameBeforeNestedContext": true,
+        "functionFrameControlChoice": true,
+        "tagResultAccumulator": true
+      },
+      "execution": "javap-only; no server, world, EULA acceptance or command execution"
+    },
+    {
+      "version": "26.2",
+      "officialServerSha1": "823e2250d24b3ddac457a60c92a6a941943fcd6a",
+      "extractedServerSha256": "183c0499c5f855570ee487dd38e141a53f0121f83a0b07a3bac2d8b6698823e8",
+      "returnRunBytecodeSha256": "9639f65cd3c79a278a2ec23f2fda671d5ecfc359be8c6b91db0ce8cffe26fb8e",
+      "callbacksBytecodeSha256": "4bf9e88c225d61b4fc089c2289ee19e2598cb825a7993d7e18bcc022a6adacdd",
+      "functionQueueBytecodeSha256": "cef24c2b16f658ef769c0c476a0c999928aa5a628bf87078142d7026abe74372",
+      "functionCallBytecodeSha256": "8a6b02c0d52b8a03522d98f039e71b881895f84145990a037b224836d1a300aa",
+      "checked": {
+        "returnRunDiscardsFrameBeforeNestedContext": true,
+        "functionFrameControlChoice": true,
+        "tagResultAccumulator": true
+      },
+      "execution": "javap-only; no server, world, EULA acceptance or command execution"
+    },
+    {
+      "version": "26.3",
+      "officialServerSha1": "33680f5f2ac32864d6d7cf5e56a705fdb3e05f4c",
+      "extractedServerSha256": "a362163eec5d1612d520772bc16e5b39c09e3b234fdc045f56bf544284ee8ae6",
+      "returnRunBytecodeSha256": "9639f65cd3c79a278a2ec23f2fda671d5ecfc359be8c6b91db0ce8cffe26fb8e",
+      "callbacksBytecodeSha256": "4bf9e88c225d61b4fc089c2289ee19e2598cb825a7993d7e18bcc022a6adacdd",
+      "functionQueueBytecodeSha256": "cb57cd1f33839094ef6614866a6489c2aa1b3b990bc7f9933dca6d39b4c14108",
+      "functionCallBytecodeSha256": "8a6b02c0d52b8a03522d98f039e71b881895f84145990a037b224836d1a300aa",
+      "checked": {
+        "returnRunDiscardsFrameBeforeNestedContext": true,
+        "functionFrameControlChoice": true,
+        "tagResultAccumulator": true
+      },
+      "execution": "javap-only; no server, world, EULA acceptance or command execution"
+    }
+  ],
+  "limits": [
+    "This is classfile behavior evidence, not an in-world execution test.",
+    "World-dependent guards and callback eligibility remain conservative branches."
+  ]
+}

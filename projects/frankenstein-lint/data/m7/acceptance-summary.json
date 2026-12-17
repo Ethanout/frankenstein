@@ -1,0 +1,102 @@
+{
+  "formatVersion": 1,
+  "date": "2026-11-27T20:38:41.150Z",
+  "milestone": "M7",
+  "status": "local-candidate-public-gates-pending",
+  "milestoneComplete": false,
+  "sourceSha256": "0bc35166abf5b35a6a8c4641d0dffd7af611ded295f43d860dca9cb7142d1330",
+  "sourceFileCount": 273,
+  "targetVersions": [
+    "1.20.5",
+    "1.20.6",
+    "1.21",
+    "1.21.1",
+    "1.21.2",
+    "1.21.3",
+    "1.21.4",
+    "1.21.5",
+    "1.21.6",
+    "1.21.7",
+    "1.21.8",
+    "1.21.9",
+    "1.21.10",
+    "1.21.11",
+    "26.1",
+    "26.1.1",
+    "26.1.2",
+    "26.2",
+    "26.3"
+  ],
+  "verification": {
+    "core": {
+      "tests": 328,
+      "pass": 328,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "logSha256": "fbf3dfad15d0c48154bcfd75ee3e48caf4adb747c14dbf2f2675c013fd8ce028"
+    },
+    "versions": {
+      "tests": 40,
+      "pass": 40,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "logSha256": "3c5e21560a4aeac713287143d0326a6a5da6298ed250af90fb5051bd6d494906"
+    },
+    "host": {
+      "platform": "win32",
+      "vscode": "1.146.0",
+      "isolatedSavedWorkspace": true,
+      "externalLanguageServices": false,
+      "automatedThemes": [
+        "dark",
+        "light",
+        "high-contrast-dark",
+        "high-contrast-light"
+      ],
+      "userColorOverrides": true,
+      "semanticToggle": true,
+      "multipleRoots": true,
+      "visualManualReview": false,
+      "logSha256": "cdc3f52f771367a29bb778b3ccce383b099afbc09a38c4cf57e26cd1a4311a1b"
+    },
+    "clean": true,
+    "performance": true,
+    "package": true,
+    "productionAudit": 0,
+    "rules": 151
+  },
+  "identities": {
+    "data": "611e09f36f2a3fba06a3c9abcc4030bd8f337e473a8ac0a1a4ff59cc95fce91d",
+    "parser": "owned-m3-1",
+    "vsix": "e575af01141104e8042158a1fac6e990b47090c0e02b61da9e5cb8e1f43c619c",
+    "sarifSchema": "c3b4bb2d6093897483348925aaa73af03b3e3f4bd4ca38cef26dcb4212a2682e"
+  },
+  "closedLocalGates": [
+    "shared signatures",
+    "capability guidance",
+    "fix preview and stale rejection",
+    "CLI JSON/SARIF parity",
+    "version bundle validation",
+    "offline clean install",
+    "Windows host",
+    "automated theme and multi-root behavior",
+    "runtime licenses and VSIX"
+  ],
+  "remaining": [
+    "actual macOS/Linux host and installation acceptance",
+    "actual three-platform GitHub Actions run",
+    "manual theme readability and contrast review",
+    "development-only dependency advisories disposition",
+    "explicit public release decision"
+  ],
+  "notRun": [
+    "remote CI",
+    "macOS/Linux hosts",
+    "manual pixel-level theme review",
+    "in-world execution and Fabric capture"
+  ],
+  "publicRelease": false,
+  "dailyEditorInstallation": false
+}

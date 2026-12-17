@@ -2,7 +2,7 @@
 
 为 Minecraft Java 数据包提供 Frankenstein 规范诊断和 frank 文档表达式支持。项目源码、配置和测试均位于 `projects/frankenstein-lint/`。
 
-这是尚未公开的 Alpha 版本。当前规范共有 149 条；插件实现其中可静态确认的部分，人工条款继续由人工核对。逐条范围和限制见 [规则覆盖表](docs/rule-support.md)。
+这是尚未公开的 Alpha 版本。当前规范共有 151 条；插件实现其中可静态确认的部分，人工条款继续由人工核对。逐条范围和限制见 [规则覆盖表](docs/rule-support.md)。
 
 ## 安装和首次使用
 
@@ -13,14 +13,22 @@ cd projects/frankenstein-lint
 npm ci
 npm test
 npm run package
-code --install-extension ./dist/frankenstein-lint.vsix
+code --user-data-dir .local/manual-profile --extensions-dir .local/manual-extensions --install-extension ./dist/frankenstein-lint.vsix
 ```
+
+本地试用时，请继续使用相同的 `--user-data-dir` 和 `--extensions-dir` 打开项目，保持日常编辑配置独立。源码验收使用自动创建的隔离宿主。
 
 frank 可以独立使用，**不会强制安装 Spyglass、Python、Pylance、Aegis 或 Beet**。设置 `frankenstein.minecraftVersion` 后，插件通过自研解析器读取精确版本的官方 VersionBundle，提供原版命令补全、静态注册表候选、语法诊断、语义高亮和参数 Hover。普通编辑与检查离线运行，不需要 Java。M3 增加 JSON/NBT 字段结构、项目资源补全、定义、引用和安全重命名；官方不透明 Codec 与动态约束继续明确报告未检查。范围见 [M3 能力](docs/m3-capabilities.md)和[验收记录](docs/m3-acceptance.md)。
 
 M4 已接入自有 Bolt 静态前端及 Beet Python 命令片段提取。`.bolt` 使用 **Bolt (frank)** 模式；Python 保留原语言模式。已识别的命令复用同一版本数据、补全、诊断、Hover 与高亮；可取得的 Bolt 局部符号支持补全和导航。完整边界见 [M4 能力](docs/m4-capabilities.md)，阶段验收状态见 [M4 记录](docs/m4-acceptance.md)。
 
-M4 已完成本地验收：声明签名、嵌套 JSON/SNBT 插值和常见宏进入统一编辑链路；主动构建保留生成命令的精确、近似和多个源码来源，并支持来源导航。普通编辑不会运行 Python 或插件，构建输出整体只读；生命周期和有限证明仍分别在 M5/M6。
+M4 的声明签名、嵌套 JSON/SNBT 插值和常见宏进入统一编辑链路；主动构建保留生成命令的精确、近似和多个源码来源，并支持来源导航。普通编辑不会运行 Python 或插件，构建输出整体只读。
+
+M5 已完成本地验收：原版命令使用显式控制流和跨函数摘要，分析临时分数/storage、条件写入、交换、保存恢复、函数标签、调度和临时 tag。确定与可能失效分别报告，诊断附原文位置和调用路径；动态实体、结构别名、递归及隐式世界回调继续显示具体缺口。人工编号不升级为自动错误。见 [M5 能力表](docs/m5-capabilities.md)和[验收记录](docs/m5-acceptance.md)。
+
+M6 新增精确表达式求值、主动运行的有限契约证明，以及头文档局部高亮和补全。正文和 `#` 保留主题注释色，标签、函数 ID、类型、调用及名称可单独着色。证明结果区分成立、反例、矛盾前提、不可达、无效和未知；普通编辑不启动求解器或 Python。范围见 [M6 能力](docs/m6-capabilities.md)，复现和使用见 [维护说明](docs/m6-maintenance.md)。
+
+M7 补齐参数提示、能力状态、只读修复预览、Beet 环境选择和 SARIF 报告，并配置三平台验收。当前保持本地候选；整体公开门槛见 [M7 验收](docs/m7-acceptance.md)，使用入口见 [使用说明](docs/m7-usage.md)，准确支持边界见 [能力表](docs/m7-capabilities.md)。
 
 `.mcfunction` 使用独立的 **MCFunction (frank)** 模式。已有显式文件关联会保留；可执行“Frankenstein: 切换到 MCFunction (frank)”只切换当前文档。基础 TextMate 高亮在未加载目标版本或关闭语义高亮时仍可用。缺少目标版本时可通过状态栏或“选择目标 Minecraft 版本”设置。
 
@@ -57,7 +65,8 @@ extern load.status
 - JSON 数据文件与内联 SNBT 提供字段和项目资源补全、Hover、结构诊断及引用导航。使用 `frank.project.json` 声明依赖、优先级、特性与静态完整范围。
 - 唯一且完整的可编辑资源支持引用同步与文件移动；存在动态或未检查来源时拒绝不安全重命名。
 - 快速修复支持添加头文档、规范 `#> ` 标记、同步头文档路径、修复被空行打断的文档及删除 `@usage` 命令前的 `/`。
-- 状态栏显示当前检查等级和启用的规则集，点击可切换等级。
+- 命令及 frank 调用提供参数提示；快速修复提供只读差异预览。
+- 状态栏显示检查等级、规则集和部分检查状态，点击查看各阶段缺口及下一步；“设置检查等级”命令可切换等级。
 
 拆分类和改变方法可见性会影响调用者，本版只给建议，不自动重构这些关系。记分项和实体 tag 的全局重命名尚未实现；资源 ID 重命名采用上述安全条件。
 
@@ -72,6 +81,10 @@ extern load.status
 | `frankenstein.useBoltMode` | 将当前文档切换到 Bolt (frank)，保留文件关联配置 |
 | `frankenstein.buildProject` | 在可信且已授权的工作区主动执行项目 Beet 构建 |
 | `frankenstein.viewGeneratedResource` | 查看当前有效构建的只读生成资源 |
+| `frankenstein.proveFunction` | 主动证明当前原版函数的有限输入输出契约，读取未保存内容 |
+| `frankenstein.showCapabilities` | 查看当前文档的静态检查阶段、缺口和下一步，不重新分析工作区 |
+| `frankenstein.selectBeetEnvironment` | 选择当前文件夹的 Python 解释器，不安装或运行 |
+| `frankenstein.openUsageGuide` | 打开随包附带的本地使用说明，无需联网 |
 
 命令 ID 保留需求中明确列出的 camelCase 写法。
 
@@ -79,10 +92,12 @@ extern load.status
 
 | 等级 | 报告范围 |
 | --- | --- |
-| 0 · 建议 | 检查可自动确认的规范偏离，严重程度统一为建议；语法及配置错误保留原严重程度 |
-| 1 · 宽松 | 从第 1 级开始检查的必须／不得条款 |
-| 2 · 正常 | 增加从第 2 级开始检查的条款；应该／不应使用警告 |
-| 3 · 严格 | 增加更细的文档检查，目前包括可识别宏回调的上下文说明 |
+| 0 · 建议 | 有自动检测资格的规范偏离统一为 information；语法、配置和工具诊断保持独立 |
+| 1 · 宽松 | 启用起报等级 ≤1 的条款；必需条款确定违规为 error、可能违规为 warning，建议条款通常为 information |
+| 2 · 正常 | 启用起报等级 ≤2 的条款；建议条款为 warning |
+| 3 · 严格 | 启用全部有自动检测资格的已实现条款；人工条款仍由人工核对 |
+
+N38 按规范的明确策略分级：0–2 级为 information，3 级为 warning。检查器只在完整静态引用集合内判断子类是否仅由一个类使用；不完整时报告覆盖缺口。具体范围见[规则覆盖表](docs/rule-support.md)。
 
 等级优先级：单次检查命令的 `{ level }` 参数 > 显式 VS Code 设置 > 最近祖先目录的 `frank.txt` > 默认值 2。设置中默认显示的 2 不会覆盖文件里的 `level`。切换等级命令会写入当前工作区文件夹设置；单次命令参数不会保存。例如 `vscode.commands.executeCommand('frankenstein.checkFile', { level: 0 })` 只覆盖当前文件本次结果，工作区命令则覆盖本次完整检查。
 
@@ -99,10 +114,21 @@ extern load.status
 | `frankenstein.allowProjectCode` | `false` | 允许用户主动请求 Beet 构建；开启此设置本身不会执行项目代码 |
 | `frankenstein.beetPythonPath` | 空字符串 | 指定 Beet 解释器；否则读取可选 Python 扩展的环境，再尝试 `.venv` 和 PATH |
 | `frankenstein.locale` | `auto` | 跟随 VS Code 语言，或显式选择 `zh-cn` / `en` |
+| `frankenstein.proofTimeoutMs` | `2000` | 主动证明的总时限，包含求解器启动，单位毫秒 |
 
 多根工作区分别读取 VS Code 设置。包级配置放在相应包内；祖先目录中的 `frank.txt` 可提供共同配置。`import` 的文件路径相对声明所在文件；后续导入覆盖先前导入的等级、版本和 UUID 前缀，当前 `frank.txt` 的显式值优先。接口规则合并，`api use` 的规则文件也按声明所在目录解析。
 
-`frank.txt` 支持 `version`、`level`、`import`、`api use`、资源接口补充声明、`uuid_prefix`、`const`、`special`、`extern`、`trigger`、`world_entity` 和 `forceload`。`import frankenstein` 启用项目规范与默认 `tag` 接口方案。`import` / `api use` 支持固定 `.txt` 文件、`*`、`**` 和路径段 `re(...)`；`api use re(...)` 仍用于匹配封装入口目录。支持行尾 `#` 注释；未知关键字、重复单值声明及无效参数会诊断。`world_entity` 格式为 `<UUID> <实体类型> <维度>`，支持缩写 UUID；`forceload` 坐标为区块整数坐标。这些声明不会修改游戏世界。
+`frank.txt` 支持 `version`、`level`、`import`、`ignore`、`api use`、资源接口补充声明、`uuid_prefix`、`const`、`special`、`extern`、`trigger`、`world_entity` 和 `forceload`。`import frankenstein` 启用项目规范与默认 `tag` 接口方案。`import` / `api use` 支持固定 `.txt` 文件、`*`、`**` 和路径段 `re(...)`；`api use re(...)` 仍用于匹配封装入口目录。支持行尾 `#` 注释；未知关键字、重复单值声明及无效参数会诊断。`world_entity` 格式为 `<UUID> <实体类型> <维度>`，支持缩写 UUID；`forceload` 坐标为区块整数坐标。这些声明不会修改游戏世界。
+
+`import frankenstein`（或编辑器强制启用 Frankenstein 风格）默认静默忽略任意层级的点目录；单个点文件仍保留。忽略目录在遍历时剪枝，不占 `maxFiles`，打开其文件也不会发布诊断。`ignore` 模式相对于使用配置的 `frank.txt` 目录；本地第一条替换导入模式，后续累加，`ignore none` 清空。例如：
+
+```text
+import frankenstein
+ignore **/.*/**
+ignore generated/**
+```
+
+显式导入的隐藏配置仍可读取。`frankenstein.exclude` / CLI `--exclude` 独立生效。补全、Hover 和语义高亮使用独立 Worker；版本设置先于全项目扫描加载，扫描超限时仍可编辑当前文件。扫描失效后停止后续读取，保留上一份完整诊断索引；这不代表全项目检查成功。
 
 ## Beet、Bolt 和生成目录
 
@@ -158,7 +184,7 @@ node dist/frank.cjs build path/to/project --minecraft-version 1.21.11 --allow-pr
 
 支持数据位置、名称定义、可选类型、算术、链式比较、布尔运算、`exists`、`abs`、`return`、`macro`、`context` 和括号内换行。检查完整表达式、定义顺序、重名、已知操作数类型及 NBT 整数范围。NBT 路径使用自有解析器；整数范围用精确整数比较。frank 表达式中的完整选择器和注册表语义仍有独立覆盖边界。
 
-**语法有效不表示函数实现满足文档。** 此版不执行函数、不读取游戏状态，也不对常量条件或游戏运算求值。Python、自定义类型检查函数和宏替换后的路径报告为未检查，不执行文档中的代码。数学 `real` 不用 JavaScript 浮点近似求值。续行命令参与与单行相同的事实提取；复杂控制流、动态函数名、SNBT 内创建的 tag 及任意 NBT 数据来源追踪尚未完整检查。
+**语法有效不表示函数实现满足文档。** 普通检查不执行函数或读取游戏状态；常量条件使用精确数学值和已验证的目标整数机制求值，缺状态的条件继续未知。主动证明单独报告有限部分正确性及假设，不能代替具体状态检查。Python 和自定义检查仅通过显式授权的独立入口运行；宏替换后的动态路径仍保留缺口。数学 `real` 不用 JavaScript 浮点近似。续行命令参与相同事实提取；复杂控制流、动态函数名、SNBT 内创建的 tag 及任意 NBT 来源追踪仍有明确边界。
 
 ## 怎样复用社区能力
 
@@ -231,6 +257,6 @@ test/                   单元测试、真实 Worker 和 Extension Host 测试
 tools/version-data/     官方数据提取、归一化、打包、差异和验收
 ```
 
-检查 Worker 复用未改动命令片段和文档解析结果；缓存身份包含命令图、方言和效果描述修订。配置、数据身份或调用关系变化会重新分析，旧编辑修订不能覆盖新文档。完整数据流及符号证明按 M5/M6 建设。错误会写入“输出 → Frankenstein”，并通过通知与状态栏提示。
+检查 Worker 复用未改动命令片段、文档和函数摘要；缓存身份包含命令图、方言和效果描述修订。配置、数据身份或调用关系变化会使相关函数及反向调用者重新分析，旧编辑修订不能覆盖新文档。M5 的保守静态数据流不等于 M6 的符号证明。错误会写入“输出 → Frankenstein”，并通过通知与状态栏提示。
 
 规范依据是 `docs/standards/reference/rules.md` 及其主题页。规则描述、起报等级和义务强度通过 `npm run sync:rules` 生成到 `src/data/rules.zh-cn.json`；测试检查这份快照是否与规范一致。同步元数据不代表新增条款已经实现，后续规则变更仍需核对覆盖表和行为测试。

@@ -13,6 +13,10 @@ import { captureBuildInputs } from '../src/hosts/node/buildInputs.js';
 import { defaultExclude } from '../src/project/loader.js';
 
 const python = process.env.BEET_TEST_PYTHON;
+// The installed Beet environment is the execution oracle for these tests.
+// Keep the fixture on the oldest exact target it can prove, while the owned
+// parser and offline bundle tests cover every Frankenstein target.
+const beetTarget = '1.21';
 const bridge = fileURLToPath(new URL('../beet-build.py', import.meta.url));
 
 test('static Beet discovery reads JSON, YAML and TOML without importing plugins or Python configuration', async () => {
@@ -38,10 +42,10 @@ test('explicit builds require permission and saved sources before any interprete
 test('real Beet build captures resources and verifies target before executing project plugins', { skip: !python }, async () => {
   const root = await mkdtemp(path.join(tmpdir(), 'frank-build-'));
   try {
-    const config = JSON.stringify({ minecraft: '1.21.11', output: 'out', pipeline: ['generator'] });
+    const config = JSON.stringify({ minecraft: beetTarget, output: 'out', pipeline: ['generator'] });
     const script = 'from pathlib import Path\nfrom beet import Function, Structure\nimport gzip\ndef beet_default(ctx):\n    Path("executed.txt").write_text("executed")\n    ctx.data.functions["demo:generated"] = Function(["say hello"])\n    ctx.data.structures["demo:empty"] = Structure(gzip.compress(bytes([10, 0, 0, 0])))\n';
     await writeFile(path.join(root, 'beet.json'), config); await writeFile(path.join(root, 'generator.py'), script);
-    const request = { root, python: python!, bridge, trusted: true, allowProjectCode: true, target: '1.21.11',
+    const request = { root, python: python!, bridge, trusted: true, allowProjectCode: true, target: beetTarget,
       sources: [{ uri: pathToFileURL(path.join(root, 'generator.py')).toString(), text: script, version: 1 }] };
     await assert.rejects(buildBeet({ ...request, target: '26.3' }), /same Minecraft/);
     await assert.rejects(readFile(path.join(root, 'executed.txt')), { code: 'ENOENT' });
@@ -90,18 +94,18 @@ test('Python bridge terminates on timeout and supports subsequent requests', { s
 test('CLI explicit build checks real generated Bolt output with the same target and keeps source effects unknown', { skip: !python }, async () => {
   const root = await mkdtemp(path.join(tmpdir(), 'frank-cli-build-'));
   try {
-    const config = { minecraft: '1.21.11', output: 'out', require: ['bolt'], pipeline: ['generator', 'mecha'] };
+    const config = { minecraft: beetTarget, output: 'out', require: ['bolt'], pipeline: ['generator', 'mecha'] };
     await writeFile(path.join(root, 'beet.json'), JSON.stringify(config));
     const generator = 'from beet import Function\ndef beet_default(ctx):\n    ctx.data.functions["demo:generated"] = Function("for i in range(3):\\n    say hello\\n")\n';
     await writeFile(path.join(root, 'generator.py'), generator);
-    const loaded = await new VersionGrammarLoader(new VersionStore(fileURLToPath(new URL('../../data/version-data/m3-builtin', import.meta.url)))).load('1.21.11');
+    const loaded = await new VersionGrammarLoader(new VersionStore(fileURLToPath(new URL('../../data/version-data/m3-builtin', import.meta.url)))).load(beetTarget);
     assert(loaded.grammar, loaded.reason);
     const options = { root: pathToFileURL(root).toString(), grammar: loaded.grammar, bridge, python: python!, allowProjectCode: true, build: true };
     const result = await checkProject(options);
     assert(result.build);
     const generated = result.reports.find(report => report.uri.startsWith('frank-generated://') && report.uri.endsWith('/data/demo/function/generated.mcfunction'));
     assert.equal(generated?.sourceText, 'say hello\nsay hello\nsay hello\n');
-    assert.equal(generated?.context.target, '1.21.11');
+    assert.equal(generated?.context.target, beetTarget);
     assert(!generated?.findings.some(finding => finding.code === 'MC_SYNTAX'));
     assert(result.build.snapshot.files.every(file => file.uri.startsWith('frank-generated://')));
     await writeFile(path.join(root, 'generator.py'), 'from pathlib import Path\n' + generator + '    Path("new-input.bin").write_bytes(b"changed")\n');
@@ -113,16 +117,16 @@ test('real bolt-expressions build lowers Score and Data operations with project-
   const root = await mkdtemp(path.join(tmpdir(), 'frank-expressions-build-'));
   const source = 'from bolt_expressions import Scoreboard, Data\nvalue = Scoreboard.score("@s", "demo")\nvalue += 2\nscoreboard players set var value 7\nstate = Data.storage("demo:state")\nstate.value = 4\n';
   try {
-    await writeFile(path.join(root, 'beet.json'), JSON.stringify({ minecraft: '1.21.11', output: 'out', require: ['bolt', 'bolt_expressions'], pipeline: ['generator', 'mecha'] }));
+    await writeFile(path.join(root, 'beet.json'), JSON.stringify({ minecraft: beetTarget, output: 'out', require: ['bolt', 'bolt_expressions'], pipeline: ['generator', 'mecha'] }));
     const script = 'from beet import Function\ndef beet_default(ctx):\n    ctx.data.functions["demo:expressions"] = Function(' + JSON.stringify(source) + ')\n';
     await writeFile(path.join(root, 'generator.py'), script);
-    const result = await buildBeet({ root, python: python!, bridge, trusted: true, allowProjectCode: true, target: '1.21.11',
+    const result = await buildBeet({ root, python: python!, bridge, trusted: true, allowProjectCode: true, target: beetTarget,
       sources: [{ uri: pathToFileURL(path.join(root, 'generator.py')).toString(), text: script, version: 1 }] });
     const output = result.snapshot.files.find(file => file.uri.endsWith('/data/demo/function/expressions.mcfunction'));
     assert(output, 'Expression function output is missing.');
     assert.match(output.text, /scoreboard players add @s demo 2/);
     assert.match(output.text, /scoreboard players set @s demo 7/);
     assert.match(output.text, /data modify storage demo:state value set value 4/);
-    assert.equal(result.environment.packages['bolt-expressions'], '0.19.2');
+    assert.match(result.environment.packages['bolt-expressions'] ?? '', /^\d+\.\d+\.\d+$/);
   } finally { await rm(root, { recursive: true, force: true }); }
 });

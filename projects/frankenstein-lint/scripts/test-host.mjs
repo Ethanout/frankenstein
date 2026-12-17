@@ -1,6 +1,6 @@
 import { runTests } from '@vscode/test-electron';
 import { fileURLToPath } from 'node:url';
-import { mkdir, mkdtemp } from 'node:fs/promises';
+import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
@@ -9,13 +9,17 @@ await mkdir(local, { recursive: true });
 // Separate runs must not restore dirty editors, workspace settings, or queued file events.
 const fixture = await mkdtemp(path.join(local, 'host-fixture-'));
 const profile = await mkdtemp(path.join(local, 'host-profile-'));
-const launchArgs = [fixture, '--user-data-dir', profile,
+// A saved workspace avoids VS Code's save-workspace prompt when testing multiple roots.
+const workspace = path.join(profile, 'acceptance.code-workspace');
+await writeFile(workspace, JSON.stringify({ folders: [{ path: fixture }] }));
+const launchArgs = [workspace, '--user-data-dir', profile,
   '--disable-workspace-trust', '--skip-welcome', '--skip-release-notes', '--disable-updates'];
 const extensions = process.env.VSCODE_EXTENSIONS_DIR ?? path.join(root, '.local', 'host-extensions-empty');
 await mkdir(extensions, { recursive: true });
 launchArgs.push('--extensions-dir', extensions);
 try {
   await runTests({
+    version: process.env.FRANK_TEST_VSCODE_VERSION ?? '1.146.0',
     vscodeExecutablePath: process.env.VSCODE_EXECUTABLE_PATH,
     extensionDevelopmentPath: root,
     extensionTestsPath: path.join(root, 'dist', 'host-tests.cjs'),

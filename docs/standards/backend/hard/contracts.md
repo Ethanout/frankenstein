@@ -54,6 +54,8 @@ execute store success score #is_player demo run function demo:player/is_player
 function #fn:store/modify {op:"data.a set value 1", with:{silent:true}}
 ```
 
+如果宏命令里直接写了 `$(with)`，调用时就要提供 `with`。没有可选参数时传入空复合标签，例如 `function #fn:store/modify {op:"data.a set value 1",with:{}}`。缺少占位符对应的键时，游戏无法展开这条宏。
+
 - **调用普通方法**：通过 `with storage` 从 `io` 存储下对应类的复合标签读取宏参数：
 
 ```mcfunction

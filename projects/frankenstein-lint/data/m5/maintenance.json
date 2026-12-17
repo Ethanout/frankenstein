@@ -1,0 +1,12 @@
+{
+  "fixture": "test/flow.test.ts",
+  "coreTestsPassed": true,
+  "engineChangesForNewOrdinaryEffect": 0,
+  "checks": [
+    "new command using existing parameters",
+    "named data-only set effect restores lifetime",
+    "unreviewed terminal remains unknown",
+    "missing effect binding remains unknown"
+  ],
+  "boundary": "Complex callbacks/control/structural behavior requires a local semantic module; syntax support never implies complete effects."
+}

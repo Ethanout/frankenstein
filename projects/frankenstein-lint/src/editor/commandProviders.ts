@@ -3,7 +3,7 @@ import type { EditorRequest, EditorResult } from '../model/editor.js';
 import { toRange } from './providers.js';
 
 export interface EditorSource { query(document: vscode.TextDocument, kind: EditorRequest['kind'], offset?: number, signal?: AbortSignal): Promise<EditorResult | undefined> }
-const tokenTypes = ['keyword', 'number', 'string', 'operator', 'variable', 'type', 'property', 'comment', 'macro'];
+const tokenTypes = ['keyword', 'number', 'string', 'operator', 'variable', 'type', 'property', 'comment', 'macro', 'docTag', 'docType', 'docCall', 'docName', 'docResource', 'docKeyword'];
 export const semanticLegend = new vscode.SemanticTokensLegend(tokenTypes);
 async function query(source: EditorSource, document: vscode.TextDocument, kind: EditorRequest['kind'], token: vscode.CancellationToken, offset?: number) {
   const abort = new AbortController(); if (token.isCancellationRequested) { return undefined; }
@@ -50,5 +50,19 @@ export class CommandHoverProvider implements vscode.HoverProvider {
     const text = new vscode.MarkdownString(); text.isTrusted = false;
     result.entries.forEach(entry => text.appendText(entry.text + '\n\n'));
     return new vscode.Hover(text, toRange(result.entries[0]!.range, document));
+  }
+}
+export class CommandSignatureProvider implements vscode.SignatureHelpProvider {
+  constructor(private readonly source: EditorSource) {}
+  async provideSignatureHelp(document: vscode.TextDocument, position: vscode.Position, token: vscode.CancellationToken): Promise<vscode.SignatureHelp | undefined> {
+    const result = await query(this.source, document, 'signature', token, document.offsetAt(position));
+    if (!result || !('signatures' in result) || !result.signatures.length) { return undefined; }
+    const help = new vscode.SignatureHelp(); help.activeSignature = 0; help.activeParameter = result.signatures[0]!.activeParameter ?? 0;
+    help.signatures = result.signatures.map(value => {
+      const info = new vscode.SignatureInformation(value.label, value.documentation + (result.reason ? '\n' + result.reason : ''));
+      info.parameters = value.parameters.map(parameter => new vscode.ParameterInformation(parameter.label, parameter.documentation));
+      info.activeParameter = value.activeParameter; return info;
+    });
+    return help;
   }
 }

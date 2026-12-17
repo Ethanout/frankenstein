@@ -9,9 +9,12 @@ import { type AnalyzeRequest, type EditorSettings, type FileInput, type FileRepo
 import { isResource, owns, type Word } from '../core/text.js';
 import { markdownFrank } from '../frank/documents.js';
 import { parseFrank } from '../frank/parser.js';
-import { filterFinding, rules } from './catalog.js';
+import { findingAtLevel, rules } from './catalog.js';
 import { ResourceIndex } from './resources.js';
-import { TemporaryStorage } from './temporaryStorage.js';
+import { checkSubclassReuse } from './subclassReuse.js';
+import { LifetimeAnalyzer } from '../analysis/lifetimes.js';
+import type { FlowAnalysisResult } from '../analysis/model.js';
+import { ProjectResourceGraph } from '../project/resourceGraph.js';
 import { msg } from '../model/messages.js';
 import { messageFields, messageText, type MessageValue } from '../model/text.js';
 
@@ -19,20 +22,16 @@ interface Scope { root: string; config: PackageConfig; settings: EditorSettings;
 interface Entry { parsed: ParsedFunction; scope: Scope }
 const defaultSettings: EditorSettings = { forceStyle: false, enabled: true };
 const builtinRoles = new Set(['io', 'temp', 'data', 'ins', 'stat']);
-const temporary = (name: string): boolean => /^##?/.test(name) && !/^#?-?\d+$/.test(name);
-const scoreKey = (name: string, objective: string): string => `${objective}\0${name}`;
-const methodKey = (entry: Entry): string => {
-  const r = entry.parsed.resource!;
-  return `${r.packRoot}/${r.namespace}:${r.className}/${r.method}`;
-};
 
 /** 持久 Worker 内的索引。增量更新只解析变更文件的新命令行；跨文件规则读取已缓存事实。 */
 export class Analyzer {
-  constructor(private readonly parser: ParserBackend) {}
+  constructor(private readonly parser: ParserBackend, private readonly graphFor?: (uri: string) => ProjectResourceGraph) {}
+  private readonly lifetimes = new LifetimeAnalyzer();
+  private flowResult?: FlowAnalysisResult;
   private readonly resources = new ResourceIndex();
   private readonly files = new Map<string, FileInput>();
   private readonly functions = new Map<string, ParsedFunction>();
-  private readonly documents = new Map<string, { text: string; findings: Finding[]; hovers: FileReport['hovers']; coverage?: FileReport['coverage'] }>();
+  private readonly documents = new Map<string, { text: string; grammar?: string; findings: Finding[]; hovers: FileReport['hovers']; coverage?: FileReport['coverage']; expressions?: FileReport['expressions'] }>();
 
   analyze(request: AnalyzeRequest): { reports: FileReport[]; parsedLines: number } {
     // reset 替换索引成员，但保留仍存在文件的解析缓存。
@@ -97,8 +96,9 @@ export class Analyzer {
       }
       if (parsed) {
         report.hovers = parsed.doc.hovers;
+        report.expressions = parsed.doc.frank?.expressions;
         report.coverage!.push(...parsed.doc.coverage);
-        report.findings.push(...parsed.syntaxFindings);
+        report.findings.push(...parsed.syntaxFindings.filter(finding => !parsed.resource || finding.coverage?.stage !== 'effects'));
         const syntaxReason = file.syntax === 'bolt' || file.uri.endsWith('.bolt')
           ? msg('rule.boltUnchecked')
           : !scope.settings.grammar ? scope.settings.syntaxReasonData ?? scope.settings.syntaxReason ?? msg('rule.noGrammar')
@@ -114,15 +114,16 @@ export class Analyzer {
           coverage: { code: 'UNSUPPORTED_PARSER', stage: 'syntax', affects: ['score', 'storage', 'calls', 'resources'], reason, reasonData } });
       } else if (file.uri.endsWith('.md') || file.uri.endsWith('.frank')) {
         let cached = this.documents.get(file.uri);
-        if (!cached || cached.text !== file.text) {
+        if (!cached || cached.text !== file.text || cached.grammar !== grammarKey(scope.settings.grammar)) {
           const content = file.text.split(/\r?\n/);
-          const parsedDocument = file.uri.endsWith('.md') ? markdownFrank(content, this.parser)
-            : parseFrank(content.map((text, line) => ({ text, line, column: 0 })), true, this.parser);
-          cached = { text: file.text, findings: parsedDocument.findings, hovers: parsedDocument.hovers, coverage: parsedDocument.coverage };
+          const parsedDocument = file.uri.endsWith('.md') ? markdownFrank(content, this.parser, scope.settings.grammar)
+            : parseFrank(content.map((text, line) => ({ text, line, column: 0 })), true, this.parser, { grammar: scope.settings.grammar });
+          cached = { text: file.text, grammar: grammarKey(scope.settings.grammar), findings: parsedDocument.findings, hovers: parsedDocument.hovers, coverage: parsedDocument.coverage, expressions: parsedDocument.expressions };
           this.documents.set(file.uri, cached);
         }
         report.findings.push(...cached.findings); report.hovers = cached.hovers;
         report.coverage!.push(...cached.coverage ?? []);
+        report.expressions = cached.expressions;
       }
     }
     const byId = new Map<string, Entry[]>();
@@ -140,8 +141,31 @@ export class Analyzer {
     for (const { file, finding } of this.resources.check(file => scopeFor(file).config)) {
       reportFor(file).findings.push(finding);
     }
-    const invalidates = computeInvalidations(entries, byId);
-    const initialReads = new Map(entries.map(entry => [entry.parsed.file.uri, readsBeforeWrite(entry.parsed)]));
+    const graphs = new Map<string, ProjectResourceGraph>();
+    const graphFor = this.graphFor ?? ((uri: string) => {
+      const scope = scopeFor(this.files.get(uri)!);
+      const key = JSON.stringify([scope.settings.resources, grammarKey(scope.settings.grammar)]);
+      let graph = graphs.get(key);
+      if (!graph) { graph = new ProjectResourceGraph(this.files.values(), scope.settings.grammar, this.parser, scope.settings.resources); graphs.set(key, graph); }
+      return graph;
+    });
+    this.flowResult = this.lifetimes.analyze(entries.map(entry => ({ parsed: entry.parsed, config: entry.scope.config })), graphFor,
+      JSON.stringify([Object.entries(request.settings).map(([root, settings]) => [root, settings.resources, settings.dataIdentity, grammarKey(settings.grammar)]),
+        [...this.files.values()].filter(file => !/\.(?:mcfunction|bolt)$/.test(file.uri)).map(file => [file.uri, file.text, file.nbt])]));
+    const reuseGraphs = new Set<ProjectResourceGraph>();
+    for (const entry of entries) {
+      if (!entry.scope.config.style || !entry.parsed.resource!.className.includes('.')) { continue; }
+      const graph = graphFor(entry.parsed.file.uri);
+      if (reuseGraphs.has(graph)) { continue; }
+      reuseGraphs.add(graph);
+      for (const result of checkSubclassReuse(graph)) {
+        if (!scopeFor(result.file).config.style) { continue; }
+        const report = reportFor(result.file);
+        if (result.finding) { report.findings.push(result.finding); }
+        if (result.unchecked) { report.coverage!.push({ ...span(), ...result.unchecked }); }
+      }
+    }
+    for (const [uri, findings] of this.flowResult.findings) { const file = this.files.get(uri); if (file) { reportFor(file).findings.push(...findings); } }
     for (const entry of entries) {
       const { parsed, scope } = entry;
       const r = parsed.resource!;
@@ -170,9 +194,6 @@ export class Analyzer {
         }
         checkDoc(entry, add);
       }
-      const live = new Set<string>();
-      const expired = new Set<string>();
-      const tempStorage = new TemporaryStorage(`${r.namespace}:temp`, this.parser);
       for (const [line, fact] of parsed.facts) {
         const checkScore = (score: typeof fact.scores[number]): void => {
           if (!scope.config.style) { return; }
@@ -187,11 +208,6 @@ export class Analyzer {
             if (score.value !== expected) { add('V6', msg("rule.constant", {"0": player, "1": expected}), line, token); }
           }
           if (fake && objective === r.namespace) { checkPrivateVariable(player, r.className, (message) => add('V2', message, line, token)); }
-          if (temporary(player)) {
-            const key = scoreKey(player, objective);
-            if (score.read && expired.has(key)) { add('V7', msg("rule.tempScore", {"0": player}), line, token); }
-            if (score.write) { live.add(key); if (score.definite) { expired.delete(key); } }
-          }
         };
         if (scope.config.style) {
           const caller = this.resources.entries.get(parsed.file.uri)!.identity;
@@ -202,50 +218,17 @@ export class Analyzer {
           }
         }
         for (const event of fact.events) {
-          if (event.kind === 'unknown') { live.clear(); expired.clear(); tempStorage.forget(); continue; }
           if (event.kind === 'score') { checkScore(event.use); continue; }
-          if (event.kind === 'storage') {
-            const storage = event.use;
-            if (scope.config.style) {
-              if (storage.read && tempStorage.expired(storage)) {
-                add('V7', msg("rule.tempStorage", {"0": storage.id, "1": storage.path ?? ''}), line, storage.token);
-              }
-              tempStorage.write(storage);
-            }
-            continue;
-          }
+          if (event.kind !== 'call') { continue; }
           const call = event.token;
           const id = call.value.replace(/^#/, '');
           if (!isResource(id)) { continue; } // 宏生成的动态调用留给上游，不猜测目标。
           const candidates = byId.get(id) ?? [];
           const target = candidates.find(x => x.parsed.resource!.packRoot === r.packRoot) ?? (candidates.length === 1 ? candidates[0] : undefined);
-          const tag = call.value.startsWith('#');
           if (target?.parsed.doc.deprecated) {
             const section = target.parsed.doc.sections.find(s => s.tag === 'deprecated')!;
             add('C13', msg("rule.deprecated", {"0": id}), line, call,
               [{ uri: target.parsed.file.uri, span: span(section.line, 0, target.parsed.lines[section.line]!.length), ...messageFields(msg('rule.deprecatedAt')) }]);
-          }
-          if (scope.config.style) {
-            if (target && !tag && !event.deferred) {
-              if (!safeInternalCall(entry, target)) {
-                const readFirst = initialReads.get(target.parsed.file.uri)!;
-                if ([...live].some(key => readFirst.has(key) && temporary(key.split('\0')[1]!))) { add('V4', msg("rule.tempInput", {"0": id}), line, call); }
-              }
-            }
-            if (event.deferred) { continue; }
-            const summary = target ? invalidates.get(target.parsed.file.uri) : undefined;
-            if (target && safeInternalCall(entry, target) && summary === 'unknown') {
-              const reasonData = msg('rule.unknownCall', { '0': id }); const reason = messageText(reasonData);
-              findings.push({ ...commandSpan(parsed, line, call.start, call.end), code: 'MC_UNCHECKED', severity: 'information', ...messageFields(reasonData),
-                coverage: { code: 'UNKNOWN_EFFECT', stage: 'effects', affects: ['score', 'storage', 'calls'], reason, reasonData } });
-              live.clear(); expired.clear(); tempStorage.forget();
-              continue;
-            }
-            const invalidatesAll = tag || !target || !safeInternalCall(entry, target) || summary === 'invalidates';
-            if (invalidatesAll) { tempStorage.invalidate(); }
-            for (const key of live) {
-              if (invalidatesAll || key.split('\0')[1]!.startsWith('##')) { expired.add(key); }
-            }
           }
         }
         for (const objective of fact.objectives) {
@@ -275,15 +258,13 @@ export class Analyzer {
     for (const report of reports.values()) {
       const scope = scopeFor(this.files.get(report.uri)!);
       const level = !request.targetUri || request.targetUri === report.uri ? request.level ?? scope.config.level : scope.config.level;
-      report.findings = scope.settings.enabled ? report.findings.filter(x => filterFinding(x, level)) : [];
+      report.findings = scope.settings.enabled ? report.findings.flatMap(finding => {
+        const adjusted = findingAtLevel(finding, level);
+        return adjusted ? [adjusted] : [];
+      }) : [];
       if (!scope.settings.enabled) {
         report.hovers = [];
         report.coverage = [{ ...span(), code: 'DISABLED', stage: 'project', affects: ['score', 'storage', 'calls', 'resources'], reason: messageText(msg('rule.disabled')), reasonData: msg('rule.disabled') }];
-      }
-      if (level === 0) {
-        // F10: configuration/parser errors remain actionable; standards violations are advisory.
-        report.findings = report.findings.map(finding => rules[finding.code]
-          ? { ...finding, severity: 'information' as const } : finding);
       }
       // 同一命令的读写可重合；避免一行重复显示相同规则和消息。
       report.findings = [...new Map(report.findings.map(x => [`${x.code}:${x.line}:${x.start}:${x.message}`, x])).values()];
@@ -291,74 +272,22 @@ export class Analyzer {
     return { reports: [...reports.values()], parsedLines };
   }
   parsedFunction(uri: string): ParsedFunction | undefined { return this.functions.get(uri); }
+  functionFlow(uri: string) { return this.flowResult?.programs.get(uri); }
+  functionSummary(uri: string) { return this.flowResult?.summaries.get(uri); }
 }
 
 function append<T>(map: Map<string, T[]>, key: string, value: T): void { const values = map.get(key) ?? []; values.push(value); map.set(key, values); }
 function longestParent(uri: string, roots: string[]): string | undefined { return roots.filter(root => uri === root || uri.startsWith(`${root}/`)).sort((a, b) => b.length - a.length)[0]; }
 function undecorate(name: string): string { return name.replace(/^__/, '').replace(/__$/, ''); }
-function isPrivate(method: string): boolean { return method.startsWith('__') && !method.endsWith('__'); }
 function lowerName(name: string): boolean { return /^[a-z0-9_.-]+$/.test(name); }
 function checkPrivateVariable(name: string, currentClass: string, issue: (message: MessageValue) => void): void {
   const match = /^(.+)\.(__[a-z0-9_]+)(?:[.\[]|$)/.exec(name);
   if (match && !match[2]!.endsWith('__') && match[1] !== currentClass) { issue(msg("rule.privateVariable", {"0": name, "1": match[1]!, "2": currentClass})); }
 }
-function safeInternalCall(caller: Entry, callee: Entry): boolean {
-  const a = caller.parsed.resource!; const b = callee.parsed.resource!;
-  return a.packRoot === b.packRoot && a.namespace === b.namespace && (methodKey(caller) === methodKey(callee)
-    || (a.className === b.className && isPrivate(b.method)));
-}
 function isAlias(a: Entry, b: Entry): boolean {
   const facts = [...a.parsed.facts.values()];
   return facts.length === 1 && facts[0]!.calls.length === 1 && facts[0]!.calls[0]!.value === b.parsed.resource!.id
     && /^(?:return\s+run\s+)?function\s+\S+\s*$/.test(a.parsed.fragments.get([...a.parsed.facts.keys()][0]!)!.text);
-}
-function readsBeforeWrite(parsed: ParsedFunction): Set<string> {
-  const defined = new Set<string>(); const reads = new Set<string>();
-  for (const fact of parsed.facts.values()) {
-    for (const event of fact.events) {
-      // Reads before the gap are certain; nothing after it is a proven input dependency.
-      if (event.kind === 'unknown') { return reads; }
-      if (event.kind !== 'score') { continue; }
-      const score = event.use;
-      const key = scoreKey(score.name, score.objective);
-      if (score.read && !defined.has(key)) { reads.add(key); }
-      if (score.write && score.definite) { defined.add(key); }
-    }
-  }
-  return reads;
-}
-function computeInvalidations(entries: Entry[], byId: Map<string, Entry[]>): Map<string, 'preserves' | 'invalidates' | 'unknown'> {
-  const result = new Map<string, 'preserves' | 'invalidates' | 'unknown'>();
-  const callers = new Map<string, Set<string>>();
-  for (const entry of entries) {
-    let state: 'preserves' | 'invalidates' | 'unknown' = 'preserves';
-    for (const fact of entry.parsed.facts.values()) {
-      for (const event of fact.events) {
-          if (event.kind === 'unknown') { state = 'unknown'; continue; }
-          if (event.kind !== 'call' || event.deferred) { continue; }
-          const call = event.token;
-          const target = byId.get(call.value)?.find(x => x.parsed.resource!.packRoot === entry.parsed.resource!.packRoot);
-          if (!target || !safeInternalCall(entry, target)) { if (state !== 'unknown') { state = 'invalidates'; } }
-          else {
-            const dependents = callers.get(target.parsed.file.uri) ?? new Set<string>();
-            dependents.add(entry.parsed.file.uri); callers.set(target.parsed.file.uri, dependents);
-          }
-      }
-    }
-    result.set(entry.parsed.file.uri, state);
-  }
-  // 反向传播一次，处理递归环而不反复遍历整个工作区。
-  const queue = [...result.keys()];
-  for (let i = 0; i < queue.length; i++) {
-    for (const caller of callers.get(queue[i]!) ?? []) {
-      const current = result.get(caller)!;
-      const incoming = result.get(queue[i]!)!;
-      const next = current === 'unknown' || incoming === 'unknown' ? 'unknown'
-        : current === 'invalidates' || incoming === 'invalidates' ? 'invalidates' : 'preserves';
-      if (next !== current) { result.set(caller, next); queue.push(caller); }
-    }
-  }
-  return result;
 }
 function checkDoc(entry: Entry, add: (code: string, message: MessageValue, line?: number, token?: Word) => void): void {
   const { parsed } = entry;

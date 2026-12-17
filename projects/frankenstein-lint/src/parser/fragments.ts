@@ -43,7 +43,7 @@ export function commandFragments(file: FileInput): LogicalCommand[] {
 }
 
 /** Removed indentation and continuation characters do not have an unambiguous logical cursor. */
-export function fragmentOffset(fragment: LogicalCommand, offset: number): number | undefined {
+export function fragmentOffset(fragment: Pick<LogicalCommand, 'map'>, offset: number): number | undefined {
   const matches = fragment.map.segments.filter(segment => segment.precision === 'exact').flatMap(segment => segment.sources.flatMap(source =>
     source.range.start <= offset && offset <= source.range.end
       ? [segment.generated.start + offset - source.range.start] : []));

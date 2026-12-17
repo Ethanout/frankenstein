@@ -5,6 +5,7 @@ import { minimatch } from 'minimatch';
 import { parseResourceProject, type ResourceProject } from './resourceConfig.js';
 import { MessageError } from '../model/errors.js';
 import { message } from '../model/messages.js';
+import { loadScanPolicy, type ScanPolicy } from './scanPolicy.js';
 
 export const projectInclude = '**/{*.mcfunction,*.bolt,*.md,*.frank,*.txt,*.py,pack.mcmeta,frank.project.json,data/**/*.json,data/**/*.nbt}';
 export const defaultExclude = '**/{node_modules,.git,.venv,venv,__pycache__,.beet_cache,archive,.archive,.local,.download,.jar_extract,.snapshot,.vscode-test}/**';
@@ -20,12 +21,12 @@ export interface ProjectEnvironment {
   gaps: CoverageGap[];
 }
 export interface ProjectHost {
-  enumerate(root: string, include: string, exclude: string | undefined, limit: number, skip?: (uri: string) => boolean): Promise<string[]>;
+  enumerate(root: string, include: string, exclude: string | undefined, limit: number, skip?: (uri: string, isDirectory?: boolean) => boolean): Promise<string[]>;
   read(uri: string): Promise<FileInput>;
   overlays(): FileInput[];
   settings(root: string, target?: string): Promise<EditorSettings>;
 }
-export interface ProjectSnapshot { files: Map<string, FileInput>; settings: Record<string, EditorSettings>; coverage: CoverageGap[] }
+export interface ProjectSnapshot { files: Map<string, FileInput>; settings: Record<string, EditorSettings>; coverage: CoverageGap[]; scanPolicy: ScanPolicy }
 export const isParent = (root: string, uri: string): boolean => root === uri || uri.startsWith(root.replace(/\/$/, '') + '/');
 export function excludedUri(root: string, uri: string, exclude?: string): boolean {
   if (!exclude || !isParent(root, uri)) { return false; }
@@ -34,20 +35,22 @@ export function excludedUri(root: string, uri: string, exclude?: string): boolea
 }
 
 /** Assemble a complete snapshot before publishing; a bounded scan never becomes a partial index. */
-export async function loadProject(host: ProjectHost, roots: string[], environment: ProjectEnvironment, options: { maxFiles: number; exclude?: string }): Promise<ProjectSnapshot> {
+export async function loadProject(host: ProjectHost, roots: string[], environment: ProjectEnvironment, options: { maxFiles: number; exclude?: string; scanPolicy?: ScanPolicy; signal?: AbortSignal }): Promise<ProjectSnapshot> {
+  const policy = options.scanPolicy ?? await loadScanPolicy(host, roots, options.exclude, options.maxFiles, options.signal);
+  const skip = (uri: string, isDirectory?: boolean) => { options.signal?.throwIfAborted(); return environment.generated(uri) || policy.excludes(uri, isDirectory); };
   const scans = await Promise.all(roots.map(root => environment.generated(root) ? []
-    : host.enumerate(root, projectInclude, options.exclude, options.maxFiles + 1, environment.generated)));
-  const uris = [...new Set(scans.flat())].filter(uri => !environment.generated(uri));
+    : host.enumerate(root, projectInclude, options.exclude, options.maxFiles + 1, skip)));
+  const uris = [...new Set([...scans.flat(), ...policy.configs.keys()])].filter(uri => !environment.generated(uri));
   if (uris.length > options.maxFiles || scans.some(files => files.length > options.maxFiles)) {
     throw new MessageError('project.limit', { limit: options.maxFiles });
   }
   const files = new Map<string, FileInput>();
   let cursor = 0;
   await Promise.all(Array.from({ length: Math.min(8, uris.length) }, async () => {
-    while (cursor < uris.length) { const file = await host.read(uris[cursor++]!); files.set(file.uri, environment.syntax(file)); }
+    while (cursor < uris.length) { options.signal?.throwIfAborted(); const uri = uris[cursor++]!; const file = policy.configs.get(uri) ?? await host.read(uri); files.set(file.uri, environment.syntax(file)); }
   }));
   const projects = new Map<string, ResourceProject>();
-  for (const file of host.overlays()) { if (basename(file.uri) === 'frank.project.json' && roots.some(root => isParent(root, file.uri))) { files.set(file.uri, file); } }
+  for (const file of host.overlays()) { if (basename(file.uri) === 'frank.project.json' && !skip(file.uri) && roots.some(root => isParent(root, file.uri) && !excludedUri(root, file.uri, options.exclude))) { files.set(file.uri, file); } }
   for (const file of files.values()) {
     if (basename(file.uri) === 'frank.project.json') {
       const overlay = host.overlays().find(candidate => candidate.uri === file.uri);
@@ -60,7 +63,10 @@ export async function loadProject(host: ProjectHost, roots: string[], environmen
       if ([...scanned].some(root => isParent(root, pack.root))) { continue; }
       scanned.add(pack.root);
       let extra: string[];
-      try { extra = await host.enumerate(pack.root, projectInclude, options.exclude, options.maxFiles + 1, environment.generated); }
+      try {
+        policy.merge(await loadScanPolicy(host, [pack.root], options.exclude, options.maxFiles, options.signal));
+        extra = [...new Set([...await host.enumerate(pack.root, projectInclude, options.exclude, options.maxFiles + 1, skip), ...policy.configs.keys()])];
+      }
       catch (error) {
         if (!['ENOENT', 'FileNotFound'].includes(String((error as { code?: string }).code))) { throw error; }
         project.context.complete = false;
@@ -72,14 +78,14 @@ export async function loadProject(host: ProjectHost, roots: string[], environmen
       if (extra.length > options.maxFiles || new Set([...files.keys(), ...extra]).size > options.maxFiles) { throw new MessageError('project.dependencyLimit'); }
       let next = 0;
       await Promise.all(Array.from({ length: Math.min(8, extra.length) }, async () => {
-        while (next < extra.length) { const file = await host.read(extra[next++]!); files.set(file.uri, environment.syntax(file)); }
+        while (next < extra.length) { options.signal?.throwIfAborted(); const file = await host.read(extra[next++]!); files.set(file.uri, environment.syntax(file)); }
       }));
     }
   }
   const allRoots = [...scanned];
   for (const file of host.overlays()) {
     if (supportedUri(file.uri) && allRoots.some(root => isParent(root, file.uri) && !excludedUri(root, file.uri, options.exclude))
-      && !environment.generated(file.uri)) { files.set(file.uri, environment.syntax(file)); }
+      && !skip(file.uri)) { files.set(file.uri, environment.syntax(file)); }
   }
   if (files.size > options.maxFiles) { throw new MessageError('project.overlayLimit', { limit: options.maxFiles }); }
   const contexts = new Set([...allRoots, ...projects.keys(), ...[...projects.values()].flatMap(project => project.context.packs.map(pack => pack.root))]);
@@ -90,5 +96,6 @@ export async function loadProject(host: ProjectHost, roots: string[], environmen
     const current = await host.settings(root, project?.target);
     return [root, { ...current, resources: project?.context ?? current.resources, locale: current.localeOverride ? current.locale : project?.locale ?? current.locale }];
   })));
-  return { files, settings, coverage };
+  options.signal?.throwIfAborted();
+  return { files, settings, coverage, scanPolicy: policy };
 }

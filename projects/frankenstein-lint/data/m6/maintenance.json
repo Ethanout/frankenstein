@@ -1,0 +1,14 @@
+{
+  "tests": [
+    "test/expressions.test.ts",
+    "test/contractHosts.test.ts"
+  ],
+  "engineChangesForNewReviewedSetCommand": 0,
+  "checks": [
+    "existing parameter command and named set effect enters the same symbolic engine",
+    "missing terminal review remains unknown",
+    "exact-target arithmetic is gated by official evidence",
+    "CLI, Worker and service share outcomes"
+  ],
+  "boundary": "New control or arithmetic semantics requires a local module and official evidence; missing semantics never silently inherits another target."
+}

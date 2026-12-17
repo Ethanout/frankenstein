@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-11-12",
-  "standardSha256": "95f80bf9aa92269b7606027bb31b21e33e96314463cd0c35ec95d6bda646634c",
+  "reviewed": "2026-11-28",
+  "standardSha256": "935c23a1368ff5f952c71f538dd6cd369979cac461ee86b95bbb274b099a16b1",
   "rules": {
     "C1": {
       "status": "partial",
@@ -53,8 +53,8 @@
         "test/config.test.ts"
       ],
       "limit": "只检查 world_entity 声明中的 UUID，未发现任意命令内 UUID。",
-      "detection": 2,
-      "source": "4300a77d7755ff209474a46300ef3f4bace502db30d49ec6a08387e121670cb0"
+      "detection": 3,
+      "source": "2838756bc4ed0bae855cd71d294c9c75e118f80c1aba15742f500d7b2d81e5cc"
     },
     "C5": {
       "status": "manual",
@@ -146,8 +146,8 @@
         "test/analyzer.test.ts"
       ],
       "limit": "版本格式、声明和识别方案；未验证公开 API 演进及整个项目的一致性。",
-      "detection": 2,
-      "source": "38b42e7ec43be0f60b81076e23956ed517286de97026ae2cd5123022f8836c04"
+      "detection": 3,
+      "source": "77ac81dacb87c3cfa9df884bbfdf8b05c0992427787429a708b114f0eb5948d2"
     },
     "C13": {
       "status": "partial",
@@ -160,8 +160,8 @@
         "test/analyzer.test.ts"
       ],
       "limit": "直接调用的 deprecated 提示；未证明保留时长。",
-      "detection": 2,
-      "source": "5eed382973f207db3475861c10eabe2239dd94c444f159a4704ec75cced2f8af"
+      "detection": 3,
+      "source": "f8e19101fff3749e9aee63719f85a150ad919f1bf406154ac6015246ae529dbc"
     },
     "C14": {
       "status": "manual",
@@ -218,8 +218,8 @@
         "test/analyzer.test.ts"
       ],
       "limit": "版本格式、声明和识别方案；未验证公开 API 演进及整个项目的一致性。",
-      "detection": 1,
-      "source": "038d4ee6a401894a2470f009f0337d0f000005a90a06b032478d5b0a1e8ab81f"
+      "detection": 2,
+      "source": "4485b9c27e9884073f85f4b011e8ca8bc4297890c6a57db34203da978720b5f5"
     },
     "C19": {
       "status": "partial",
@@ -322,8 +322,8 @@
         "test/analyzer.test.ts"
       ],
       "limit": "显式索引和有限引用模式；同名意义、复杂别名、完整回调、跨包标签合并和例外需人工判断。",
-      "detection": 1,
-      "source": "ce3c73eb28679bf17017a4be8e7bbd778712d3878dafda85886c7c670a391c86"
+      "detection": 2,
+      "source": "8e02c0c0f90cf27a20541490901b1552decfc457964375cb2642c873adf72f44"
     },
     "N3": {
       "status": "partial",
@@ -386,8 +386,8 @@
         "test/analyzer.test.ts"
       ],
       "limit": "显式索引和有限引用模式；同名意义、复杂别名、完整回调、跨包标签合并和例外需人工判断。",
-      "detection": 1,
-      "source": "e9a430b178c8b0cd13d7158b544cd8aefee32222c7bda02fc30e33ea12c79352"
+      "detection": 3,
+      "source": "ecc5093a398a9b3dc1a05c67ade11ada0e016c90cc9d1e48524c557b085c9534"
     },
     "N8": {
       "status": "manual",
@@ -411,8 +411,8 @@
         "test/analyzer.test.ts"
       ],
       "limit": "显式索引和有限引用模式；同名意义、复杂别名、完整回调、跨包标签合并和例外需人工判断。",
-      "detection": 2,
-      "source": "0b2a6b09b3559a1a9e1296e9cb61f724ce5d0130defdf3f2585c96cca6d82db7"
+      "detection": 3,
+      "source": "b837fcd025e51a895e9b79c11e3408f0c0267f51e4ac9a209e48e8625837a110"
     },
     "N10": {
       "status": "manual",
@@ -436,8 +436,8 @@
         "test/analyzer.test.ts"
       ],
       "limit": "显式索引和有限引用模式；同名意义、复杂别名、完整回调、跨包标签合并和例外需人工判断。",
-      "detection": 1,
-      "source": "0d01cc1797cdf10eab2898b10219cfa336cc30ddf6f5c3dc1e9a653a867699db"
+      "detection": 2,
+      "source": "85cfcf18f7724cd03a22f54b7260e85bfea9823b7eee33ea4a6118c79feb53a9"
     },
     "N12": {
       "status": "manual",
@@ -448,7 +448,7 @@
       "evidence": [],
       "limit": "规范未授予该编号自动诊断资格；相关约定可参与索引或工具语义，不提升为自动违规。",
       "detection": null,
-      "source": "21928bd6cf105caa279f25e1010fbae4b5405ab3ffcbc954886d7cba72b65aa4"
+      "source": "96725637a9cab01095d96767875474a8fe2949b548eeb2d8d4d6c2eae7d03c5f"
     },
     "N13": {
       "status": "partial",
@@ -461,8 +461,8 @@
         "test/analyzer.test.ts"
       ],
       "limit": "显式索引和有限引用模式；同名意义、复杂别名、完整回调、跨包标签合并和例外需人工判断。",
-      "detection": 1,
-      "source": "8fa29fe785f18f59499648e306d8e2ea286473dc47b8567a59cfdc89712b9326"
+      "detection": 2,
+      "source": "e6ec3563fb698a1a0783d21a0a8a8e583627719cd78abed7842fd4831a790c47"
     },
     "N14": {
       "status": "manual",
@@ -473,7 +473,7 @@
       "evidence": [],
       "limit": "规范未授予该编号自动诊断资格；相关约定可参与索引或工具语义，不提升为自动违规。",
       "detection": null,
-      "source": "bb06b36ad43fb8d5787c8ee37651914895be21805e58a8193e65be738c235e2b"
+      "source": "833722bc74c90ab60e379a379c31a3c692522ec284f5396ce50fc886f6190362"
     },
     "N15": {
       "status": "manual",
@@ -511,8 +511,8 @@
         "test/analyzer.test.ts"
       ],
       "limit": "显式索引和有限引用模式；同名意义、复杂别名、完整回调、跨包标签合并和例外需人工判断。",
-      "detection": 2,
-      "source": "6954ab01fd90877b75f14a0820454855441f4fa8dd6e85a9e89d4c5dbdc9e9e4"
+      "detection": 3,
+      "source": "c835adc01cc4f05b4785a75b780f5953a2ba44d00ef5a62bd54225ba73040f88"
     },
     "N18": {
       "status": "partial",
@@ -526,7 +526,7 @@
       ],
       "limit": "显式索引和有限引用模式；同名意义、复杂别名、完整回调、跨包标签合并和例外需人工判断。",
       "detection": 1,
-      "source": "7780234b80c756f6deb354ad8cd0140ede05b3cb4990dfe1412df8e8a6a5f414"
+      "source": "4e3b9732fc467debe4bc54d5adbd8b956111e4c5c21e80063f8c950997715097"
     },
     "N19": {
       "status": "partial",
@@ -576,7 +576,7 @@
       ],
       "limit": "显式索引和有限引用模式；同名意义、复杂别名、完整回调、跨包标签合并和例外需人工判断。",
       "detection": 2,
-      "source": "9b1fdfbb5705a7a0c8523e8a932554511350cabcf5cc72f12d68ea771345ba05"
+      "source": "f0d951e5168d88fe8c382f4da478dced4784800041bd19886995da3200e47f9b"
     },
     "N23": {
       "status": "manual",
@@ -587,7 +587,7 @@
       "evidence": [],
       "limit": "规范未授予该编号自动诊断资格；相关约定可参与索引或工具语义，不提升为自动违规。",
       "detection": null,
-      "source": "5e4eede46c18ce291752dd012d27d67653fa5447644f8257e0e4e11dcf3880f7"
+      "source": "02f967f234f69b9391c16cc34c2e7455ac33a27e9f87a0d2db38264a5c008acb"
     },
     "N24": {
       "status": "partial",
@@ -600,8 +600,8 @@
         "test/analyzer.test.ts"
       ],
       "limit": "显式索引和有限引用模式；同名意义、复杂别名、完整回调、跨包标签合并和例外需人工判断。",
-      "detection": 1,
-      "source": "01dcfd3b34e84b3c8c8be92ba6cf8abfc8235af435741f45402130d0cee7a1bb"
+      "detection": 2,
+      "source": "18334397f5f0a316d62a6c598e2c7db1cfeaf3e1218ddcba79b3dccdb58c7fef"
     },
     "N25": {
       "status": "planned",
@@ -612,8 +612,8 @@
       ],
       "evidence": [],
       "limit": "有自动检测资格，但尚未实现该编号的检查；C7 不能用补充接口清单替代公开文档。",
-      "detection": 2,
-      "source": "2ea5f8d02bd904476a14cb4faab0751697d8a2fd7adced392ab9dd3ca2a5ff87"
+      "detection": 3,
+      "source": "eea20093072fc95d738cd9f11894fcd5257e0e99b653804d322da4edd5a0f61a"
     },
     "N26": {
       "status": "partial",
@@ -626,8 +626,8 @@
         "test/analyzer.test.ts"
       ],
       "limit": "显式索引和有限引用模式；同名意义、复杂别名、完整回调、跨包标签合并和例外需人工判断。",
-      "detection": 2,
-      "source": "344a3d085458f1c53fa8b245de6687bb7fd9a39abc57811392f4829a3a601ebe"
+      "detection": 3,
+      "source": "af985f07003362a0c65704091d54ef7cd57826b173f6975178f2ea8ed8a38091"
     },
     "N27": {
       "status": "partial",
@@ -640,8 +640,8 @@
         "test/analyzer.test.ts"
       ],
       "limit": "显式索引和有限引用模式；同名意义、复杂别名、完整回调、跨包标签合并和例外需人工判断。",
-      "detection": 2,
-      "source": "bd621699b8725580ac3047b9df90f92c67e19e6417f76dbba583a712f60535b5"
+      "detection": 3,
+      "source": "0b0639445e34a8d366fddae3455bd1c65c49484be202516120da78a3a0673b85"
     },
     "N28": {
       "status": "manual",
@@ -696,7 +696,7 @@
       "evidence": [],
       "limit": "规范未授予该编号自动诊断资格；相关约定可参与索引或工具语义，不提升为自动违规。",
       "detection": null,
-      "source": "b900b35645290a36a067a5767b7a2d02fabded4363443a1a2cf5b903d19f7a82"
+      "source": "9d414708a3128f7a2ffc4df95b5a53943d0b0ca6f519f98196331204f5408cd4"
     },
     "N33": {
       "status": "manual",
@@ -707,7 +707,7 @@
       "evidence": [],
       "limit": "规范未授予该编号自动诊断资格；相关约定可参与索引或工具语义，不提升为自动违规。",
       "detection": null,
-      "source": "180d49f95aa7c9ba858704f9e71cd361652c26beec1a20cdc5e4b066ee989c67"
+      "source": "a5f4d7fddd5edd8015ab7a9f6cdac7cb12ccf83959e292204b89924ef854ede5"
     },
     "N34": {
       "status": "manual",
@@ -718,7 +718,7 @@
       "evidence": [],
       "limit": "规范未授予该编号自动诊断资格；相关约定可参与索引或工具语义，不提升为自动违规。",
       "detection": null,
-      "source": "bf7cb0a5c775348a353737341ae8c5a230a21269c0a825f0ad9737f3aae30e13"
+      "source": "c93c03206603a222b5dad00c488bfca93610a68de25ce9555fdcaa6e976438f9"
     },
     "N35": {
       "status": "manual",
@@ -753,6 +753,34 @@
       "detection": null,
       "source": "b3fb2a3b6b5ddd7676338b4698fc0e2206ab1001e200fd262987bde827552167"
     },
+    "N38": {
+      "status": "partial",
+      "mode": "diagnostic",
+      "depends": [
+        "resource-graph",
+        "complete-static-project",
+        "level-policy"
+      ],
+      "evidence": [
+        "test/subclassReuse.test.ts",
+        "test/catalog.test.ts",
+        "test/project.test.ts"
+      ],
+      "limit": "完整静态项目内按包、命名空间和类统计子类资源的外部引用，按方法归并中间过程；单方法建议中间过程，同类多方法建议私有方法，0–2 级 information、3 级 warning。每个函数子类报告一处并附引用证据；多个类复用不报告。缺依赖、动态/方言源码、语法或结构缺口、覆盖歧义及根入口归属不明时登记未检查。零调用、仅非函数资源的子类和外部公开消费者仍需人工判断，不自动搬移资源。",
+      "detection": 1,
+      "source": "ed2e35c04ce4dce695816e7fc59e5193c5c5a2a5196f67e60a1b7867ef0ae119"
+    },
+    "N39": {
+      "status": "manual",
+      "mode": "human",
+      "depends": [
+        "human-review"
+      ],
+      "evidence": [],
+      "limit": "规范未授予该编号自动诊断资格；相关约定可参与索引或工具语义，不提升为自动违规。",
+      "detection": null,
+      "source": "480b508b0e70eaa5f1c45176f88e534eaa60229d8c1fe532312916c4b25be7bb"
+    },
     "S1": {
       "status": "partial",
       "mode": "diagnostic",
@@ -765,8 +793,8 @@
         "test/commands.test.ts"
       ],
       "limit": "显式 score/storage 和配置例外；动态路径、任意结构、S7 字段与角色重名尚未全部检查。",
-      "detection": 1,
-      "source": "f9865822cd6fab474e60f5794c9e619804d46c1587c6040fdac8a9441f0a5ea6"
+      "detection": 2,
+      "source": "7f9eecc5f4457d972d564ea5eaa081649d0b8448d5de526691f4356c3bf62cd1"
     },
     "S2": {
       "status": "manual",
@@ -799,8 +827,8 @@
       ],
       "evidence": [],
       "limit": "有自动检测资格，但尚未实现该编号的检查；C7 不能用补充接口清单替代公开文档。",
-      "detection": 1,
-      "source": "3156c759e35c15aa02c18706c65a3b1f91d875d1b55787197d1f145a9f3ce8b2"
+      "detection": 2,
+      "source": "2c232e3f32c433ba2d81191c8ef4e32d846fa16b6b13996252c0717dd201f8d8"
     },
     "S5": {
       "status": "manual",
@@ -903,8 +931,8 @@
       ],
       "evidence": [],
       "limit": "有自动检测资格，但尚未实现该编号的检查；C7 不能用补充接口清单替代公开文档。",
-      "detection": 2,
-      "source": "caf6ee3d4a1b0c4b533d7fae68eed57bd19fddb25d730c6f54f3dc2afd8bc091"
+      "detection": 3,
+      "source": "576dd9602a91ae1dd4e581422d0c437d64f0f0d8b883b45842108ae1edeb901f"
     },
     "S14": {
       "status": "manual",
@@ -1062,8 +1090,8 @@
         "test/commands.test.ts"
       ],
       "limit": "显式 score/storage 和配置例外；动态路径、任意结构、S7 字段与角色重名尚未全部检查。",
-      "detection": 1,
-      "source": "6e70482cb9070cfe05fb913dae5db5982477a52a25494f513a49291f28ce5d42"
+      "detection": 2,
+      "source": "e6b4059ed3500bd8983d081278a0e680302aa5a96ba5d4ae09e07d6a3d7d1562"
     },
     "V3": {
       "status": "manual",
@@ -1081,13 +1109,16 @@
       "mode": "diagnostic",
       "depends": [
         "program-ir",
+        "control-flow",
         "call-summary"
       ],
       "evidence": [
         "test/analyzer.test.ts",
-        "test/model.test.ts"
+        "test/flow.test.ts",
+        "test/model.test.ts",
+        "test/integration/host.ts"
       ],
-      "limit": "有序显式事件和 compound-key 路径；未知效果阻断确定结论。尚无完整分支、别名、恢复值和运行时证明。",
+      "limit": "显式 CFG、调用标签顺序、分支返回、保存恢复、父子路径、条件写入、私有及中间过程、callee 输出与 ##；确定/可能诊断保留调用路径。递归、动态实体集合、结构修改及隐式世界回调有具体覆盖报告，不证明运行时状态或终止。",
       "detection": 1,
       "source": "0d1f016025f1959815e0a985fd253d20034fa183adc78e25f5bff489f662096e"
     },
@@ -1103,8 +1134,8 @@
         "test/commands.test.ts"
       ],
       "limit": "显式 score/storage 和配置例外；动态路径、任意结构、S7 字段与角色重名尚未全部检查。",
-      "detection": 1,
-      "source": "2c2d48fd9600a10475f3ee2f3784bd2bb9586eafaa91c5efc6fb3c26f046006e"
+      "detection": 2,
+      "source": "f05cd491ad8b2c0cc9bab874db73e673a2a25281b50b513d387f53dbccfbbc48"
     },
     "V6": {
       "status": "partial",
@@ -1118,21 +1149,24 @@
         "test/commands.test.ts"
       ],
       "limit": "显式 score/storage 和配置例外；动态路径、任意结构、S7 字段与角色重名尚未全部检查。",
-      "detection": 1,
-      "source": "64d8fab521390bfd606260ded0f61e69e5537aa2c07fd6eb7532863eb80835ac"
+      "detection": 2,
+      "source": "dc89781f8d069aec4c68c4b246dd648b345bd649cfdc809b6d2fa2dc40176ae9"
     },
     "V7": {
       "status": "partial",
       "mode": "diagnostic",
       "depends": [
         "program-ir",
+        "control-flow",
         "call-summary"
       ],
       "evidence": [
         "test/analyzer.test.ts",
-        "test/model.test.ts"
+        "test/flow.test.ts",
+        "test/model.test.ts",
+        "test/integration/host.ts"
       ],
-      "limit": "有序显式事件和 compound-key 路径；未知效果阻断确定结论。尚无完整分支、别名、恢复值和运行时证明。",
+      "limit": "显式 CFG、调用标签顺序、分支返回、保存恢复、父子路径、条件写入、私有及中间过程、callee 输出与 ##；确定/可能诊断保留调用路径。递归、动态实体集合、结构修改及隐式世界回调有具体覆盖报告，不证明运行时状态或终止。",
       "detection": 1,
       "source": "18757cf11db4caf0c27f90c29019e4511d0168c75a08029e137f6027e2ac66d2"
     },
@@ -1277,7 +1311,7 @@
       "evidence": [],
       "limit": "规范未授予该编号自动诊断资格；相关约定可参与索引或工具语义，不提升为自动违规。",
       "detection": null,
-      "source": "9f2b467073cb94e9dee6be7503e2140a81830c5cbc61b65f1ec4a70054049b51"
+      "source": "004d4ae236a39cc23544b7d33b3cca70d223fdc44352ea6c7335d337a66d92c7"
     },
     "D1": {
       "status": "manual",
@@ -1329,8 +1363,8 @@
         "test/frank.test.ts"
       ],
       "limit": "已识别头文档的标记、边界和非空标签；不把自然语言转换为契约。",
-      "detection": 1,
-      "source": "6dc26ace96b2905f4a09bcb573326a76776d44323231561cfabfc840c34e70ce"
+      "detection": 2,
+      "source": "806f712d40f6e28b118c1b45caf1eb8f01ab50ae9354e4f76f427152f27e14f7"
     },
     "D5": {
       "status": "manual",
@@ -1352,9 +1386,10 @@
       ],
       "evidence": [
         "test/frank.test.ts",
-        "test/analyzer.test.ts"
+        "test/analyzer.test.ts",
+        "test/expressions.test.ts"
       ],
-      "limit": "D6 仅前导斜杠；return 字面量和文档存在性；宏声明及有限上下文模式。未证明完整示例或所有出口。",
+      "limit": "D6 检查前导斜杠及准确目标语法，续行复用命令片段；return 字面量和文档存在性、宏声明及有限上下文模式。不证明示例游戏执行成功或全部文档语义。",
       "detection": 1,
       "source": "8a02fe293019bd9db6a30b6e61cd5199ecd639236ee1608a4ca9674f29a24558"
     },
@@ -1411,11 +1446,12 @@
       ],
       "evidence": [
         "test/frank.test.ts",
-        "test/analyzer.test.ts"
+        "test/analyzer.test.ts",
+        "test/expressions.test.ts"
       ],
-      "limit": "D6 仅前导斜杠；return 字面量和文档存在性；宏声明及有限上下文模式。未证明完整示例或所有出口。",
-      "detection": 2,
-      "source": "379b75aef1b87c2b4869484bf2b6356834afe48b922ea2235beba305f9b16caa"
+      "limit": "D6 检查前导斜杠及准确目标语法，续行复用命令片段；return 字面量和文档存在性、宏声明及有限上下文模式。不证明示例游戏执行成功或全部文档语义。",
+      "detection": 3,
+      "source": "2d035c0598220c8e734dd237a9f7fa373c1797b81368402c6fdf025d284d627c"
     },
     "D12": {
       "status": "partial",
@@ -1426,9 +1462,10 @@
       ],
       "evidence": [
         "test/frank.test.ts",
-        "test/analyzer.test.ts"
+        "test/analyzer.test.ts",
+        "test/expressions.test.ts"
       ],
-      "limit": "D6 仅前导斜杠；return 字面量和文档存在性；宏声明及有限上下文模式。未证明完整示例或所有出口。",
+      "limit": "D6 检查前导斜杠及准确目标语法，续行复用命令片段；return 字面量和文档存在性、宏声明及有限上下文模式。不证明示例游戏执行成功或全部文档语义。",
       "detection": 2,
       "source": "630dc4521e2141553f0018a568ba9c0ab28723f3728acaaf8d17bccfa89fb4ef"
     },
@@ -1441,11 +1478,12 @@
       ],
       "evidence": [
         "test/frank.test.ts",
-        "test/analyzer.test.ts"
+        "test/analyzer.test.ts",
+        "test/expressions.test.ts"
       ],
-      "limit": "D6 仅前导斜杠；return 字面量和文档存在性；宏声明及有限上下文模式。未证明完整示例或所有出口。",
-      "detection": 2,
-      "source": "bd07b58e1733cad996431dfb3760f6a954442698a78e60da0184893fa498225d"
+      "limit": "D6 检查前导斜杠及准确目标语法，续行复用命令片段；return 字面量和文档存在性、宏声明及有限上下文模式。不证明示例游戏执行成功或全部文档语义。",
+      "detection": 3,
+      "source": "8ab61cc3d27ddc3e8858966d4cd2ebea3df93cbe919ee09d877548c228f7262c"
     },
     "D14": {
       "status": "partial",
@@ -1456,11 +1494,12 @@
       ],
       "evidence": [
         "test/frank.test.ts",
-        "test/analyzer.test.ts"
+        "test/analyzer.test.ts",
+        "test/expressions.test.ts"
       ],
-      "limit": "D6 仅前导斜杠；return 字面量和文档存在性；宏声明及有限上下文模式。未证明完整示例或所有出口。",
-      "detection": 2,
-      "source": "f3d0d13019fc3434b1353f1f83b7f3758711f29a65c45e8ac4d3ea1cb210b3e8"
+      "limit": "D6 检查前导斜杠及准确目标语法，续行复用命令片段；return 字面量和文档存在性、宏声明及有限上下文模式。不证明示例游戏执行成功或全部文档语义。",
+      "detection": 3,
+      "source": "04e3287dbe1aab5082733da3cbe9dcd66c204c1c56e685df41696d10f077bfad"
     },
     "D15": {
       "status": "partial",
@@ -1471,9 +1510,10 @@
       ],
       "evidence": [
         "test/frank.test.ts",
-        "test/analyzer.test.ts"
+        "test/analyzer.test.ts",
+        "test/expressions.test.ts"
       ],
-      "limit": "D6 仅前导斜杠；return 字面量和文档存在性；宏声明及有限上下文模式。未证明完整示例或所有出口。",
+      "limit": "D6 检查前导斜杠及准确目标语法，续行复用命令片段；return 字面量和文档存在性、宏声明及有限上下文模式。不证明示例游戏执行成功或全部文档语义。",
       "detection": 3,
       "source": "097c536b8edc7b1be58065cf82c63c9b1aca9dc8eb619cbae32817aebc0d143a"
     },
@@ -1486,8 +1526,8 @@
       ],
       "evidence": [],
       "limit": "有自动检测资格，但尚未实现该编号的检查；C7 不能用补充接口清单替代公开文档。",
-      "detection": 2,
-      "source": "f00e31a44c0c8b3168d39c65ced7de87ccc14a649362d8be58d411e7fcd7072f"
+      "detection": 3,
+      "source": "9d43342cf6b533f1f24a44613300e957158bcf2a4f17ca2fa980a194eb165401"
     },
     "D17": {
       "status": "manual",
@@ -1714,13 +1754,15 @@
       "mode": "tool",
       "depends": [
         "configuration",
-        "project-loader"
+        "project-loader",
+        "control-flow"
       ],
       "evidence": [
         "test/config.test.ts",
-        "test/configFiles.test.ts"
+        "test/configFiles.test.ts",
+        "test/flow.test.ts"
       ],
-      "limit": "已解析、导入合并并保留 temp_tag 字面名称与完整匹配正则；尚未接入实体 tag 生命周期分析，不自动移除 tag。",
+      "limit": "temp_tag 字面名称、完整匹配正则与嵌套导入已接入实体 tag 工具分析。检查添加方法及其中间过程、提前返回和魔法方法归属；private 没有跨方法清理例外，未知实体/维度集合不证明清理。只给独立 information 工具结果，不发 V20，不自动删除 tag。",
       "detection": null,
       "source": "527df7c5ac85f15ed353a6af055528f8c35bd3ede4822e021a14c02bd77ebb42"
     },
@@ -1729,13 +1771,16 @@
       "mode": "tool",
       "depends": [
         "frank-parser",
+        "typed-values",
         "coverage"
       ],
       "evidence": [
         "test/frank.test.ts",
-        "test/model.test.ts"
+        "test/model.test.ts",
+        "test/expressions.test.ts",
+        "test/pythonChecks.test.ts"
       ],
-      "limit": "语法、名称、有限类型与未检查信息；无数学求值、实际 NBT 状态核验或形式化证明。E3 尚未计算多行条件合取。",
+      "limit": "逻辑行、定义时取值、完整静态操作数检查、NBT 实际标签和分层结果已接通；具体状态由调用方提供。高阶 NBT 转换和混合类型规则缺失时未知，不发 E 编号自动违规。",
       "detection": null,
       "source": "659094ed5c8f9bb7b1511d9ac656b066a0f2ae5c1f6ec48039ae7a7ec849086b"
     },
@@ -1744,13 +1789,16 @@
       "mode": "tool",
       "depends": [
         "frank-parser",
+        "typed-values",
         "coverage"
       ],
       "evidence": [
         "test/frank.test.ts",
-        "test/model.test.ts"
+        "test/model.test.ts",
+        "test/expressions.test.ts",
+        "test/pythonChecks.test.ts"
       ],
-      "limit": "语法、名称、有限类型与未检查信息；无数学求值、实际 NBT 状态核验或形式化证明。E3 尚未计算多行条件合取。",
+      "limit": "逻辑行、定义时取值、完整静态操作数检查、NBT 实际标签和分层结果已接通；具体状态由调用方提供。高阶 NBT 转换和混合类型规则缺失时未知，不发 E 编号自动违规。",
       "detection": null,
       "source": "d8882a6dda0714827a64b7857efe016469a1876206def9130556604524cd9d81"
     },
@@ -1759,37 +1807,50 @@
       "mode": "tool",
       "depends": [
         "frank-parser",
+        "typed-values",
         "coverage"
       ],
       "evidence": [
         "test/frank.test.ts",
-        "test/model.test.ts"
+        "test/model.test.ts",
+        "test/expressions.test.ts",
+        "test/pythonChecks.test.ts"
       ],
-      "limit": "语法、名称、有限类型与未检查信息；无数学求值、实际 NBT 状态核验或形式化证明。E3 尚未计算多行条件合取。",
+      "limit": "逻辑行、定义时取值、完整静态操作数检查、NBT 实际标签和分层结果已接通；具体状态由调用方提供。高阶 NBT 转换和混合类型规则缺失时未知，不发 E 编号自动违规。",
       "detection": null,
       "source": "e38ff9d7b99dcbbbbe0e7b0173fff98d51211a63640468247040043de270fad4"
     },
     "E4": {
-      "status": "planned",
+      "status": "partial",
       "mode": "tool",
       "depends": [
         "typed-values",
-        "symbolic-engine"
+        "symbolic-engine",
+        "explicit-python"
       ],
-      "evidence": [],
-      "limit": "尚未实现精确求值、目标整数机制、自定义类型执行和三值求值。",
+      "evidence": [
+        "test/expressions.test.ts",
+        "test/pythonChecks.test.ts",
+        "data/m6/integer-semantics.json"
+      ],
+      "limit": "精确有理数、19 版官方整数证据、三值求值、有限 Z3 证明及显式 Python/NumPy/nbtlib 检查。缺状态、未支持操作、Python 缺依赖、超时和超出有限子集均报告未知。运行时采集、通用实数判定及任意类型证明未提供。",
       "detection": null,
       "source": "f914cd0182e727814c3653e3f97ed74cca19263a9c20a13bdcd664934768dae0"
     },
     "E5": {
-      "status": "planned",
+      "status": "partial",
       "mode": "tool",
       "depends": [
         "typed-values",
-        "symbolic-engine"
+        "symbolic-engine",
+        "explicit-python"
       ],
-      "evidence": [],
-      "limit": "尚未实现精确求值、目标整数机制、自定义类型执行和三值求值。",
+      "evidence": [
+        "test/expressions.test.ts",
+        "test/pythonChecks.test.ts",
+        "data/m6/integer-semantics.json"
+      ],
+      "limit": "精确有理数、19 版官方整数证据、三值求值、有限 Z3 证明及显式 Python/NumPy/nbtlib 检查。缺状态、未支持操作、Python 缺依赖、超时和超出有限子集均报告未知。运行时采集、通用实数判定及任意类型证明未提供。",
       "detection": null,
       "source": "a58a3acce8aba8fc202079fbe7a6071704622f937a8bb44840f92ec911a4a53a"
     },
@@ -1798,25 +1859,33 @@
       "mode": "tool",
       "depends": [
         "frank-parser",
+        "typed-values",
         "coverage"
       ],
       "evidence": [
         "test/frank.test.ts",
-        "test/model.test.ts"
+        "test/model.test.ts",
+        "test/expressions.test.ts",
+        "test/pythonChecks.test.ts"
       ],
-      "limit": "语法、名称、有限类型与未检查信息；无数学求值、实际 NBT 状态核验或形式化证明。E3 尚未计算多行条件合取。",
+      "limit": "逻辑行、定义时取值、完整静态操作数检查、NBT 实际标签和分层结果已接通；具体状态由调用方提供。高阶 NBT 转换和混合类型规则缺失时未知，不发 E 编号自动违规。",
       "detection": null,
       "source": "c6f0afec6fb0717d062432d27768b1f9d2d10b6c7ea75dc1ed1fe2758e67bb46"
     },
     "E7": {
-      "status": "planned",
+      "status": "partial",
       "mode": "tool",
       "depends": [
         "typed-values",
-        "symbolic-engine"
+        "symbolic-engine",
+        "explicit-python"
       ],
-      "evidence": [],
-      "limit": "尚未实现精确求值、目标整数机制、自定义类型执行和三值求值。",
+      "evidence": [
+        "test/expressions.test.ts",
+        "test/pythonChecks.test.ts",
+        "data/m6/integer-semantics.json"
+      ],
+      "limit": "精确有理数、19 版官方整数证据、三值求值、有限 Z3 证明及显式 Python/NumPy/nbtlib 检查。缺状态、未支持操作、Python 缺依赖、超时和超出有限子集均报告未知。运行时采集、通用实数判定及任意类型证明未提供。",
       "detection": null,
       "source": "f0df845633548b677c60135d06bf8272de3c688cd3520769f80bb2d1accb5901"
     },
@@ -1825,25 +1894,33 @@
       "mode": "tool",
       "depends": [
         "frank-parser",
+        "typed-values",
         "coverage"
       ],
       "evidence": [
         "test/frank.test.ts",
-        "test/model.test.ts"
+        "test/model.test.ts",
+        "test/expressions.test.ts",
+        "test/pythonChecks.test.ts"
       ],
-      "limit": "语法、名称、有限类型与未检查信息；无数学求值、实际 NBT 状态核验或形式化证明。E3 尚未计算多行条件合取。",
+      "limit": "逻辑行、定义时取值、完整静态操作数检查、NBT 实际标签和分层结果已接通；具体状态由调用方提供。高阶 NBT 转换和混合类型规则缺失时未知，不发 E 编号自动违规。",
       "detection": null,
       "source": "2307e30cccc32ab0739069e97bebd00120d61ff0f722c537de8c918aad504d5a"
     },
     "E9": {
-      "status": "planned",
+      "status": "partial",
       "mode": "tool",
       "depends": [
         "typed-values",
-        "symbolic-engine"
+        "symbolic-engine",
+        "explicit-python"
       ],
-      "evidence": [],
-      "limit": "尚未实现精确求值、目标整数机制、自定义类型执行和三值求值。",
+      "evidence": [
+        "test/expressions.test.ts",
+        "test/pythonChecks.test.ts",
+        "data/m6/integer-semantics.json"
+      ],
+      "limit": "精确有理数、19 版官方整数证据、三值求值、有限 Z3 证明及显式 Python/NumPy/nbtlib 检查。缺状态、未支持操作、Python 缺依赖、超时和超出有限子集均报告未知。运行时采集、通用实数判定及任意类型证明未提供。",
       "detection": null,
       "source": "397cc31455f5706b184264faf3ee0117929119f420a3355f52b66ba610684ea4"
     },
@@ -1852,13 +1929,16 @@
       "mode": "tool",
       "depends": [
         "frank-parser",
+        "typed-values",
         "coverage"
       ],
       "evidence": [
         "test/frank.test.ts",
-        "test/model.test.ts"
+        "test/model.test.ts",
+        "test/expressions.test.ts",
+        "test/pythonChecks.test.ts"
       ],
-      "limit": "语法、名称、有限类型与未检查信息；无数学求值、实际 NBT 状态核验或形式化证明。E3 尚未计算多行条件合取。",
+      "limit": "逻辑行、定义时取值、完整静态操作数检查、NBT 实际标签和分层结果已接通；具体状态由调用方提供。高阶 NBT 转换和混合类型规则缺失时未知，不发 E 编号自动违规。",
       "detection": null,
       "source": "472060ebcdd738280aad6ab9192fa6fc96dede6b5809ae48bc1b42e67935cf9d"
     }
