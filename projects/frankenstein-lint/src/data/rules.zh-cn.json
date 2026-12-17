@@ -52,7 +52,7 @@
     "level": null,
     "required": true,
     "obligation": "必须",
-    "description": "调用者只依赖文档承诺的输出；多个接口共用结果位置时，在下一次可能覆盖它的调用之前取走结果。",
+    "description": "每次调用前，调用方准备好输入，清除本次省略且未约定沿用的参数。只读取接口承诺的输出，在下一次可能覆盖它的调用前取走结果。调用失败时，只有接口明确保证的输出仍可读取。",
     "document": "reference/rules.md"
   },
   "C9": {
@@ -185,7 +185,7 @@
     "level": 2,
     "required": true,
     "obligation": "必须",
-    "description": "字段名的各个组成部分和方法名只用小写字母、数字、下划线；表示继承时，用点号连接字段名各部分。",
+    "description": "字段名的各个组成部分和方法名只用小写字母、数字、下划线。字段之间的从属关系用点号表示。",
     "document": "reference/rules.md"
   },
   "N3": {
@@ -213,7 +213,7 @@
     "level": null,
     "required": false,
     "obligation": "应该",
-    "description": "函数按“字段／方法／中间过程”组织，继承字段用点号连接。",
+    "description": "函数按“字段／方法／中间过程”组织，子字段的完整名称写在同一层目录中。",
     "document": "reference/rules.md"
   },
   "N7": {
@@ -456,7 +456,7 @@
     "level": 2,
     "required": true,
     "obligation": "必须",
-    "description": "storage 写成 `<module>:<角色> <class>.<项>`，完整字段名包含继承部分。",
+    "description": "storage 写成 `<module>:<角色> <class>.<项>`，子字段的名称包含上级字段名。",
     "document": "reference/rules.md"
   },
   "S2": {
@@ -484,14 +484,14 @@
     "level": null,
     "required": true,
     "obligation": "必须",
-    "description": "同一字段下，一个名称只表示属性或继承类型中的一种。",
+    "description": "同一字段下，属性和子字段不能重名。",
     "document": "reference/rules.md"
   },
   "S6": {
     "level": null,
     "required": false,
     "obligation": "应该",
-    "description": "对象的部分数据用属性表示，更具体的类型用继承表示。",
+    "description": "用属性表示一项数据，用子字段组织从属于该字段的一组数据或资源。",
     "document": "reference/rules.md"
   },
   "S7": {
@@ -547,7 +547,7 @@
     "level": null,
     "required": false,
     "obligation": "应该",
-    "description": "多实体对象中，乘客的 tag 用根实体字段的继承名称。",
+    "description": "多实体对象中，乘客的 tag 按根实体的子字段命名，如 `demo.vehicle.seat`。",
     "document": "reference/rules.md"
   },
   "S15": {
@@ -582,7 +582,7 @@
     "level": null,
     "required": true,
     "obligation": "必须",
-    "description": "`<module>:ins <class>` 保存 compound 列表。每次调用先在末尾追加一项，返回时恢复所需数据并移除本次调用的项；中途退出时也要清理。",
+    "description": "每个调用栈都是复合标签列表，通常存放在 `<module>:ins <class>`。路径冲突时按 S11 分开存放。入栈时在末尾追加一项，返回前恢复所需数据并移除本次调用的项，提前退出也要清理。",
     "document": "reference/rules.md"
   },
   "S20": {
@@ -694,7 +694,7 @@
     "level": null,
     "required": false,
     "obligation": "应该",
-    "description": "递归或嵌套调用复用同一组变量时，用 `<module>:ins <class>` 列表分别保存每次调用的数据。",
+    "description": "递归或嵌套调用复用同一组变量时，用本类的 `ins` 栈分别保存每次调用的数据。",
     "document": "reference/rules.md"
   },
   "V11": {

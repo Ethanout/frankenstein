@@ -30,10 +30,10 @@ data/demo/function/
 ```
 
 在这里，`demo` 是模块名（命名空间），`function/` 下的每个文件夹对应一个类：
-- `role.knight`、`role.basaker` 和 `role.wizard` 分别代表三种职业，继承自基类 `role`。
-- `role.wizard.bullet` 代表法师发射的子弹，作为 `role.wizard` 的子字段。
+- `role.knight`、`role.basaker` 和 `role.wizard` 代表三种职业，都从属于 `role`。
+- `role.wizard.bullet` 代表法师发射的子弹，从属于 `role.wizard`。
 
-所有类文件夹都直接平铺在 `function/` 根目录下，通过名称中的点号 `.` 表达继承或从属层级（完整文件树见[示例包文件组织](classwar/README.md#文件组织)，概念说明见[字段](../general/fields.md)）。
+类名中的点号表示[从属关系](../general/fields.md#属性和从属)。所有类都直接放在 `function/` 根目录下，见[完整目录](classwar/README.md#文件组织)。
 
 ## 设置和清除角色
 

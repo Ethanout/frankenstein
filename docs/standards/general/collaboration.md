@@ -26,14 +26,32 @@
 
 函数内部的注释格式见[头文档](../frank/header/README.md)，带回调的接口示例见[返回值、宏与回调 · 回调中的变量](../backend/hard/contracts.md#回调中的变量)。如果某些接口使用了特殊命名、无法被检查工具按默认规则识别，可以在 `frank.txt` 中[补充声明](../frank/config/README.md#补充接口声明)。
 
-### 取走结果
+### 连续调用
 
-调用方只应依赖接口文档中明确承诺的输出数据。当多个接口共用同一个输出位置（如公共库的通用结果变量 `res`）时，如果后续调用可能覆盖该位置，调用方应在下一次调用前先把结果复制到自己的变量中：
+每次调用前，调用方都要准备好本次输入。即使两次调用在同一个 tick 内，省略可选参数时也要清掉上次留下的值，除非接口约定可以沿用。
+
+例如，第一次发射穿透射线，第二次只指定距离。假设 `ray` 下的键全部用于本次调用，直接重写 `ray` 就能清掉上次的 `pierce`。
 
 ```mcfunction
-function other:math/sqrt
-scoreboard players operation player.result demo = res other
-function other:math/sqrt
+data modify storage demo:io ray set value {distance:100,pierce:1b}
+function demo:ray/cast
+
+data modify storage demo:io ray set value {distance:20}
+function demo:ray/cast
+```
+
+如果 `ray` 下还有其他方法的数据，只清理本次接口使用的键。
+
+### 取走结果
+
+调用失败后，只有接口明确说明在失败时仍有效的输出才可以读取。结果位置里可能还留着上一次的值。
+
+多个接口共用一个结果位置时，要在下一次调用可能覆盖它之前取走结果。例如，下面的整数接口只有成功时才会写入 `res other`。
+
+```mcfunction
+scoreboard players set math.x other 81
+execute store success score #ok demo run function other:math/sqrt
+execute if score #ok demo matches 1 run scoreboard players operation player.result demo = res other
 ```
 
 ### 封装接口

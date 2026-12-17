@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "reviewed": "2026-11-28",
-  "standardSha256": "935c23a1368ff5f952c71f538dd6cd369979cac461ee86b95bbb274b099a16b1",
+  "standardSha256": "3f100ce91508a7884412cb9f1bcacd3f2bb96a7b9cb9cfdecf7889fc64c64c9d",
   "rules": {
     "C1": {
       "status": "partial",
@@ -99,7 +99,7 @@
       "evidence": [],
       "limit": "规范未授予该编号自动诊断资格；相关约定可参与索引或工具语义，不提升为自动违规。",
       "detection": null,
-      "source": "91c472a224e775efb1bed51b0230523de3e7b5f1fbdf89e9fc333a393ce8500a"
+      "source": "92a1fa38892d8fe4d01625afd97cacf9ecda216bb060eafdf019718459aecdcc"
     },
     "C9": {
       "status": "manual",
@@ -323,7 +323,7 @@
       ],
       "limit": "显式索引和有限引用模式；同名意义、复杂别名、完整回调、跨包标签合并和例外需人工判断。",
       "detection": 2,
-      "source": "8e02c0c0f90cf27a20541490901b1552decfc457964375cb2642c873adf72f44"
+      "source": "1b84df9d991ab98ce01ae7e8a393574434ca93ec0f5c698ae27576b1900677bd"
     },
     "N3": {
       "status": "partial",
@@ -373,7 +373,7 @@
       "evidence": [],
       "limit": "规范未授予该编号自动诊断资格；相关约定可参与索引或工具语义，不提升为自动违规。",
       "detection": null,
-      "source": "43730b10e360f6ceb93ac59f5d5e5562e59c66e2d86e5a814d654f7ef803a109"
+      "source": "b1314adb40d1963470b60a7c987cac4107cad0d08d071648a5e1477b562944fe"
     },
     "N7": {
       "status": "partial",
@@ -794,7 +794,7 @@
       ],
       "limit": "显式 score/storage 和配置例外；动态路径、任意结构、S7 字段与角色重名尚未全部检查。",
       "detection": 2,
-      "source": "7f9eecc5f4457d972d564ea5eaa081649d0b8448d5de526691f4356c3bf62cd1"
+      "source": "49c5af9008b575fedb8fd8a46b5023f346a94473f12abee7f6781f6ac0ff6bc6"
     },
     "S2": {
       "status": "manual",
@@ -839,7 +839,7 @@
       "evidence": [],
       "limit": "规范未授予该编号自动诊断资格；相关约定可参与索引或工具语义，不提升为自动违规。",
       "detection": null,
-      "source": "f7c9b1850d4b8a883b509ed0e254deabf7b79bf109c2955b2f21dbb6f7f017ec"
+      "source": "1b94210cf316a3feae3011891f5b4bbd1513f8652d0a3e7d92a8cee79206f7af"
     },
     "S6": {
       "status": "manual",
@@ -850,7 +850,7 @@
       "evidence": [],
       "limit": "规范未授予该编号自动诊断资格；相关约定可参与索引或工具语义，不提升为自动违规。",
       "detection": null,
-      "source": "47e5278300dba5df595147d73292c3ce5bf8776aaa819a40dbf8b4f9344b9d02"
+      "source": "7914026cda9cc46550376a76a8f2839b55fbc1364f426d0c441cf86f288d0758"
     },
     "S7": {
       "status": "partial",
@@ -943,7 +943,7 @@
       "evidence": [],
       "limit": "规范未授予该编号自动诊断资格；相关约定可参与索引或工具语义，不提升为自动违规。",
       "detection": null,
-      "source": "ba049af8d598a544d7dc5bb9c4187d919e9b7744fa234ca83dbde7f09ec117bf"
+      "source": "f0847dd5a6227a77ae0ab9bd607bde944ef9407a1a8e7d334fc259bef948b1f0"
     },
     "S15": {
       "status": "manual",
@@ -999,7 +999,7 @@
       "evidence": [],
       "limit": "规范未授予该编号自动诊断资格；相关约定可参与索引或工具语义，不提升为自动违规。",
       "detection": null,
-      "source": "1466ec31291307c92f5b409311ea425fecf132ee116d1a390d9a469887fe6d2b"
+      "source": "0883df1df11fca96313306f0c2c6a0f8c363f26295207e426168f9337238b4ed"
     },
     "S20": {
       "status": "manual",
@@ -1201,7 +1201,7 @@
       "evidence": [],
       "limit": "规范未授予该编号自动诊断资格；相关约定可参与索引或工具语义，不提升为自动违规。",
       "detection": null,
-      "source": "92e614fdfe14513b2777b029dd32eb033ab37a1f8fb1d920d11bbdc1171da73e"
+      "source": "118bb5b22e08812715e32d780b5e88a7a3f0b084ae4f56b03be690bfb70fc8bf"
     },
     "V11": {
       "status": "manual",

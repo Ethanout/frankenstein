@@ -36,14 +36,14 @@ data/demo/function/
 
 类是“字段”在函数目录中的体现（字段还可以包含谓词、战利品表等其他资源，详见[字段](../../general/fields.md)）。不属于任何类的全局入口函数（如 `__load__`、`__tick__`）直接放在 `function/` 根目录下。
 
-### 继承
+### 类的从属关系
 
-类名中的点号 `.` 表示继承关系。例如，`my_class.sub` 是 `my_class` 的子类，它的文件夹同样直接放在 `function/` 根目录下：
+类名用点号表示[从属关系](../../general/fields.md#属性和从属)。例如，`my_class.sub` 从属于 `my_class`，前者称为**子类**，后者称为**父类**。两个文件夹都直接放在 `function/` 根目录下。
 
 ```text
 data/demo/function/
 ├── my_class/
-└── my_class.sub/                  继承自 my_class
+└── my_class.sub/                  从属于 my_class
 ```
 
 子类可以调用父类的私有方法，但不能直接读写父类的类内变量（`my_class.__a`）。

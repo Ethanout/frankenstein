@@ -42,7 +42,7 @@ quickstart/                   快速开始与配套数据包
   classwar/                    Classwar 数据包源码
 general/
   naming-basics.md             命名基础
-  fields.md                    字段、属性与继承
+  fields.md                    字段、属性与从属关系
   file-organization.md         文件组织
   collaboration.md             协作：接口、版本与卸载
   runtime.md                   世界资源、初始化与事件

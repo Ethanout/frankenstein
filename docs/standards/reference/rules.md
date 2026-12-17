@@ -20,7 +20,7 @@
 | C5 | 必须 | 在包文档中列出公开接口的类型、路径和用途；函数说明直接调用或框架回调，其他资源说明使用条件。 | — | [协作](../general/collaboration.md) |
 | C6 | 必须 | 公开接口说明：执行者和位置要求（没有则写“无要求”）、输入位置及类型、单位或倍率、输出位置、会改写的数据和重要副作用；有回调时说明可读数据的位置和有效期。 | — | [协作](../general/collaboration.md)、[回调变量](../backend/hard/contracts.md#回调中的变量) |
 | C7 | 不得 | 调用其他包未公开的函数、使用其未公开的资源，或读写其接口说明以外的数据。 | 1 | [协作](../general/collaboration.md) |
-| C8 | 必须 | 调用者只依赖文档承诺的输出；多个接口共用结果位置时，在下一次可能覆盖它的调用之前取走结果。 | — | [协作](../general/collaboration.md) |
+| C8 | 必须 | 每次调用前，调用方准备好输入，清除本次省略且未约定沿用的参数。只读取接口承诺的输出，在下一次可能覆盖它的调用前取走结果。调用失败时，只有接口明确保证的输出仍可读取。 | — | [连续调用](../general/collaboration.md#连续调用)、[取走结果](../general/collaboration.md#取走结果) |
 | C9 | 必须 | 临时数据不跨 tick 使用；跨 tick 数据放在自己的命名空间并按约定维护。 | — | [协作](../general/collaboration.md) |
 | C10 | 应该 | 初始化通过 `#minecraft:load` 或 Lantern Load 进入，并能安全重复 `/reload`；采用其他方式时在包文档中写明。 | 2 | [世界资源](../general/runtime.md) |
 | C11 | 必须 | 在包文档中写明支持的 Minecraft 版本和依赖的包。 | — | [协作](../general/collaboration.md) |
@@ -44,11 +44,11 @@
 | 编号 | 用语 | 规则 | 检测 | 讲解 |
 | --- | --- | --- | --- | --- |
 | N1 | 应该 | 含义明确时用简短名称，有歧义时用更完整的名称。 | — | [命名](../general/naming-basics.md) |
-| N2 | 必须 | 字段名的各个组成部分和方法名只用小写字母、数字、下划线；表示继承时，用点号连接字段名各部分。 | 2 | [命名](../general/naming-basics.md) |
+| N2 | 必须 | 字段名的各个组成部分和方法名只用小写字母、数字、下划线。字段之间的从属关系用点号表示。 | 2 | [命名](../general/naming-basics.md) |
 | N3 | 必须 | 本包定义的实体 tag 等于命名空间，或以 `<module>.` 开头；由资源位置构造时把 `:`、`/` 换成 `.`。 | 1 | [实体 tag](../frontend/entity-tags.md) |
 | N4 | 不得 | 路径和命名空间组成的名称，在把 `:`、`/` 换成 `.` 后，不能与含义或归属不同的名称重名。例如，`a:b/c` 与 `a.b:c` 都会变成 `a.b.c`。 | 1 | [字段](../general/fields.md) |
 | N5 | 应该 | 主包命名空间用项目名，附属包用 `<项目>.<包名>`。 | — | [命名](../general/naming-basics.md) |
-| N6 | 应该 | 函数按“字段／方法／中间过程”组织，继承字段用点号连接。 | — | [函数](../backend/hard/functions.md) |
+| N6 | 应该 | 函数按“字段／方法／中间过程”组织，子字段的完整名称写在同一层目录中。 | — | [函数](../backend/hard/functions.md#类的从属关系) |
 | N7 | 必须 | 同一个项目统一一种方法入口：同名文件 `class/method.mcfunction`，或空名文件 `class/method/.mcfunction`（调用时保留末尾 `/`）。 | 3 | [函数](../backend/hard/functions.md) |
 | N8 | 应该 | 中间过程按功能命名。 | — | [函数](../backend/hard/functions.md) |
 | N9 | 不应 | 方法不应使用第四层。若第三层中内部实现几乎相同的重复文件超过三个，且已影响阅读，可以例外。层数只按斜杠计，命名空间和点号不计；生成器和大型模块按规模组织。 | 3 | [函数](../backend/hard/functions.md) |
@@ -87,12 +87,12 @@
 
 | 编号 | 用语 | 规则 | 检测 | 讲解 |
 | --- | --- | --- | --- | --- |
-| S1 | 必须 | storage 写成 `<module>:<角色> <class>.<项>`，完整字段名包含继承部分。 | 2 | [storage](../backend/soft/storage.md) |
+| S1 | 必须 | storage 写成 `<module>:<角色> <class>.<项>`，子字段的名称包含上级字段名。 | 2 | [storage](../backend/soft/storage.md) |
 | S2 | 应该 | 同一数据采用不同存储形式时，保留模块、字段和数据项的全名。 | — | [字段](../general/fields.md) |
 | S3 | 应该 | 字段的接口数据由该字段的方法管理，其他字段通过接口方法使用。 | — | [字段](../general/fields.md) |
 | S4 | 必须 | storage 接口的输入输出放在 `<module>:io <class>`；分数接口用 `score <class>.<项> <module>`。 | 2 | [storage](../backend/soft/storage.md) |
-| S5 | 必须 | 同一字段下，一个名称只表示属性或继承类型中的一种。 | — | [字段](../general/fields.md) |
-| S6 | 应该 | 对象的部分数据用属性表示，更具体的类型用继承表示。 | — | [字段](../general/fields.md) |
+| S5 | 必须 | 同一字段下，属性和子字段不能重名。 | — | [属性和从属](../general/fields.md#属性和从属) |
+| S6 | 应该 | 用属性表示一项数据，用子字段组织从属于该字段的一组数据或资源。 | — | [属性和从属](../general/fields.md#属性和从属) |
 | S7 | 应该 | 优先使用内置角色 `io`、`temp`、`data`、`ins`、`stat`；其他角色用 `special` 声明；字段名不与角色同名。 | 2 | [storage](../backend/soft/storage.md) |
 | S8 | 应该 | 跨 tick 的动态数据放在 `data`。 | — | [storage](../backend/soft/storage.md) |
 | S9 | 不应 | 随意修改 `stat` 中的模板和常量。 | — | [storage](../backend/soft/storage.md) |
@@ -100,12 +100,12 @@
 | S11 | 应该 | NBT 路径冲突时，把数据放到不同子路径（如 `value`、`default`），自定名称写进布局说明。 | — | [storage](../backend/soft/storage.md) |
 | S12 | 应该 | 没有实际冲突时用短路径，不预先增加 `value`、`default`。 | — | [storage](../backend/soft/storage.md) |
 | S13 | 应该 | 自定义 NBT 按层级嵌套，不用平铺键。 | 3 | [NBT](../frontend/nbt.md) |
-| S14 | 应该 | 多实体对象中，乘客的 tag 用根实体字段的继承名称。 | — | [实体 tag](../frontend/entity-tags.md) |
+| S14 | 应该 | 多实体对象中，乘客的 tag 按根实体的子字段命名，如 `demo.vehicle.seat`。 | — | [多实体对象](../frontend/entity-tags.md#多实体对象) |
 | S15 | 应该 | 前置类工具包除了接口承诺的操作，不改变玩家的普通实体、方块和物品；工作实体、寄存器方块、常加载区块写明范围和清理责任。 | — | [世界资源](../general/runtime.md) |
 | S16 | 应该 | 回调期间可读的数据放在提供它们的字段的 `<module>:io <class>` 或假玩家接口位置，并说明含义和有效期。 | 2 | [回调变量](../backend/hard/contracts.md#回调中的变量) |
 | S17 | 必须 | 封装接口的默认输入模板保存在 `<module>:stat` 中。 | — | [封装接口](../backend/hard/functions.md#封装接口)、[stat](../backend/soft/storage.md#stat) |
 | S18 | 可以 | storage 接口使用同一个键接收输入并返回输出；在头文档中说明输出会覆盖哪些输入。 | — | [io](../backend/soft/storage.md#io) |
-| S19 | 必须 | `<module>:ins <class>` 保存 compound 列表。每次调用先在末尾追加一项，返回时恢复所需数据并移除本次调用的项；中途退出时也要清理。 | — | [ins](../backend/soft/storage.md#ins) |
+| S19 | 必须 | 每个调用栈都是复合标签列表，通常存放在 `<module>:ins <class>`。路径冲突时按 S11 分开存放。入栈时在末尾追加一项，返回前恢复所需数据并移除本次调用的项，提前退出也要清理。 | — | [ins](../backend/soft/storage.md#ins) |
 | S20 | 必须 | `ins` 的单次调用项可以保存本次调用的数据；调用栈和静态数据仍分别保存在模块的 `ins`、`stat` 中，不嵌入调用项。 | — | [ins](../backend/soft/storage.md#ins) |
 | S21 | 应该 | 需要修改 `stat` 中的数据时，先复制到 `data` 或 `temp`，再修改副本。 | — | [stat](../backend/soft/storage.md#stat) |
 | S22 | 必须 | 实体分数的记分板名写成 `<module>.<class>.<项>`；保存字段自身的值时，写成 `<module>.<class>`。 | — | [实体分数](../frontend/entity-scores.md#实体分数) |
@@ -126,7 +126,7 @@
 | V7 | 必须 | 调用其他方法后，调用前的 `#a` 类临时分数和 `<module>:temp <class>` 中的数据失效；同类私有方法和本方法的中间过程除外；`##a` 调用任意函数后失效。读取数值提供器不使临时变量失效。 | 1 | [函数](../backend/hard/functions.md)、[数值提供器](../backend/hard/resources.md#数值提供器number-provider) |
 | V8 | 必须 | 跨方法输入用接口变量传递；不把调用者的 `#a`、`##a` 当作输入。 | — | [函数](../backend/hard/functions.md) |
 | V9 | 应该 | 方法之间优先通过接口文档写明的数据传值。 | — | [函数](../backend/hard/functions.md) |
-| V10 | 应该 | 递归或嵌套调用复用同一组变量时，用 `<module>:ins <class>` 列表分别保存每次调用的数据。 | — | [函数](../backend/hard/functions.md) |
+| V10 | 应该 | 递归或嵌套调用复用同一组变量时，用本类的 `ins` 栈分别保存每次调用的数据。 | — | [ins](../backend/soft/storage.md#ins) |
 | V11 | 不应 | 私有方法意外改写接口变量或长期数据；约定内的修改写进说明或 `@side_effect`。 | — | [函数](../backend/hard/functions.md) |
 | V12 | 必须 | 同类私有方法返回前，保留调用者仍需使用的 `#` 临时分数和 `temp` 数据；发生改写时，先保存原值，返回前恢复。内部调用其他普通方法时，也要保留这些值。 | — | [私有方法](../backend/hard/functions.md#注意私有方法的副作用)、[temp](../backend/soft/storage.md#temp) |
 | V13 | 不应 | 私有方法调用普通方法。 | — | [函数](../backend/hard/functions.md) |

@@ -8,7 +8,7 @@ tag @s add demo.my_class
 tag @s add demo.my_class.sub
 ```
 
-以上三个实体 tag 分别用于标记实体属于哪个数据包（模块）、哪个类以及哪个子类。实际使用时按需添加。
+以上三个 tag 分别标明模块、类和子类，按需逐个添加。只添加 `demo.my_class.sub` 时，选择器 `@e[tag=demo.my_class]` 选不到这个实体。
 
 ## 命名
 
@@ -57,7 +57,7 @@ summon minecraft:marker ~ ~ ~ {Tags:["smithed.entity","smithed.strict","demo.my_
 
 ## 多实体对象
 
-当一个完整的游戏对象由多个实体组合而成（如带有独立座位实体的载具）时，附属或乘客实体的 tag 应在根实体字段名后加上继承子名：
+当一个对象由多个实体组成时，附属实体的 tag 应写出所属的根字段。例如，载具和座位各用一个实体表示。
 
 ```text
 demo.vehicle         载具根实体

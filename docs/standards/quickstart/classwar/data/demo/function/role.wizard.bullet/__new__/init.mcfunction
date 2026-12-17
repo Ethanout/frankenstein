@@ -5,8 +5,6 @@
 # tag @s remove demo.init
 
 tag @s add demo
-tag @s add demo.role
-tag @s add demo.role.wizard
 tag @s add demo.role.wizard.bullet
 tag @s add smithed.entity
 tag @s add smithed.strict

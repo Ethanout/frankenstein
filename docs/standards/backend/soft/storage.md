@@ -12,7 +12,7 @@ storage demo:stat  my_class    只读模板、默认参数和静态常量
 
 ## 角色
 
-在本规范中，`storage` ID 冒号后面的名称称为**角色**（Role），用于区分不同用途和生命周期的数据；NBT 路径的第一层统一写完整的类名（含继承层级），其后再写具体的数据项名称：
+`storage` ID 冒号后面的名称称为**角色**，表示数据的用途和有效期。NBT 路径从完整类名开始，再接数据项名称。下例中，`my_class.sub` 是完整类名，`level` 是数据项。
 
 ```text
 storage demo:data my_class.sub.level
@@ -31,7 +31,7 @@ function demo:my_class/method
 data get storage demo:io my_class.result
 ```
 
-如果某个接口使用同一个键接收输入并返回输出，允许输出值直接覆盖原来的输入值。应在函数的头文档中写明哪些键是输入、哪些键是输出，以及输出是否会覆盖输入。供回调函数读取的 NBT 数据也存放在 `io` 中，其有效期见[返回值、宏与回调 · 回调中的变量](../hard/contracts.md#回调中的变量)。
+输入和输出可以共用一个键。输出会覆盖哪些输入，要在头文档中写明。每次调用前由调用方准备输入，处理可选参数和失败后的输出见[连续调用](../../general/collaboration.md#连续调用)。回调使用的 NBT 数据也放在 `io` 中，详见[回调中的变量](../hard/contracts.md#回调中的变量)。
 
 调用宏函数时，同样可以将 `demo:io` 下对应类的复合标签（compound）直接作为宏参数源传入：
 
@@ -67,10 +67,19 @@ data modify storage demo:data my_class.state set value "charging"
 
 ## ins
 
-`demo:ins` 用于实现按调用层级保存数据的**调用栈**。每个类在 `demo:ins` 下的路径对应一个复合标签列表（compound list）。
+`demo:ins` 为每个需要保存调用状态的类存放一个**调用栈**。每个栈都是复合标签列表（compound list）。
+
+只有 `role` 需要栈时，直接用 `storage demo:ins role`。如果 `role.wizard` 也需要栈，按[路径冲突](#路径冲突)的约定把两个列表分开存放。
+
+```text
+storage demo:ins role.default    role 的栈
+storage demo:ins role.wizard     role.wizard 的栈
+```
+
+此时 `role` 是复合标签，父类通过 `role.default[-1]` 访问栈顶，子类通过 `role.wizard[-1]` 访问栈顶。
 
 当某个方法需要在调用其他方法（或递归调用自身）前后保留自己的临时状态时，按以下步骤操作：
-1. 调用前，在 `demo:ins <类>` 列表末尾追加一个空复合标签 `{}`，并把需要保留的数据写入列表最后一项 `[-1]` 中。
+1. 调用前，在本类的栈末尾追加一个空复合标签 `{}`，把需要保留的数据写入最后一项 `[-1]` 中。
 2. 执行方法调用。
 3. 调用返回后，从 `[-1]` 中读回原先保存的数据，并删除 `[-1]` 这一项：
 

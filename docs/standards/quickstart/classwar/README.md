@@ -97,7 +97,7 @@ execute as @e[type=minecraft:marker,tag=demo.role.wizard.bullet] at @s run funct
 | 假玩家 `time demo`、`20time demo` | 当前 tick 的游戏时间和除以 20 的余数 |
 | 假玩家 `20 demo` | 常量 |
 
-子弹[初始化](data/demo/function/role.wizard.bullet/__new__/init.mcfunction)时逐个添加 `demo`、`demo.role`、`demo.role.wizard`、`demo.role.wizard.bullet`、`smithed.entity` 和 `smithed.strict`。因此 `@e[tag=demo.role.wizard]` 也会选中子弹。只选法师玩家时用 `@a[tag=demo.role.wizard]`。
+子弹[初始化](data/demo/function/role.wizard.bullet/__new__/init.mcfunction)时添加 `demo`、`demo.role.wizard.bullet`、`smithed.entity` 和 `smithed.strict`。用 `@e[tag=demo.role.wizard]` 选法师时，子弹不会被选中。
 
 `__new__` 中还给出了用临时 tag 选择新实体的写法，对应的 `init` 中附有移除临时 tag 的命令。
 

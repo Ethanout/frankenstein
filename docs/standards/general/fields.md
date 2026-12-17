@@ -36,25 +36,24 @@ score player demo             player 字段自身的值
 
 项目中的字段名称及其用途应当在字段文档中集中说明。
 
-## 属性和继承
+## 属性和从属
 
-名称中的点号 `.` 可以表示**属性**，也可以表示**继承**：
+**属性**是字段中的一项数据。**从属**表示一个字段归另一个字段管理。两者都用点号连接。
 
 ```text
-pos.x           属性：位置 pos 的 x 分量
-role.knight     继承：骑士 knight 是角色 role 的一种子类
+role.wizard           从属    法师是角色中的一种职业
+role.wizard.bullet    从属    子弹由法师发射
+role.wizard.level     属性    法师的等级
 ```
 
-区分原则如下：
-- **属性**表示对象的某一项数据（如坐标的分量、玩家的等级）。
-- **继承**表示更具体的子类型（如角色下的骑士、法师）。
+法师和子弹各有自己的数据和方法，所以 `role.wizard` 是 `role` 的**子字段**，`role.wizard.bullet` 又是 `role.wizard` 的子字段。等级只记录一个数值，直接用属性 `level` 表示。
 
-对字段作进一步细分时，细分出的部分也统称为**子字段**（如 `item.tool`）。在 `role.knight.level` 这样的多层名称中，哪一部分是字段（`role.knight`）、哪一部分是属性（`level`），以及子字段究竟代表属性还是继承，应在字段文档中写明。
+字段的从属关系决定[类的调用范围](../backend/hard/functions.md#类的从属关系)。实体的身份由实际添加的 [tag](../frontend/entity-tags.md) 标明。例如，子弹只需用 `demo.role.wizard.bullet` 标明身份，`@e[tag=demo.role.wizard]` 就只会选中法师。
 
-在同一个字段下，同一个名称不能既表示子类型、又表示属性。例如，`role.knight` 已经用来表示“骑士”这一子类型时，如果要记录骑士的数量，应另外取名：
+同一字段下，子字段和属性不能重名。例如，`role.knight` 已经表示骑士，记录骑士数量时就要另取一个名称。
 
 ```text
-role.knight          骑士类型（继承）
+role.knight          骑士（role 的子字段）
 role.knight_count    骑士数量（role 的属性）
 ```
 
@@ -112,7 +111,7 @@ storage other:data cache.demo.player.level  其他包的 storage（在已有路�
 | 占位符 | 含义 | 示例 |
 | --- | --- | --- |
 | `<module>` | 命名空间（模块名） | `demo` |
-| `<class>` | 完整字段名（含继承层级） | `player`、`role.knight` |
+| `<class>` | 完整字段名，包含上级字段 | `player`、`role.knight` |
 | `<name>` | 具体的数据项或资源名称 | `level`、`level_up` |
 
 ---
