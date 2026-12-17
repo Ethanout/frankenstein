@@ -309,7 +309,7 @@
     "@spyglassmc/nbt": "0.3.63",
     "@types/node": "^22.0.0",
     "@types/vscode": "~1.90.0",
-    "@vscode/test-electron": "^2.5.2",
+    "@vscode/test-electron": "^3.1.0",
     "@vscode/vsce": "^3.6.0",
     "ajv-draft-04": "1.0.0",
     "ajv-formats": "3.0.1",
