@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import os from 'node:os';
-import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
+import { mkdtemp, mkdir, realpath, writeFile, rm } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { beetExcludeGlob, clearlyUsesBeet, containsPath, resolveBeetOutputs, type BeetConfigFile } from '../src/hosts/node/beet.js';
 
@@ -11,7 +11,9 @@ const python = process.env.BEET_TEST_PYTHON;
 const environment = (cwd: string, interpreter = python ?? 'python') => ({ python: interpreter, bridge, cwd, trusted: true });
 
 async function fixture(entries: Record<string, string>, run: (root: string, files: BeetConfigFile[]) => Promise<void>): Promise<void> {
-  const root = await mkdtemp(path.join(os.tmpdir(), 'frank-beet-'));
+  // Beet resolves symlinks, including macOS's /var -> /private/var.
+  const tempRoot = await realpath(os.tmpdir());
+  const root = await mkdtemp(path.join(tempRoot, 'frank-beet-'));
   const files: BeetConfigFile[] = [];
   try {
     for (const [name, text] of Object.entries(entries)) {
@@ -22,7 +24,7 @@ async function fixture(entries: Record<string, string>, run: (root: string, file
     }
     await run(root, files);
   } finally {
-    assert.equal(path.dirname(root), path.resolve(os.tmpdir()));
+    assert.equal(path.dirname(root), tempRoot);
     assert(path.basename(root).startsWith('frank-beet-'));
     await rm(root, { recursive: true, force: true });
   }

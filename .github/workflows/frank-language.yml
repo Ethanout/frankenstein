@@ -136,14 +136,15 @@ jobs:
         with:
           node-version: '22'
       - uses: actions/setup-python@v5
+        id: dialect-python
         with:
           python-version: '3.14'
       - run: python -m pip install beet==0.121.2 mecha==${{ matrix.mecha }} bolt==${{ matrix.bolt }}
       - run: npm ci
       - run: npm run compile
-      - run: node tools/dialect/compatibility.mjs python
-      - run: node tools/dialect/build-compatibility.mjs python
-      - run: node tools/dialect/project-probe.mjs python
+      - run: node tools/dialect/compatibility.mjs "${{ steps.dialect-python.outputs.python-path }}"
+      - run: node tools/dialect/build-compatibility.mjs "${{ steps.dialect-python.outputs.python-path }}"
+      - run: node tools/dialect/project-probe.mjs "${{ steps.dialect-python.outputs.python-path }}"
       - uses: actions/upload-artifact@v4
         with:
           name: frank-dialect-${{ matrix.name }}
